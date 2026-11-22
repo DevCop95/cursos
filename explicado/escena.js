@@ -1,5 +1,5 @@
-import { iconSvg } from './icono.js?v=dev101x-v118';
-import { SCENES } from './escenas/index.js?v=dev101x-v118';
+import { iconSvg } from './icono.js?v=dev101x-v119';
+import { SCENES } from './escenas/index.js?v=dev101x-v119';
 
 const $ = id => document.getElementById(id);
 const el = {

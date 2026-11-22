@@ -1,20 +1,20 @@
 /**
  * Vistas: Mis Cursos y Catálogo.
  */
-import { esc } from '../lib/html.js?v=dev101x-v118';
-import { appState } from '../state.js?v=dev101x-v118';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v118';
-import { TOTAL_LESSONS } from '../lab.js?v=dev101x-v118';
-import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v118';
-import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v118';
-import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v118';
-import { openDialog, showToast } from '../ui.js?v=dev101x-v118';
-import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v118';
-import { paintResume } from './resume.js?v=dev101x-v118';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v118';
-import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v118';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v118';
-import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v118';
+import { esc } from '../lib/html.js?v=dev101x-v119';
+import { appState } from '../state.js?v=dev101x-v119';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v119';
+import { TOTAL_LESSONS } from '../lab.js?v=dev101x-v119';
+import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v119';
+import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v119';
+import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v119';
+import { openDialog, showToast } from '../ui.js?v=dev101x-v119';
+import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v119';
+import { paintResume } from './resume.js?v=dev101x-v119';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v119';
+import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v119';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v119';
+import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v119';
 
 // Enlace a los videos gratuitos de OWASP Top 10 (página pública /explicado/): así también se llega desde dentro de la app.
 const owaspStrip = `

@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v118';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v119';
 
 export default {
   id: 'a07-fallos-autenticacion',

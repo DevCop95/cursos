@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rankView, rankUpFrom, courseIcon, RANKS } from '../js/lib/ranks.js';
+import { PUBLIC_COURSES } from '../js/lib/public-courses.js';
 
 test('rango: avance hacia Script Kiddie (450 pts = los 3 cursos actuales)', () => {
   // Un curso terminado y otro al 27 %: 177 de 450 → 39 % del camino, faltan 273.
@@ -42,4 +43,13 @@ test('subida de rango: solo avisa si el nivel supera al último visto', () => {
   assert.equal(rankUpFrom(undefined, sk), null);
   assert.equal(rankUpFrom(1, null), null);
   assert.equal(rankUpFrom(1, { rank: 'Noob' }), null, 'sin nivel no hay aviso');
+});
+
+test('todos los cursos publicados tienen una insignia con icono propio', () => {
+  for (const c of PUBLIC_COURSES) {
+    const icon = courseIcon(c.id);
+    assert.notEqual(icon, 'school', `El curso ${c.id} debería tener un icono propio en COURSE_ICONS`);
+  }
+  assert.equal(courseIcon('redes-101'), 'lan');
+  assert.equal(courseIcon('dorks-101'), 'search');
 });

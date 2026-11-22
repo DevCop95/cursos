@@ -4,13 +4,13 @@
  *    última cuenta, se ofrece "Continuar como …" con opción de usar otra o de olvidarla.
  *  - Modo local (sin Supabase): botón oficial de Google Identity Services.
  */
-import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v118';
-import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v118';
-import { esc } from '../lib/html.js?v=dev101x-v118';
-import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v118';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v118';
-import { roadmapHtml } from './roadmap.js?v=dev101x-v118';
-import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v118';
+import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v119';
+import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v119';
+import { esc } from '../lib/html.js?v=dev101x-v119';
+import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v119';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v119';
+import { roadmapHtml } from './roadmap.js?v=dev101x-v119';
+import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v119';
 
 const GOOGLE_LOGO = `
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -96,7 +96,7 @@ function xmasBannerHtml() {
         <div class="hw-banner-text">
           <p class="hw-banner-eyebrow">Especial Navidad</p>
           <h2 class="hw-banner-title">Estas fiestas, un comando nuevo</h2>
-          <p class="hw-banner-line">Nmap y Linux son gratis: tu primer escaneo cabe en una tarde de vacaciones.</p>
+          <p class="hw-banner-line">Nmap, Linux, Redes y Búsqueda avanzada son gratis: tu primer escaneo cabe en una tarde de vacaciones.</p>
         </div>
         <button type="button" data-open-login class="hw-banner-cta">Entrar<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></button>
       </section>`;
@@ -302,7 +302,7 @@ export function renderLogin(container, onSuccess) {
           <div class="flex flex-col gap-3">
             <p class="text-[11px] font-mono font-bold text-accent uppercase tracking-wide">Cursos de ciberseguridad en español</p>
             <h1 class="text-[32px] sm:text-[44px] leading-[1.05] font-extrabold text-ink tracking-tight">Aprende escribiendo comandos</h1>
-            <p class="text-[15px] text-ink2 leading-relaxed">Cada lección se practica en una consola dentro del navegador: Nmap, Linux, Git, Shodan, OSINT, código seguro y web hacking. Sin instalar nada, en el móvil o en el ordenador.</p>
+            <p class="text-[15px] text-ink2 leading-relaxed">Cada lección se practica en una consola dentro del navegador: Nmap, Linux, Redes, Git, Shodan, OSINT, código seguro, web hacking y búsqueda avanzada. Sin instalar nada, en el móvil o en el ordenador.</p>
           </div>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             <button type="button" data-open-login class="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-accent hover:bg-accent2 text-white text-sm font-semibold transition-colors">
@@ -468,6 +468,14 @@ const DEMO_SCENES = [
     { cmd: 'cat sistema/crontab-www-data' },
     { out: '*/10 * * * * curl -s ... | sh', tone: 'info' },
     { out: '✓ Persistencia encontrada', tone: 'ok' }
+  ] },
+  { id: 'dorks-101', pick: 'Dorks', title: 'Búsqueda avanzada · Google y GitHub', prompt: '>', steps: [
+    { cmd: 'site:dev101x-lab.invalid filetype:pdf' },
+    { out: '[Google simulado] 2 resultados indexados', tone: 'muted' },
+    { out: 'https://dev101x-lab.invalid/docs/guia-2026.pdf', tone: 'info' },
+    { cmd: 'org:dev101x-lab filename:.env' },
+    { out: '[GitHub simulado] dev101x-lab/tienda · .env.example', tone: 'info' },
+    { out: '✓ Archivos y repositorios acotados por operador', tone: 'ok' }
   ] }
 ];
 

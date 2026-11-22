@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveRoute } from '../js/router.js';
+import { readFileSync } from 'node:fs';
+import { resolveRoute, ROUTES } from '../js/router.js';
 import { buildIndex, search } from '../js/search.js';
 
 test('sin sesión todo redirige a login', () => {
@@ -33,4 +34,15 @@ test('búsqueda: sin tildes, por comando y oculta admin a alumnos', () => {
 test('la ruta de la comunidad existe con sesión y redirige al acceso sin ella', () => {
   assert.equal(resolveRoute('#/comunidad', { authenticated: true }).route, 'comunidad');
   assert.equal(resolveRoute('#/comunidad', { authenticated: false }).route, 'login');
+});
+
+test('404.html reconoce todas las rutas válidas de ROUTES más login', () => {
+  const html = readFileSync(new URL('../404.html', import.meta.url), 'utf8');
+  const match = html.match(/var validRoutes = (\[[^\]]+\]);/);
+  assert.ok(match, 'validRoutes en 404.html');
+  const list = JSON.parse(match[1].replace(/'/g, '"'));
+  for (const r of ROUTES) {
+    assert.ok(list.includes(r), `404.html debe incluir la ruta ${r}`);
+  }
+  assert.ok(list.includes('login'), '404.html debe incluir la ruta login');
 });
