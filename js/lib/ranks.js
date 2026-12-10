@@ -13,7 +13,7 @@ export const RANKS = [
 ];
 
 // Icono de la insignia de cada curso (los que no estén aquí usan uno genérico).
-export const COURSE_ICONS = { 'pentesting-101': 'radar', 'git-github-101': 'account_tree', 'shodan-101': 'travel_explore', 'osint-101': 'person_search', 'linux-101': 'terminal', 'devsec-101': 'verified_user', 'webhacking-101': 'bug_report', 'incidentes-101': 'troubleshoot', 'redes-101': 'lan', 'dorks-101': 'search' };
+export const COURSE_ICONS = { 'pentesting-101': 'radar', 'git-github-101': 'account_tree', 'shodan-101': 'travel_explore', 'osint-101': 'person_search', 'linux-101': 'terminal', 'devsec-101': 'verified_user', 'webhacking-101': 'bug_report', 'incidentes-101': 'troubleshoot', 'redes-101': 'lan', 'dorks-101': 'search', 'webdef-101': 'shield' };
 export const courseIcon = id => COURSE_ICONS[id] || 'school';
 
 /**

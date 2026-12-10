@@ -3,7 +3,11 @@
  * Solo ordena y recomienda: nunca bloquea un curso. `hard` = sin esto el curso no se entiende (se avisa);
  * `soft` = ayuda, pero se puede saltar.
  */
-export const ROADMAP = {
+import { PUBLIC_COURSES } from './public-courses.js?v=dev101x-v120';
+
+export const WEB_DEFENSE_ID = 'webdef-101';
+
+const baseRoadmap = {
   base: {
     title: 'Base',
     blurb: 'Gratis y para todos. Los demás cursos dan estos conocimientos por sabidos.',
@@ -29,6 +33,24 @@ export const ROADMAP = {
     'devsec-101': { hard: ['git-github-101'], soft: ['linux-101'] }
   }
 };
+
+export function learningRoadmap(webDefensePublished) {
+  if (!webDefensePublished) return baseRoadmap;
+  return {
+    ...baseRoadmap,
+    base: {
+      ...baseRoadmap.base,
+      steps: baseRoadmap.base.steps.flatMap(id => id === 'redes-101' ? [id, WEB_DEFENSE_ID] : [id])
+    },
+    requires: {
+      ...baseRoadmap.requires,
+      [WEB_DEFENSE_ID]: { soft: ['redes-101'] },
+      'webhacking-101': { soft: ['redes-101', WEB_DEFENSE_ID] }
+    }
+  };
+}
+
+export const ROADMAP = learningRoadmap(PUBLIC_COURSES.some(c => c.id === WEB_DEFENSE_ID));
 
 /** Todos los cursos de la ruta, sin repetir, en el orden en que se leen (base y luego cada camino). */
 export function roadmapCourseIds(map = ROADMAP) {

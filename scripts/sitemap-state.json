@@ -1,7 +1,7 @@
 {
   "https://cursos.dev101x.online/": {
-    "hash": "aadaad2d3e22a5d5",
-    "lastmod": "2026-11-22"
+    "hash": "26458d8f311bf8c6",
+    "lastmod": "2026-12-10"
   },
   "https://cursos.dev101x.online/pentesting-nmap/": {
     "hash": "a9a919164803f373",
@@ -32,8 +32,12 @@
     "lastmod": "2026-11-07"
   },
   "https://cursos.dev101x.online/redes/": {
-    "hash": "3e35dcec0e4ae899",
-    "lastmod": "2026-11-07"
+    "hash": "9a88d220aa6a70c1",
+    "lastmod": "2026-12-10"
+  },
+  "https://cursos.dev101x.online/seguridad-web-defensiva/": {
+    "hash": "e3413e020ce4b50d",
+    "lastmod": "2026-12-10"
   },
   "https://cursos.dev101x.online/respuesta-incidentes/": {
     "hash": "bc71c4be474775e5",

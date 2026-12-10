@@ -3,26 +3,26 @@
  *  - modo 'app': cada curso es un botón que abre su ficha, y se marca lo que el alumno ya hizo.
  *  - modo 'public': cada curso es un enlace a su página pública y se muestran los requisitos tal cual.
  */
-import { esc } from '../lib/html.js?v=dev101x-v119';
-import { ROADMAP, courseState, missingBefore, nextRecommended } from '../lib/roadmap.js?v=dev101x-v119';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v119';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v119';
-import { courseIcon } from '../lib/ranks.js?v=dev101x-v119';
+import { esc } from '../lib/html.js?v=dev101x-v120';
+import { WEB_DEFENSE_ID, learningRoadmap, courseState, missingBefore, nextRecommended } from '../lib/roadmap.js?v=dev101x-v120';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v120';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v120';
+import { courseIcon } from '../lib/ranks.js?v=dev101x-v120';
 
 const byId = new Map(PUBLIC_COURSES.map(c => [c.id, c]));
-const shortOf = id => (byId.get(id) || {}).short || id;
 
-function logoHtml(id) {
-  const src = courseLogo(id) || (byId.get(id) || {}).logo;
+function logoHtml(id, course) {
+  const src = courseLogo(id) || course.logo;
   return src
     ? `<img src="${esc(src)}" alt="" width="18" height="18" loading="lazy" decoding="async" class="object-contain" style="width:18px;height:18px" />`
     : `<span class="material-symbols-outlined text-white text-[18px]" aria-hidden="true">${esc(courseIcon(id))}</span>`;
 }
 
 // Qué decir de los requisitos: en la app solo lo que aún falta; en la portada, lo que pide el curso.
-function prereqText(id, progress) {
-  const miss = progress ? missingBefore(id, progress) : null;
-  const req = ROADMAP.requires[id] || {};
+function prereqText(id, { progress, roadmap, cards }) {
+  const miss = progress ? missingBefore(id, progress, roadmap) : null;
+  const req = roadmap.requires[id] || {};
+  const shortOf = courseId => cards.get(courseId)?.short || courseId;
   const hard = (miss ? miss.hard : req.hard) || [];
   const soft = (miss ? miss.soft : req.soft) || [];
   if (hard.length) return { text: `Requiere ${hard.map(shortOf).join(' y ')}`, strong: true };
@@ -31,11 +31,11 @@ function prereqText(id, progress) {
 }
 
 function stepHtml(id, n, ctx) {
-  const c = byId.get(id);
+  const c = ctx.cards.get(id);
   if (!c) return '';
   const state = ctx.progress ? courseState(id, ctx.progress) : 'new';
   const prog = ctx.progress && ctx.progress[id];
-  const pre = state === 'done' ? null : prereqText(id, ctx.progress);
+  const pre = state === 'done' ? null : prereqText(id, ctx);
   const badge = state === 'done'
     ? '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>'
     : String(n);
@@ -44,7 +44,7 @@ function stepHtml(id, n, ctx) {
     : state === 'doing' ? `<span class="text-accent">${Math.round(Number(prog.percent) || 0)} %</span>` : '';
   const inner = `
       <span class="w-6 h-6 rounded-full shrink-0 inline-flex items-center justify-center font-mono text-[11px] font-bold ${state === 'done' ? 'bg-accent text-white' : 'bg-bg2 text-ink2'}">${badge}</span>
-      <span class="w-8 h-8 rounded-lg bg-term inline-flex items-center justify-center shrink-0">${logoHtml(id)}</span>
+      <span class="w-8 h-8 rounded-lg bg-term inline-flex items-center justify-center shrink-0">${logoHtml(id, c)}</span>
       <span class="min-w-0 flex-1 flex flex-col">
         <span class="text-[13px] font-bold text-ink leading-tight truncate">${esc(c.short)}</span>
         <span class="text-[11px] font-mono text-muted truncate">${c.free ? 'Gratis' : 'Premium'} · ${esc(c.duration || '')}</span>
@@ -59,9 +59,9 @@ function stepHtml(id, n, ctx) {
 
 function nextHtml(ctx) {
   if (ctx.mode !== 'app' || !ctx.progress) return '';
-  const next = nextRecommended(ctx.progress);
+  const next = nextRecommended(ctx.progress, ctx.roadmap);
   if (!next) return `<p class="text-[13px] text-ink2"><strong class="text-ink">Base completada.</strong> Elige el camino que más te interese.</p>`;
-  const c = byId.get(next.id);
+  const c = ctx.cards.get(next.id);
   if (!c) return '';
   const started = courseState(next.id, ctx.progress) === 'doing';
   return `
@@ -72,11 +72,22 @@ function nextHtml(ctx) {
 }
 
 /**
- * @param {{ mode?: 'app'|'public', progress?: Record<string, { percent?: number, complete?: boolean }> }} opts
+ * La ruta pública usa las fichas generadas. En la app, Supabase confirma la publicación del nuevo curso.
  */
-export function roadmapHtml({ mode = 'public', progress = null } = {}) {
-  const ctx = { mode, progress };
-  const { base, paths } = ROADMAP;
+export function roadmapHtml({ mode = 'public', progress = null, courses = [] } = {}) {
+  const cards = new Map(byId);
+  if (mode === 'app') {
+    const course = courses.find(c => c.id === WEB_DEFENSE_ID && c.published && c.has_content);
+    cards.delete(WEB_DEFENSE_ID);
+    if (course) cards.set(WEB_DEFENSE_ID, {
+      short: byId.get(WEB_DEFENSE_ID)?.short || course.title,
+      free: course.is_free,
+      duration: course.summary?.duration
+    });
+  }
+  const roadmap = learningRoadmap(cards.has(WEB_DEFENSE_ID));
+  const ctx = { mode, progress, cards, roadmap };
+  const { base, paths } = roadmap;
   const pathCard = p => `
     <div class="min-w-0 rounded-2xl border border-line bg-bg/60 p-3 sm:p-4 flex flex-col gap-3">
       <div class="flex flex-col gap-0.5">
@@ -112,8 +123,8 @@ export function roadmapHtml({ mode = 'public', progress = null } = {}) {
 }
 
 /** Repinta la ruta cuando llega el progreso del alumno (sin tocar el resto de la página). */
-export function repaintRoadmap(progress) {
+export function repaintRoadmap(progress, courses) {
   const el = document.getElementById('roadmap');
   if (!el) return;
-  el.outerHTML = roadmapHtml({ mode: 'app', progress });
+  el.outerHTML = roadmapHtml({ mode: 'app', progress, courses });
 }

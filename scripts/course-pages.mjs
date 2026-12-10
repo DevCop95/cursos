@@ -197,7 +197,7 @@ ${c.related ? `<section class="bg-surface rounded-2xl border border-line p-5 fle
 `;
 }
 
-const list = courses.map(c => (c.source === 'content.js' ? fromContentJs(c) : c));
+const list = courses.filter(c => c.published !== false).map(c => (c.source === 'content.js' ? fromContentJs(c) : c));
 list.forEach((c, i) => {
   const other = list[(i + 1) % list.length];
   mkdirSync(join(ROOT, c.slug), { recursive: true });

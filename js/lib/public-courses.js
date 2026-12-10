@@ -105,6 +105,19 @@ export const PUBLIC_COURSES = [
     "pitch": "Arregla la red de una oficina: rutas, DNS, puertos y HTTPS."
   },
   {
+    "id": "webdef-101",
+    "slug": "seguridad-web-defensiva",
+    "title": "Seguridad Web Defensiva desde cero",
+    "short": "Seguridad Web Defensiva",
+    "category": "CIBERSEGURIDAD",
+    "duration": "1 Semana",
+    "lessons": 8,
+    "labs": 3,
+    "free": true,
+    "logo": "",
+    "pitch": "Protege un portal web y verifica el resultado con capturas, sesiones y registros."
+  },
+  {
     "id": "incidentes-101",
     "slug": "respuesta-incidentes",
     "title": "Respuesta a incidentes en Linux: investiga un servidor comprometido",

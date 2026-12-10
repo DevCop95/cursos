@@ -18,7 +18,7 @@ const SITE = 'https://cursos.dev101x.online';
 const STATE_FILE = join(ROOT, 'scripts/sitemap-state.json');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
 
-const { courses } = JSON.parse(read('scripts/course-pages.json'));
+const courses = JSON.parse(read('scripts/course-pages.json')).courses.filter(c => c.published !== false);
 
 // Páginas: [ruta, archivos que definen su contenido, changefreq, priority]
 const pages = [

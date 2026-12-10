@@ -1,4 +1,4 @@
-import { ICONS } from './icons.js?v=dev101x-v119';
+import { ICONS } from './icons.js?v=dev101x-v120';
 
 /** SVG en línea de un icono de pixelarticons (cuadrícula de 24x24). */
 export function iconSvg(name, cls = 'w-5 h-5') {

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <!-- Generado por scripts/course-pages.mjs: no editar a mano -->
+  <title>Curso gratis de Seguridad Web Defensiva | Dev101x</title>
+  <meta name="description" content="Aprende a proteger un portal web con HTTPS, cabeceras, cookies de sesión y análisis de registros en tres laboratorios simulados." />
+  <meta name="author" content="Yared Henriquez (Dev101x)" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://cursos.dev101x.online/seguridad-web-defensiva/" />
+  <link rel="author" href="https://dev101x.online/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cursos.dev101x.online/seguridad-web-defensiva/" />
+  <meta property="og:site_name" content="Dev101x Cursos" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Curso gratis de Seguridad Web Defensiva | Dev101x" />
+  <meta property="og:description" content="Aprende a proteger un portal web con HTTPS, cabeceras, cookies de sesión y análisis de registros en tres laboratorios simulados." />
+  <meta property="og:image" content="https://cursos.dev101x.online/assets/og/seguridad-web-defensiva.jpg?v=1" />
+  <meta property="og:image:secure_url" content="https://cursos.dev101x.online/assets/og/seguridad-web-defensiva.jpg?v=1" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Curso de Seguridad Web Defensiva de Dev101x: Protege un portal web y verifica el resultado con capturas, sesiones y registros." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@Devcop101" />
+  <meta name="twitter:url" content="https://cursos.dev101x.online/seguridad-web-defensiva/" />
+  <meta name="twitter:title" content="Curso gratis de Seguridad Web Defensiva | Dev101x" />
+  <meta name="twitter:description" content="Aprende a proteger un portal web con HTTPS, cabeceras, cookies de sesión y análisis de registros en tres laboratorios simulados." />
+  <meta name="twitter:image" content="https://cursos.dev101x.online/assets/og/seguridad-web-defensiva.jpg?v=1" />
+  <meta name="twitter:image:alt" content="Curso de Seguridad Web Defensiva de Dev101x: Protege un portal web y verifica el resultado con capturas, sesiones y registros." />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Course","@id":"https://cursos.dev101x.online/seguridad-web-defensiva/#course","url":"https://cursos.dev101x.online/seguridad-web-defensiva/","name":"Seguridad Web Defensiva desde cero","description":"Revisa la seguridad de un portal ficticio. Mejora su configuración y aprende a verificar una sesión e interpretar sus registros con evidencia.","inLanguage":"es","isAccessibleForFree":true,"provider":{"@id":"https://cursos.dev101x.online/#organization"},"creator":{"@id":"https://dev101x.online/#person"},"image":"https://cursos.dev101x.online/assets/og/seguridad-web-defensiva.jpg?v=1","teaches":["Comprobar transporte HTTPS y cabeceras de seguridad.","Aplicar atributos de cookie y verificar el cierre de sesión.","Correlacionar registros y redactar un informe con evidencia mínima."],"syllabusSections":[{"@type":"Syllabus","name":"Transporte y cabeceras","description":"2 lecciones"},{"@type":"Syllabus","name":"Sesiones y controles de acceso","description":"3 lecciones"},{"@type":"Syllabus","name":"Registros y evidencia","description":"2 lecciones"},{"@type":"Syllabus","name":"Reto final","description":"1 lección"}],"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT3H"},"offers":{"@type":"Offer","category":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Dev101x Cursos","item":"https://cursos.dev101x.online/"},{"@type":"ListItem","position":2,"name":"Seguridad Web Defensiva desde cero","item":"https://cursos.dev101x.online/seguridad-web-defensiva/"}]}]}</script>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#005c38" />
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/fonts.css?v=dev101x-v120" />
+  <!-- app.css va ANTES que Tailwind: aporta el modo oscuro (clase theme-dark) y, así, las utilidades de Tailwind siguen mandando sobre sus tamaños -->
+  <link rel="stylesheet" href="/css/app.css?v=dev101x-v120" />
+  <link rel="stylesheet" href="/css/tailwind.css?v=dev101x-v120" />
+  <script src="/js/theme-boot.js?v=dev101x-v120"></script>
+</head>
+<body class="bg-bg font-sans text-ink antialiased min-h-screen">
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-8 flex flex-col gap-5">
+    <header class="flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 font-extrabold text-[17px]"><img src="/assets/icon-192.png" alt="" class="w-9 h-9 rounded-lg" /><span>Dev<em class="not-italic text-accent">101x</em> Cursos</span></a>
+      <a href="/" class="inline-flex items-center h-9 px-4 rounded-full bg-white border border-line hover:border-accent/60 hover:text-accent text-sm font-semibold text-ink transition-colors">Entrar</a>
+    </header>
+
+    <nav aria-label="Ruta" class="text-[11px] font-mono text-muted"><a href="/" class="hover:text-accent">Cursos</a> / <span class="text-ink2">Seguridad Web Defensiva desde cero</span></nav>
+
+    <main class="flex flex-col gap-5">
+      <section class="bg-surface rounded-2xl border border-line p-5 sm:p-8 flex flex-col gap-4">
+        <div class="flex items-center gap-2 flex-wrap font-mono text-[10px] font-bold">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-accent border border-emerald-200">CIBERSEGURIDAD</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-accent border border-emerald-200">GRATIS</span>
+        </div>
+        <h1 class="text-[30px] sm:text-[40px] leading-[1.05] font-extrabold tracking-tight">Seguridad Web Defensiva desde cero</h1>
+        <p class="text-[15px] sm:text-base text-ink2 leading-relaxed max-w-2xl">Revisa la seguridad de un portal ficticio. Mejora su configuración y aprende a verificar una sesión e interpretar sus registros con evidencia.</p>
+        <p class="text-[12px] font-mono text-muted">1 semana · 8 lecciones · 3 laboratorios · en español</p>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 pt-1"><a href="/#/aula-interactiva/webdef-101" class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-accent hover:bg-accent2 text-white text-sm font-semibold transition-colors"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>Empezar gratis</a></div>
+      </section>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
+          <h2 class="text-sm font-bold">Qué aprenderás</h2>
+          <ul class="flex flex-col gap-2 text-[13px] text-ink2">
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>Comprobar transporte HTTPS y cabeceras de seguridad.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>Aplicar atributos de cookie y verificar el cierre de sesión.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>Correlacionar registros y redactar un informe con evidencia mínima.</span></li>
+          </ul>
+        </section>
+        <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
+          <h2 class="text-sm font-bold">Cómo se aprende</h2>
+          <ul class="flex flex-col gap-2 text-[13px] text-ink2">
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">terminal</span><span>Practica en un portal ficticio con una consola simulada y registros locales.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">quiz</span><span>Cada lección termina con una pregunta; el curso cierra con un reto final.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">science</span><span>3 laboratorios: transporte y cabeceras, sesión segura, análisis y reporte de eventos.</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
+        <h2 class="text-sm font-bold">Temario</h2>
+        <ol class="flex flex-col divide-y divide-line/70">
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">1.</span><span class="font-semibold text-[14px]">Transporte y cabeceras</span></span>
+              <span class="text-[11px] text-muted shrink-0">2 lecciones</span>
+            </div>
+          </li>
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">2.</span><span class="font-semibold text-[14px]">Sesiones y controles de acceso</span></span>
+              <span class="text-[11px] text-muted shrink-0">3 lecciones</span>
+            </div>
+          </li>
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">3.</span><span class="font-semibold text-[14px]">Registros y evidencia</span></span>
+              <span class="text-[11px] text-muted shrink-0">2 lecciones</span>
+            </div>
+          </li>
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">4.</span><span class="font-semibold text-[14px]">Reto final</span></span>
+              <span class="text-[11px] text-muted shrink-0">1 lección</span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="bg-surface rounded-2xl border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-[13px] text-ink2">También te puede interesar: <a href="/respuesta-incidentes/" class="font-semibold text-accent hover:underline">Respuesta a incidentes en Linux: investiga un servidor comprometido</a> <span class="text-muted">(premium)</span></p>
+        <a href="/" class="text-[13px] font-semibold text-ink hover:text-accent shrink-0">Ver la ruta de cursos →</a>
+      </section>
+    </main>
+
+    <footer class="flex flex-col sm:flex-row items-center justify-between gap-3 px-1 pt-2 pb-4 text-[12px] text-muted">
+      <p>Cursos creados por <a href="https://dev101x.online/" rel="author noopener" class="font-semibold text-ink2 hover:text-accent">Yared Henriquez</a></p>
+      <nav class="flex flex-wrap justify-center gap-x-5 gap-y-1.5" aria-label="Pie de página">
+        <a href="/explicado/" class="hover:text-accent">Videos OWASP</a>
+        <a href="https://github.com/DevCop95" rel="me noopener" class="hover:text-accent">GitHub</a>
+        <a href="/terminos/" class="hover:text-accent">Términos</a>
+        <a href="/privacidad/" class="hover:text-accent">Privacidad</a>
+        <a href="/cookies/" class="hover:text-accent">Cookies</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

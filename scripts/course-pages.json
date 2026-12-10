@@ -327,6 +327,35 @@
       "pitch": "Arregla la red de una oficina: rutas, DNS, puertos y HTTPS."
     },
     {
+      "slug": "seguridad-web-defensiva",
+      "id": "webdef-101",
+      "published": true,
+      "seoTitle": "Curso gratis de Seguridad Web Defensiva | Dev101x",
+      "seoDescription": "Aprende a proteger un portal web con HTTPS, cabeceras, cookies de sesión y análisis de registros en tres laboratorios simulados.",
+      "free": true,
+      "workload": "PT3H",
+      "title": "Seguridad Web Defensiva desde cero",
+      "short": "Seguridad Web Defensiva",
+      "category": "CIBERSEGURIDAD",
+      "duration": "1 Semana",
+      "description": "Revisa la seguridad de un portal ficticio. Mejora su configuración y aprende a verificar una sesión e interpretar sus registros con evidencia.",
+      "objectives": [
+        "Comprobar transporte HTTPS y cabeceras de seguridad.",
+        "Aplicar atributos de cookie y verificar el cierre de sesión.",
+        "Correlacionar registros y redactar un informe con evidencia mínima."
+      ],
+      "modules": [
+        { "title": "Módulo 1: Transporte y cabeceras", "lessons": 2 },
+        { "title": "Módulo 2: Sesiones y controles de acceso", "lessons": 3 },
+        { "title": "Módulo 3: Registros y evidencia", "lessons": 2 },
+        { "title": "Módulo 4: Reto final", "lessons": 1 }
+      ],
+      "labs": 3,
+      "labTitles": ["Transporte y cabeceras", "Sesión segura", "Análisis y reporte de eventos"],
+      "practice": "Practica en un portal ficticio con una consola simulada y registros locales.",
+      "pitch": "Protege un portal web y verifica el resultado con capturas, sesiones y registros."
+    },
+    {
       "slug": "respuesta-incidentes",
       "id": "incidentes-101",
       "seoTitle": "Curso de respuesta a incidentes en Linux en español: logs y forense | Dev101x",

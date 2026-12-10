@@ -1,20 +1,20 @@
 /**
  * Vistas: Mis Cursos y Catálogo.
  */
-import { esc } from '../lib/html.js?v=dev101x-v119';
-import { appState } from '../state.js?v=dev101x-v119';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v119';
-import { TOTAL_LESSONS } from '../lab.js?v=dev101x-v119';
-import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v119';
-import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v119';
-import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v119';
-import { openDialog, showToast } from '../ui.js?v=dev101x-v119';
-import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v119';
-import { paintResume } from './resume.js?v=dev101x-v119';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v119';
-import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v119';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v119';
-import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v119';
+import { esc } from '../lib/html.js?v=dev101x-v120';
+import { appState } from '../state.js?v=dev101x-v120';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v120';
+import { TOTAL_LESSONS } from '../lab.js?v=dev101x-v120';
+import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v120';
+import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v120';
+import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v120';
+import { openDialog, showToast } from '../ui.js?v=dev101x-v120';
+import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v120';
+import { paintResume } from './resume.js?v=dev101x-v120';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v120';
+import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v120';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v120';
+import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v120';
 
 // Enlace a los videos gratuitos de OWASP Top 10 (página pública /explicado/): así también se llega desde dentro de la app.
 const owaspStrip = `
@@ -419,20 +419,25 @@ export function renderExplorar(container) {
   `;
 
   // Progreso de cada curso (Nmap sale del estado local; el resto, de Supabase) para marcar la ruta.
+  const catalogGrid = container.querySelector('#catalog-grid');
+  const courses = fetchCourses().then(list => {
+    rememberCourses(list);
+    return list;
+  });
   const nmap = currentProgress();
   const progress = { 'pentesting-101': { percent: nmap.percent, complete: nmap.complete } };
-  fetchCourseProgress().then(rows => {
+  Promise.all([courses.catch(() => []), fetchCourseProgress().catch(() => [])]).then(([list, rows]) => {
+    if (container.querySelector('#catalog-grid') !== catalogGrid) return;
     (rows || []).forEach(r => { progress[r.course_id] = { percent: Number(r.progress_percentage) || 0, complete: Boolean(r.completed_at) }; });
-  }).catch(() => {}).finally(() => repaintRoadmap(progress));
+    repaintRoadmap(progress, list);
+  });
 
   // El catálogo real está en Supabase: añade los cursos que aún no tienen contenido.
-  Promise.all([fetchCourses(), fetchAccessRequests().catch(() => [])]).then(([list, requests]) => {
+  Promise.all([courses, fetchAccessRequests().catch(() => [])]).then(([list, requests]) => {
+    if (container.querySelector('#catalog-grid') !== catalogGrid) return;
     myRequests = new Map(requests.map(r => [r.course_id, r.rejected_at ? 'rejected' : 'pending']));
-    rememberCourses(list);
-    const grid = document.getElementById('catalog-grid');
-    if (!grid) return;
     const upcoming = list.filter(c => c.published && !COURSES.some(local => local.id === c.id));
-    grid.innerHTML = COURSES.map(tile).join('') + upcoming.map(upcomingTile).join('') + soonTile;
+    catalogGrid.innerHTML = COURSES.map(tile).join('') + upcoming.map(upcomingTile).join('') + soonTile;
     const count = document.getElementById('catalog-count');
     if (count) count.innerHTML = `<strong class="text-ink">${COURSES.length + upcoming.length}</strong> <span class="text-muted">cursos</span>`;
   }).catch(() => {});
