@@ -46,7 +46,7 @@ html, body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line);
-  box-shadow: 0 18px 48px rgba(12, 13, 14, 0.07), 0 2px 10px rgba(12, 13, 14, 0.03);
+  box-shadow: 0 8px 28px rgba(12, 13, 14, 0.045), 0 2px 4px rgba(12, 13, 14, 0.02);
 }
 
 /* Pantalla de carga con la marca (js/views/loader.js) */
@@ -631,6 +631,7 @@ input:focus-visible,
 
 /* Portada: consola de muestra (js/views/login.js). Colores de la terminal del aula, sin brillos. */
 .demo-term {
+  container-type: inline-size;
   border-radius: 16px;
   background: #0e1013;
   border: 1px solid #30363d;
@@ -651,17 +652,32 @@ input:focus-visible,
   font-weight: 500;
   color: #e6edf3;
 }
-.demo-term-tag { color: #8b949e; }
+.demo-term-tag {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8fc79d;
+}
+.demo-term-tag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
 .demo-term-body {
   height: 200px;
   margin: 0;
   padding: 14px 16px;
-  overflow: hidden;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #484f58 #0e1013;
   font-family: var(--fm);
   font-size: 12px;
   line-height: 24px;
   color: #d5dbe1;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .demo-prompt { color: #8fc79d; }
 .demo-muted { color: #8b949e; }
@@ -676,10 +692,20 @@ input:focus-visible,
   vertical-align: -2px;
   background: #d5dbe1;
 }
-@media (max-width: 639px) {
-  .demo-term-body { padding: 12px; font-size: 11px; line-height: 22px; white-space: pre-wrap; }
+/* La consola también se estrecha al pasar la portada a dos columnas. */
+@container (min-width: 365px) {
+  .demo-term-body { font-size: 13px; }
 }
-@media (min-width: 640px) { .demo-term-body { font-size: 13px; } }
+@container (max-width: 364px) {
+  .demo-term-body { padding: 12px; line-height: 22px; }
+}
+@container (max-width: 315px) {
+  .demo-term-body { font-size: 11px; }
+}
+@container (max-width: 290px) {
+  .demo-term-tag { display: none; }
+  .demo-term-body { height: 246px; line-height: 20px; padding: 10px; }
+}
 
 /* ---- Toque de Halloween en la portada (finales de octubre; se apaga solo tras el 1 de noviembre) ----
    Mismo tono sobrio del sitio: naranja calabaza apagado, sin neón ni gradientes. */
@@ -1220,9 +1246,9 @@ html.xmas body::before {
 }
 /* El cuerpo deja ver el fondo de <html> (mismo color en claro y oscuro) para que la nieve, que va detrás, se vea. */
 html.xmas body { background-color: transparent !important; }
-/* En la portada el fondo animado de agua cubre la pantalla, así que allí la nieve va delante (no hay texto largo). */
+/* Por encima del agua (0), por debajo de la portada (10) y de sus controles. */
 html.xmas.login-active::after,
-html.xmas.login-active body::before { z-index: 48; }
+html.xmas.login-active body::before { z-index: 1; }
 html.xmas::after {
   top: -360px; height: calc(100% + 360px);
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'><g fill='%238fa8ba' fill-opacity='0.7'><circle cx='86.0' cy='328.9' r='2.2'/><circle cx='333.7' cy='17.8' r='2.5'/><circle cx='130.0' cy='19.1' r='1.7'/><circle cx='354.2' cy='350.2' r='2.1'/><circle cx='162.7' cy='197.2' r='2.2'/><circle cx='279.9' cy='280.7' r='2'/><circle cx='170.7' cy='306.8' r='2'/><circle cx='173.3' cy='33.1' r='2.3'/><circle cx='300.3' cy='128.9' r='1.8'/><circle cx='353.4' cy='43.9' r='2.1'/><circle cx='164.3' cy='38.9' r='1.7'/><circle cx='223.8' cy='278.2' r='1.7'/></g></svg>") repeat 0 0 / 360px 360px;

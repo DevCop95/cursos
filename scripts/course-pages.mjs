@@ -7,9 +7,12 @@
  *
  * Uso: npm run pages   (release.mjs actualiza después la versión de los CSS)
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS } from '../js/content.js';
+import { courseLogo } from '../js/lib/course-logos.js';
+import { courseIcon } from '../js/lib/ranks.js';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SITE = 'https://cursos.dev101x.online';
@@ -19,6 +22,22 @@ const { courses } = JSON.parse(readFileSync(join(ROOT, 'scripts/course-pages.jso
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const stripModule = t => String(t).replace(/^Módulo \d+:\s*/, '');
+
+// La URL cambia solo cuando cambia el JPEG. Los enlaces compartidos pueden conservar
+// la página en caché, pero la próxima lectura pedirá la portada nueva.
+function socialImage(file) {
+  const digest = createHash('sha256').update(readFileSync(join(ROOT, file))).digest('hex').slice(0, 12);
+  return `${SITE}/${file}?v=${digest}`;
+}
+
+// Las páginas fijas se mantienen a mano. Sincroniza también sus referencias en JSON-LD.
+for (const dir of ['', 'privacidad', 'terminos', 'cookies', 'explicado']) {
+  const file = join(ROOT, dir, 'index.html');
+  const html = readFileSync(file, 'utf8');
+  const updated = html.replace(/https:\/\/cursos\.dev101x\.online\/(assets\/og(?:-image|\/[a-z0-9-]+)\.jpg)(?:\?v=[\da-f]+)?/g,
+    (_, path) => socialImage(path));
+  if (html !== updated) writeFileSync(file, updated);
+}
 
 function fromContentJs(meta) {
   return {
@@ -37,9 +56,11 @@ function fromContentJs(meta) {
 
 function page(c, other) {
   const url = `${SITE}/${c.slug}/`;
+  const logo = courseLogo(c.id) || c.logo;
   // Cada página tiene su propia vista previa (assets/og/<slug>.jpg, la genera e2e/og-cards.mjs)
-  const img = `${SITE}/assets/og/${c.slug}.jpg?v=1`;
-  const imgAlt = `Curso de ${c.short || c.title} de Dev101x: ${c.pitch || c.seoDescription}`;
+  const cover = `assets/og/${c.slug}.jpg`;
+  const img = socialImage(existsSync(join(ROOT, cover)) ? cover : 'assets/og-image.jpg');
+  const imgAlt = `Dev101x · ${c.title}. Curso ${c.free ? 'gratis' : 'premium'} de ${c.duration.toLowerCase()}.`;
   const lessons = c.modules.reduce((n, m) => n + m.lessons, 0);
   const cta = c.free
     ? `<a href="/#/aula-interactiva/${esc(c.id)}" class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-accent hover:bg-accent2 text-white text-sm font-semibold transition-colors"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>Empezar gratis</a>`
@@ -129,27 +150,30 @@ function page(c, other) {
     <nav aria-label="Ruta" class="text-[11px] font-mono text-muted"><a href="/" class="hover:text-accent">Cursos</a> / <span class="text-ink2">${esc(c.title)}</span></nav>
 
     <main class="flex flex-col gap-5">
-      <section class="bg-surface rounded-2xl border border-line p-5 sm:p-8 flex flex-col gap-4">
-        <div class="flex items-center gap-2 flex-wrap font-mono text-[10px] font-bold">
-          <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-accent border border-emerald-200">${esc(c.category)}</span>
+      <section class="bg-surface rounded-3xl border border-line p-5 sm:p-8 flex flex-col gap-4">
+        <div class="flex items-center gap-2.5 flex-wrap font-mono text-[11px] font-medium">
+          <span class="w-9 h-9 rounded-lg bg-term inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            ${logo ? `<img src="/${esc(logo)}" alt="" width="22" height="22" class="object-contain" />` : `<span class="material-symbols-outlined text-white text-[20px]">${esc(courseIcon(c.id))}</span>`}
+          </span>
+          <span class="text-accent tracking-wide">${esc(c.category)}</span>
           <span class="px-2 py-0.5 rounded-md ${c.free ? 'bg-emerald-50 text-accent border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}">${c.free ? 'GRATIS' : 'PREMIUM'}</span>
         </div>
-        <h1 class="text-[30px] sm:text-[40px] leading-[1.05] font-extrabold tracking-tight">${esc(c.title)}</h1>
-        <p class="text-[15px] sm:text-base text-ink2 leading-relaxed max-w-2xl">${esc(c.description)}</p>
-        <p class="text-[12px] font-mono text-muted">${esc(String(c.duration).toLowerCase())} · ${lessons} lecciones · ${c.labs} laboratorios · en español</p>
+        <h1 class="text-[30px] sm:text-[42px] leading-[1.08] font-bold tracking-[-0.04em] text-balance break-words">${esc(c.title)}</h1>
+        <p class="text-[15px] sm:text-base text-ink2 leading-relaxed max-w-2xl text-pretty">${esc(c.description)}</p>
+        <p class="text-xs font-mono text-muted border-t border-line/70 pt-4 leading-relaxed">${esc(String(c.duration).toLowerCase())} · ${lessons} lecciones · ${c.labs} laboratorios · en español</p>
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 pt-1">${cta}</div>
       </section>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
-          <h2 class="text-sm font-bold">Qué aprenderás</h2>
-          <ul class="flex flex-col gap-2 text-[13px] text-ink2">
+          <h2 class="text-lg font-semibold tracking-tight">Qué aprenderás</h2>
+          <ul class="flex flex-col gap-3 text-sm text-ink2">
             ${c.objectives.map(o => `<li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>${esc(o)}</span></li>`).join('\n            ')}
           </ul>
         </section>
         <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
-          <h2 class="text-sm font-bold">Cómo se aprende</h2>
-          <ul class="flex flex-col gap-2 text-[13px] text-ink2">
+          <h2 class="text-lg font-semibold tracking-tight">Cómo se aprende</h2>
+          <ul class="flex flex-col gap-3 text-sm text-ink2">
             <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">terminal</span><span>${esc(c.practice || 'Practicas cada comando en una terminal simulada dentro del navegador, sin instalar nada.')}</span></li>
             <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">quiz</span><span>Cada lección termina con una pregunta; el curso cierra con un reto final.</span></li>
             <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">science</span><span>${c.labs} laboratorios${c.labTitles ? `: ${esc(c.labTitles.join(', ').toLowerCase())}` : ''}.</span></li>${c.videoAuthor ? `<li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-rose-500 mt-px shrink-0" aria-hidden="true">smart_display</span><span>Video de apoyo en español de ${esc(c.videoAuthor)}, disponible en el aula.</span></li>` : ''}
@@ -158,7 +182,7 @@ function page(c, other) {
       </div>
 
       <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
-        <h2 class="text-sm font-bold">Temario</h2>
+        <h2 class="text-lg font-semibold tracking-tight">Temario</h2>
         <ol class="flex flex-col divide-y divide-line/70">
           ${c.modules.map((m, i) => `<li class="py-3 flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-3">

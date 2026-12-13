@@ -4,13 +4,13 @@
  *    última cuenta, se ofrece "Continuar como …" con opción de usar otra o de olvidarla.
  *  - Modo local (sin Supabase): botón oficial de Google Identity Services.
  */
-import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v120';
-import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v120';
-import { esc } from '../lib/html.js?v=dev101x-v120';
-import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v120';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v120';
-import { roadmapHtml } from './roadmap.js?v=dev101x-v120';
-import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v120';
+import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v121';
+import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v121';
+import { esc } from '../lib/html.js?v=dev101x-v121';
+import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v121';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v121';
+import { roadmapHtml } from './roadmap.js?v=dev101x-v121';
+import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v121';
 
 const GOOGLE_LOGO = `
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -96,7 +96,7 @@ function xmasBannerHtml() {
         <div class="hw-banner-text">
           <p class="hw-banner-eyebrow">Especial Navidad</p>
           <h2 class="hw-banner-title">Estas fiestas, un comando nuevo</h2>
-          <p class="hw-banner-line">Nmap, Linux, Redes y Búsqueda avanzada son gratis: tu primer escaneo cabe en una tarde de vacaciones.</p>
+          <p class="hw-banner-line">Prueba uno de los ${PUBLIC_COURSES.filter(c => c.free).length} cursos gratuitos estas vacaciones.</p>
         </div>
         <button type="button" data-open-login class="hw-banner-cta">Entrar<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></button>
       </section>`;
@@ -296,22 +296,22 @@ export function renderLogin(container, onSuccess) {
 
       ${xmas ? xmasBannerHtml() : halloween ? halloweenBannerHtml() : ''}
 
-      <section class="landing-card w-full rounded-3xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-8 md:gap-10 items-center modal-enter">
+      <section class="landing-card w-full rounded-3xl p-5 sm:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] gap-7 lg:gap-10 items-center modal-enter">
         ${xmas ? '<span class="xm-ornament" aria-hidden="true"></span>' : halloween ? '<span class="hw-spider" aria-hidden="true"></span>' : ''}
         <div class="flex flex-col gap-5 min-w-0">
           <div class="flex flex-col gap-3">
-            <p class="text-[11px] font-mono font-bold text-accent uppercase tracking-wide">Cursos de ciberseguridad en español</p>
-            <h1 class="text-[32px] sm:text-[44px] leading-[1.05] font-extrabold text-ink tracking-tight">Aprende escribiendo comandos</h1>
-            <p class="text-[15px] text-ink2 leading-relaxed">Cada lección se practica en una consola dentro del navegador: Nmap, Linux, Redes, Git, Shodan, OSINT, código seguro, web hacking y búsqueda avanzada. Sin instalar nada, en el móvil o en el ordenador.</p>
+            <p class="text-[11px] font-mono font-medium text-accent uppercase tracking-wide">Cursos de ciberseguridad en español</p>
+            <h1 class="text-[clamp(2rem,9vw,2.75rem)] lg:text-[52px] leading-[1.02] font-bold text-ink tracking-[-0.045em] text-balance">Aprende escribiendo <span class="text-accent">comandos</span></h1>
+            <p class="text-base text-ink2 leading-relaxed text-pretty">Practica Linux, redes y seguridad web en la consola de tu navegador. Solo necesitas un móvil o un ordenador, sin instalar nada.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button type="button" data-open-login class="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-accent hover:bg-accent2 text-white text-sm font-semibold transition-colors">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" data-open-login class="w-full sm:w-auto md:w-full lg:w-auto inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-accent hover:bg-accent2 text-white text-sm font-semibold transition-colors">
               Empezar gratis<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </button>
-            <a href="/explicado/" class="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-white border border-line hover:border-accent/60 hover:text-accent text-sm font-semibold text-ink transition-colors">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>OWASP Top 10 en video
+            <a href="/explicado/" class="w-full sm:w-auto md:w-full lg:w-auto inline-flex items-center justify-center gap-2 h-11 px-4 rounded-full bg-white border border-line hover:border-accent/60 hover:text-accent text-sm font-semibold text-ink transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>Videos OWASP Top 10
             </a>
-            <span class="text-xs text-muted w-full">Con tu cuenta de Google</span>
+            <span class="text-xs text-muted w-full text-center sm:text-left md:text-center lg:text-left">Entra con Google para guardar tu avance.</span>
           </div>
         </div>
         ${demoTermHtml(season)}
@@ -322,8 +322,8 @@ export function renderLogin(container, onSuccess) {
       <section class="landing-card w-full rounded-3xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 md:gap-12 items-center">
         <div class="flex flex-col gap-5 min-w-0">
           <div class="flex flex-col gap-2">
-            <h2 class="text-2xl sm:text-[28px] leading-tight font-extrabold text-ink tracking-tight">Igual en el móvil</h2>
-            <p class="text-[15px] text-ink2 leading-relaxed">La consola, las lecciones y tu avance funcionan igual en el móvil y en el ordenador. Sigues donde lo dejaste.</p>
+            <h2 class="text-2xl sm:text-[30px] leading-tight font-bold text-ink tracking-tight">Continúa en el móvil</h2>
+            <p class="text-[15px] text-ink2 leading-relaxed">Abre la consola, repasa una lección o retoma el curso donde lo dejaste. Tu avance se guarda entre dispositivos.</p>
           </div>
           <div class="flex flex-col gap-1.5" role="tablist" aria-label="Pantallas de la app">
             ${PHONE_SCREENS.map((s, i) => `
@@ -514,11 +514,11 @@ function demoTermHtml(season) {
   return `
         <div class="flex flex-col gap-3 min-w-0">
           <div class="demo-term" aria-hidden="true">
-            <div class="demo-term-bar"><span data-demo-title>${esc(first.title)}</span><span class="demo-term-tag">laboratorio</span></div>
+            <div class="demo-term-bar"><span class="truncate" data-demo-title>${esc(first.title)}</span><span class="demo-term-tag">Demo</span></div>
             <pre class="demo-term-body" data-demo-body></pre>
           </div>
-          <button type="button" data-action="scroll-catalog" class="self-start inline-flex items-center gap-1 text-xs font-semibold text-ink2 hover:text-accent transition-colors">
-            Ver la ruta de cursos<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
+          <button type="button" data-action="scroll-catalog" class="self-start inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
+            Ver la ruta de aprendizaje<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
           </button>
         </div>`;
 }

@@ -3,11 +3,11 @@
  *  - modo 'app': cada curso es un botón que abre su ficha, y se marca lo que el alumno ya hizo.
  *  - modo 'public': cada curso es un enlace a su página pública y se muestran los requisitos tal cual.
  */
-import { esc } from '../lib/html.js?v=dev101x-v120';
-import { WEB_DEFENSE_ID, learningRoadmap, courseState, missingBefore, nextRecommended } from '../lib/roadmap.js?v=dev101x-v120';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v120';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v120';
-import { courseIcon } from '../lib/ranks.js?v=dev101x-v120';
+import { esc } from '../lib/html.js?v=dev101x-v121';
+import { WEB_DEFENSE_ID, learningRoadmap, courseState, missingBefore, nextRecommended } from '../lib/roadmap.js?v=dev101x-v121';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v121';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v121';
+import { courseIcon } from '../lib/ranks.js?v=dev101x-v121';
 
 const byId = new Map(PUBLIC_COURSES.map(c => [c.id, c]));
 
@@ -45,13 +45,13 @@ function stepHtml(id, n, ctx) {
   const inner = `
       <span class="w-6 h-6 rounded-full shrink-0 inline-flex items-center justify-center font-mono text-[11px] font-bold ${state === 'done' ? 'bg-accent text-white' : 'bg-bg2 text-ink2'}">${badge}</span>
       <span class="w-8 h-8 rounded-lg bg-term inline-flex items-center justify-center shrink-0">${logoHtml(id, c)}</span>
-      <span class="min-w-0 flex-1 flex flex-col">
-        <span class="text-[13px] font-bold text-ink leading-tight truncate">${esc(c.short)}</span>
-        <span class="text-[11px] font-mono text-muted truncate">${c.free ? 'Gratis' : 'Premium'} · ${esc(c.duration || '')}</span>
-        ${pre ? `<span class="text-[11px] ${pre.strong ? 'text-ink2 font-semibold' : 'text-muted'} truncate">${esc(pre.text)}</span>` : ''}
+      <span class="min-w-0 flex-1 flex flex-col gap-0.5 break-words">
+        <span class="text-sm font-semibold text-ink leading-tight">${esc(c.short)}</span>
+        <span class="text-[11px] font-mono text-muted"><span class="${c.free ? 'text-accent' : 'text-ink2'}">${c.free ? 'Gratis' : 'Premium'}</span> · ${esc((c.duration || '').toLowerCase())}</span>
+        ${pre ? `<span class="text-xs ${pre.strong ? 'text-ink2 font-semibold' : 'text-muted'}">${esc(pre.text)}</span>` : ''}
       </span>
       ${status ? `<span class="shrink-0 font-mono text-[11px] font-bold">${status}</span>` : ''}`;
-  const cls = 'w-full h-full flex items-center gap-2.5 rounded-xl border border-line bg-surface hover:border-accent/60 px-2.5 py-2 text-left transition-colors';
+  const cls = 'w-full h-full flex items-center gap-2.5 rounded-xl border border-line bg-surface hover:border-accent/60 focus-visible:outline-accent p-3 text-left transition-colors';
   return ctx.mode === 'public'
     ? `<a href="/${esc(c.slug)}/" class="${cls}">${inner}</a>`
     : `<button type="button" data-action="${id === 'pentesting-101' ? 'open-course' : 'open-db-course'}" data-id="${esc(id)}" class="${cls}">${inner}</button>`;
@@ -91,34 +91,34 @@ export function roadmapHtml({ mode = 'public', progress = null, courses = [] } =
   const pathCard = p => `
     <div class="min-w-0 rounded-2xl border border-line bg-bg/60 p-3 sm:p-4 flex flex-col gap-3">
       <div class="flex flex-col gap-0.5">
-        <h3 class="text-[15px] font-bold text-ink leading-snug">${esc(p.title)}</h3>
-        <p class="text-xs text-muted leading-relaxed">${esc(p.blurb)}</p>
+        <h3 class="text-base font-semibold text-ink tracking-tight">${esc(p.title)}</h3>
+        <p class="text-[13px] text-muted leading-relaxed">${esc(p.blurb)}</p>
       </div>
       <ol class="flex flex-col gap-2">${p.steps.map((id, i) => `<li>${stepHtml(id, i + 1, ctx)}</li>`).join('')}</ol>
     </div>`;
   const landing = mode === 'public';
   const frame = landing
-    ? 'landing-card w-full rounded-3xl px-6 sm:px-10 py-6 sm:py-8 flex flex-col gap-5'
+    ? 'landing-card w-full rounded-3xl px-5 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col gap-6'
     : 'w-full rounded-2xl border border-line bg-surface p-4 sm:p-6 flex flex-col gap-5';
   const head = landing
-    ? `<h2 id="roadmap-title" class="text-2xl sm:text-[28px] leading-tight font-extrabold text-ink tracking-tight">Ruta de aprendizaje</h2>`
+    ? `<h2 id="roadmap-title" class="text-2xl sm:text-[30px] leading-tight font-bold text-ink tracking-tight">Ruta de aprendizaje</h2>`
     : `<p class="text-[11px] font-mono text-muted">RUTA DE APRENDIZAJE</p>
         <h2 id="roadmap-title" class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">Por dónde empezar</h2>`;
   return `
     <section id="roadmap" aria-labelledby="roadmap-title" class="${frame}">
       <div class="flex flex-col gap-1.5">
         ${head}
-        <p class="text-sm text-muted leading-relaxed">Empieza por la base y luego elige un camino. Es una guía: puedes hacer los cursos en el orden que prefieras.</p>
+        <p class="text-sm text-muted leading-relaxed">Empieza por la base y elige un camino según tus intereses. Puedes seguir el orden que prefieras.</p>
         <div id="roadmap-next" class="${landing ? 'hidden' : 'min-h-[20px]'}">${nextHtml(ctx)}</div>
       </div>
       <div class="flex flex-col gap-2">
         <div class="flex items-baseline justify-between gap-2 flex-wrap">
-          <h3 class="text-[11px] font-mono font-bold text-muted uppercase tracking-wide">${esc(base.title)} · gratis</h3>
+          <h3 class="text-xs font-mono font-medium text-accent uppercase tracking-wide">${esc(base.title)} · gratis</h3>
           <p class="text-xs text-muted">${esc(base.note)}</p>
         </div>
-        <ol class="grid grid-cols-1 sm:grid-cols-3 gap-2">${base.steps.map((id, i) => `<li class="h-full">${stepHtml(id, i + 1, ctx)}</li>`).join('')}</ol>
+        <ol class="grid grid-cols-1 ${base.steps.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2'} gap-3">${base.steps.map((id, i) => `<li class="h-full">${stepHtml(id, i + 1, ctx)}</li>`).join('')}</ol>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">${paths.map(pathCard).join('')}</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 items-start gap-4 border-t border-line pt-6">${paths.map(pathCard).join('')}</div>
     </section>`;
 }
 

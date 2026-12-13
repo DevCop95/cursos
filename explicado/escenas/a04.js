@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v120';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v121';
 
 export default {
   id: 'a04-diseno-inseguro',
