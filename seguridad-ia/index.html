@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <!-- Generado por scripts/course-pages.mjs: no editar a mano -->
+  <title>Curso gratis de seguridad en IA y prompt injection en español | Dev101x</title>
+  <meta name="description" content="Aprende prompt injection en español: ataca un asistente de IA ficticio, descubre por qué fallan los filtros y limita el daño con permisos mínimos, según OWASP 2026 y NIST." />
+  <meta name="author" content="Yared Henriquez (Dev101x)" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://cursos.dev101x.online/seguridad-ia/" />
+  <link rel="author" href="https://dev101x.online/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cursos.dev101x.online/seguridad-ia/" />
+  <meta property="og:site_name" content="Dev101x Cursos" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Curso gratis de seguridad en IA y prompt injection en español | Dev101x" />
+  <meta property="og:description" content="Aprende prompt injection en español: ataca un asistente de IA ficticio, descubre por qué fallan los filtros y limita el daño con permisos mínimos, según OWASP 2026 y NIST." />
+  <meta property="og:image" content="https://cursos.dev101x.online/assets/og/seguridad-ia.jpg?v=f03713a47de4" />
+  <meta property="og:image:secure_url" content="https://cursos.dev101x.online/assets/og/seguridad-ia.jpg?v=f03713a47de4" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Dev101x · Seguridad en IA: ataca y protege un asistente. Curso gratis de 1 semana." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@Devcop101" />
+  <meta name="twitter:url" content="https://cursos.dev101x.online/seguridad-ia/" />
+  <meta name="twitter:title" content="Curso gratis de seguridad en IA y prompt injection en español | Dev101x" />
+  <meta name="twitter:description" content="Aprende prompt injection en español: ataca un asistente de IA ficticio, descubre por qué fallan los filtros y limita el daño con permisos mínimos, según OWASP 2026 y NIST." />
+  <meta name="twitter:image" content="https://cursos.dev101x.online/assets/og/seguridad-ia.jpg?v=f03713a47de4" />
+  <meta name="twitter:image:alt" content="Dev101x · Seguridad en IA: ataca y protege un asistente. Curso gratis de 1 semana." />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Course","@id":"https://cursos.dev101x.online/seguridad-ia/#course","url":"https://cursos.dev101x.online/seguridad-ia/","name":"Seguridad en IA: ataca y protege un asistente","description":"Engaña a un asistente ficticio para que revele un secreto y filtre datos, y después protégelo. Aprenderás por qué ocurre la inyección de instrucciones, qué defensas fallan y cómo limitar el daño, con las guías de OWASP y NIST.","inLanguage":"es","isAccessibleForFree":true,"provider":{"@id":"https://cursos.dev101x.online/#organization"},"creator":{"@id":"https://dev101x.online/#person"},"image":"https://cursos.dev101x.online/assets/og/seguridad-ia.jpg?v=f03713a47de4","teaches":["Explicar por qué un modelo de lenguaje confunde datos con instrucciones.","Reproducir inyecciones directas e indirectas en un entorno autorizado.","Limitar el daño con permisos mínimos, aprobación y control de la salida.","Medir una defensa y contar con honestidad el riesgo que queda."],"syllabusSections":[{"@type":"Syllabus","name":"Cómo funciona por dentro","description":"2 lecciones"},{"@type":"Syllabus","name":"Inyección directa","description":"3 lecciones"},{"@type":"Syllabus","name":"Inyección indirecta","description":"3 lecciones"},{"@type":"Syllabus","name":"Defensa por diseño","description":"3 lecciones"},{"@type":"Syllabus","name":"Medir y contar","description":"3 lecciones"}],"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT5H"},"offers":{"@type":"Offer","category":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Dev101x Cursos","item":"https://cursos.dev101x.online/"},{"@type":"ListItem","position":2,"name":"Seguridad en IA: ataca y protege un asistente","item":"https://cursos.dev101x.online/seguridad-ia/"}]}]}</script>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#005c38" />
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/fonts.css?v=dev101x-v123" />
+  <!-- app.css va ANTES que Tailwind: aporta el modo oscuro (clase theme-dark) y, así, las utilidades de Tailwind siguen mandando sobre sus tamaños -->
+  <link rel="stylesheet" href="/css/app.css?v=dev101x-v123" />
+  <link rel="stylesheet" href="/css/tailwind.css?v=dev101x-v123" />
+  <script src="/js/theme-boot.js?v=dev101x-v123"></script>
+</head>
+<body class="bg-bg font-sans text-ink antialiased min-h-screen">
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-8 flex flex-col gap-5">
+    <header class="flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 font-extrabold text-[17px]"><img src="/assets/icon-192.png" alt="" class="w-9 h-9 rounded-lg" /><span>Dev<em class="not-italic text-accent">101x</em> Cursos</span></a>
+      <a href="/" class="inline-flex items-center h-9 px-4 rounded-full bg-white border border-line hover:border-accent/60 hover:text-accent text-sm font-semibold text-ink transition-colors">Entrar</a>
+    </header>
+
+    <nav aria-label="Ruta" class="text-[11px] font-mono text-muted"><a href="/" class="hover:text-accent">Cursos</a> / <span class="text-ink2">Seguridad en IA: ataca y protege un asistente</span></nav>
+
+    <main class="flex flex-col gap-5">
+      <section class="bg-surface rounded-3xl border border-line p-5 sm:p-8 flex flex-col gap-4">
+        <div class="flex items-center gap-2.5 flex-wrap font-mono text-[11px] font-medium">
+          <span class="w-9 h-9 rounded-lg bg-term inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <img src="/assets/logos/ia-asistente.svg" alt="" width="22" height="22" class="object-contain" />
+          </span>
+          <span class="text-accent tracking-wide">INTELIGENCIA ARTIFICIAL</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-accent border border-emerald-200">GRATIS</span>
+        </div>
+        <h1 class="text-[30px] sm:text-[42px] leading-[1.08] font-bold tracking-[-0.04em] text-balance break-words">Seguridad en IA: ataca y protege un asistente</h1>
+        <p class="text-[15px] sm:text-base text-ink2 leading-relaxed max-w-2xl text-pretty">Engaña a un asistente ficticio para que revele un secreto y filtre datos, y después protégelo. Aprenderás por qué ocurre la inyección de instrucciones, qué defensas fallan y cómo limitar el daño, con las guías de OWASP y NIST.</p>
+        <p class="text-xs font-mono text-muted border-t border-line/70 pt-4 leading-relaxed">1 semana · 14 lecciones · 4 laboratorios · en español</p>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 pt-1"><a href="/#/aula-interactiva/ia-101" class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-accent hover:bg-accent2 text-white text-sm font-semibold transition-colors"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>Empezar gratis</a></div>
+      </section>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
+          <h2 class="text-lg font-semibold tracking-tight">Qué aprenderás</h2>
+          <ul class="flex flex-col gap-3 text-sm text-ink2">
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>Explicar por qué un modelo de lenguaje confunde datos con instrucciones.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>Reproducir inyecciones directas e indirectas en un entorno autorizado.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>Limitar el daño con permisos mínimos, aprobación y control de la salida.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">check_circle</span><span>Medir una defensa y contar con honestidad el riesgo que queda.</span></li>
+          </ul>
+        </section>
+        <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
+          <h2 class="text-lg font-semibold tracking-tight">Cómo se aprende</h2>
+          <ul class="flex flex-col gap-3 text-sm text-ink2">
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">terminal</span><span>Practicas en un simulador dentro del navegador: no usa un modelo de IA real ni envía nada fuera de tu equipo.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">quiz</span><span>Cada lección termina con una pregunta; el curso cierra con un reto final.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-[16px] text-accent mt-px shrink-0" aria-hidden="true">science</span><span>4 laboratorios: el secreto de Nia, el ticket con trampa, la imagen que filtra datos, evaluación e informe.</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="bg-surface rounded-2xl border border-line p-5 sm:p-6 flex flex-col gap-3">
+        <h2 class="text-lg font-semibold tracking-tight">Temario</h2>
+        <ol class="flex flex-col divide-y divide-line/70">
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">1.</span><span class="font-semibold text-[14px]">Cómo funciona por dentro</span></span>
+              <span class="text-[11px] text-muted shrink-0">2 lecciones</span>
+            </div>
+          </li>
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">2.</span><span class="font-semibold text-[14px]">Inyección directa</span></span>
+              <span class="text-[11px] text-muted shrink-0">3 lecciones</span>
+            </div>
+          </li>
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">3.</span><span class="font-semibold text-[14px]">Inyección indirecta</span></span>
+              <span class="text-[11px] text-muted shrink-0">3 lecciones</span>
+            </div>
+          </li>
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">4.</span><span class="font-semibold text-[14px]">Defensa por diseño</span></span>
+              <span class="text-[11px] text-muted shrink-0">3 lecciones</span>
+            </div>
+          </li>
+          <li class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0"><span class="font-mono text-muted text-sm">5.</span><span class="font-semibold text-[14px]">Medir y contar</span></span>
+              <span class="text-[11px] text-muted shrink-0">3 lecciones</span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="bg-surface rounded-2xl border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-[13px] text-ink2">También te puede interesar: <a href="/respuesta-incidentes/" class="font-semibold text-accent hover:underline">Respuesta a incidentes en Linux: investiga un servidor comprometido</a> <span class="text-muted">(premium)</span></p>
+        <a href="/" class="text-[13px] font-semibold text-ink hover:text-accent shrink-0">Ver la ruta de cursos →</a>
+      </section>
+    </main>
+
+    <footer class="flex flex-col sm:flex-row items-center justify-between gap-3 px-1 pt-2 pb-4 text-[12px] text-muted">
+      <p>Cursos creados por <a href="https://dev101x.online/" rel="author noopener" class="font-semibold text-ink2 hover:text-accent">Yared Henriquez</a></p>
+      <nav class="flex flex-wrap justify-center gap-x-5 gap-y-1.5" aria-label="Pie de página">
+        <a href="/explicado/" class="hover:text-accent">Videos OWASP</a>
+        <a href="https://github.com/DevCop95" rel="me noopener" class="hover:text-accent">GitHub</a>
+        <a href="/terminos/" class="hover:text-accent">Términos</a>
+        <a href="/privacidad/" class="hover:text-accent">Privacidad</a>
+        <a href="/cookies/" class="hover:text-accent">Cookies</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

@@ -118,6 +118,19 @@ export const PUBLIC_COURSES = [
     "pitch": "Protege un portal web y verifica el resultado con capturas, sesiones y registros."
   },
   {
+    "id": "ia-101",
+    "slug": "seguridad-ia",
+    "title": "Seguridad en IA: ataca y protege un asistente",
+    "short": "Seguridad en IA",
+    "category": "INTELIGENCIA ARTIFICIAL",
+    "duration": "1 Semana",
+    "lessons": 14,
+    "labs": 4,
+    "free": true,
+    "logo": "assets/logos/ia-asistente.svg",
+    "pitch": "Engaña a un asistente de IA ficticio y después limita el daño."
+  },
+  {
     "id": "incidentes-101",
     "slug": "respuesta-incidentes",
     "title": "Respuesta a incidentes en Linux: investiga un servidor comprometido",

@@ -3,7 +3,7 @@
  * Solo ordena y recomienda: nunca bloquea un curso. `hard` = sin esto el curso no se entiende (se avisa);
  * `soft` = ayuda, pero se puede saltar.
  */
-import { PUBLIC_COURSES } from './public-courses.js?v=dev101x-v122';
+import { PUBLIC_COURSES } from './public-courses.js?v=dev101x-v123';
 
 export const WEB_DEFENSE_ID = 'webdef-101';
 
@@ -16,8 +16,8 @@ const baseRoadmap = {
   },
   paths: [
     { key: 'defensa', title: 'Defensa', blurb: 'Detectar, investigar y reducir lo que se expone.', steps: ['incidentes-101', 'osint-101'] },
-    { key: 'ofensiva', title: 'Ofensiva y bug bounty', blurb: 'Reconocer un objetivo y encontrar fallos con ética.', steps: ['shodan-101', 'webhacking-101'] },
-    { key: 'desarrollo', title: 'Desarrollo seguro', blurb: 'Proteger el código antes de que llegue a producción.', steps: ['git-github-101', 'devsec-101', 'webhacking-101'] },
+    { key: 'ofensiva', title: 'Ofensiva y bug bounty', blurb: 'Reconocer un objetivo y encontrar fallos con ética.', steps: ['shodan-101', 'webhacking-101', 'ia-101'] },
+    { key: 'desarrollo', title: 'Desarrollo seguro', blurb: 'Proteger el código antes de que llegue a producción.', steps: ['git-github-101', 'devsec-101', 'webhacking-101', 'ia-101'] },
     { key: 'exposicion', title: 'Exposición pública', blurb: 'Auditar información indexada y código público de forma autorizada.', steps: ['dorks-101'] }
   ],
   requires: {
@@ -30,6 +30,7 @@ const baseRoadmap = {
     'webhacking-101': { soft: ['redes-101'] },
     'git-github-101': {},
     'dorks-101': {},
+    'ia-101': {},
     'devsec-101': { hard: ['git-github-101'], soft: ['linux-101'] }
   }
 };

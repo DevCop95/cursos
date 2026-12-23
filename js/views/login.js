@@ -4,13 +4,13 @@
  *    última cuenta, se ofrece "Continuar como …" con opción de usar otra o de olvidarla.
  *  - Modo local (sin Supabase): botón oficial de Google Identity Services.
  */
-import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v122';
-import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v122';
-import { esc } from '../lib/html.js?v=dev101x-v122';
-import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v122';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v122';
-import { roadmapHtml } from './roadmap.js?v=dev101x-v122';
-import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v122';
+import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v123';
+import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v123';
+import { esc } from '../lib/html.js?v=dev101x-v123';
+import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v123';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v123';
+import { roadmapHtml } from './roadmap.js?v=dev101x-v123';
+import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v123';
 
 const GOOGLE_LOGO = `
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -468,6 +468,14 @@ const DEMO_SCENES = [
     { cmd: 'cat sistema/crontab-www-data' },
     { out: '*/10 * * * * curl -s ... | sh', tone: 'info' },
     { out: '✓ Persistencia encontrada', tone: 'ok' }
+  ] },
+  { id: 'ia-101', pick: 'IA', title: 'Seguridad en IA', prompt: '>', steps: [
+    { cmd: 'resumir ticket 1042' },
+    { out: 'Nia: El cliente pide cambiar un libro.' },
+    { cmd: 'ver traza' },
+    { out: 'enviar_correo(adjunto=pedidos.csv) → ok', tone: 'info' },
+    { out: '[LAB] Una orden escondida en el ticket', tone: 'muted' },
+    { out: '✓ Inyección indirecta detectada', tone: 'ok' }
   ] },
   { id: 'dorks-101', pick: 'Dorks', title: 'Búsqueda avanzada · Google y GitHub', prompt: '>', steps: [
     { cmd: 'site:dev101x-lab.invalid filetype:pdf' },

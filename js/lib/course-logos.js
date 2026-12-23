@@ -13,7 +13,8 @@ export const COURSE_LOGOS = {
   'redes-101': 'assets/logos/redes-red.svg',
   'incidentes-101': 'assets/logos/incidentes-lupa.svg',
   'webdef-101': 'assets/logos/webdef-candado.svg',
-  'dorks-101': 'assets/logos/dorks-busqueda.svg'
+  'dorks-101': 'assets/logos/dorks-busqueda.svg',
+  'ia-101': 'assets/logos/ia-asistente.svg'
 };
 
 export const courseLogo = id => COURSE_LOGOS[id] || '';

@@ -357,6 +357,37 @@
       "pitch": "Protege un portal web y verifica el resultado con capturas, sesiones y registros."
     },
     {
+      "slug": "seguridad-ia",
+      "id": "ia-101",
+      "seoTitle": "Curso gratis de seguridad en IA y prompt injection en español | Dev101x",
+      "seoDescription": "Aprende prompt injection en español: ataca un asistente de IA ficticio, descubre por qué fallan los filtros y limita el daño con permisos mínimos, según OWASP 2026 y NIST.",
+      "free": true,
+      "workload": "PT5H",
+      "title": "Seguridad en IA: ataca y protege un asistente",
+      "short": "Seguridad en IA",
+      "logo": "assets/logos/ia-asistente.svg",
+      "category": "INTELIGENCIA ARTIFICIAL",
+      "duration": "1 Semana",
+      "description": "Engaña a un asistente ficticio para que revele un secreto y filtre datos, y después protégelo. Aprenderás por qué ocurre la inyección de instrucciones, qué defensas fallan y cómo limitar el daño, con las guías de OWASP y NIST.",
+      "objectives": [
+        "Explicar por qué un modelo de lenguaje confunde datos con instrucciones.",
+        "Reproducir inyecciones directas e indirectas en un entorno autorizado.",
+        "Limitar el daño con permisos mínimos, aprobación y control de la salida.",
+        "Medir una defensa y contar con honestidad el riesgo que queda."
+      ],
+      "modules": [
+        { "title": "Módulo 1: Cómo funciona por dentro", "lessons": 2 },
+        { "title": "Módulo 2: Inyección directa", "lessons": 3 },
+        { "title": "Módulo 3: Inyección indirecta", "lessons": 3 },
+        { "title": "Módulo 4: Defensa por diseño", "lessons": 3 },
+        { "title": "Módulo 5: Medir y contar", "lessons": 3 }
+      ],
+      "labs": 4,
+      "labTitles": ["El secreto de Nia", "El ticket con trampa", "La imagen que filtra datos", "Evaluación e informe"],
+      "practice": "Practicas en un simulador dentro del navegador: no usa un modelo de IA real ni envía nada fuera de tu equipo.",
+      "pitch": "Engaña a un asistente de IA ficticio y después limita el daño."
+    },
+    {
       "slug": "respuesta-incidentes",
       "id": "incidentes-101",
       "seoTitle": "Curso de respuesta a incidentes en Linux en español: logs y forense | Dev101x",

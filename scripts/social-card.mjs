@@ -15,6 +15,7 @@ const headings = {
   'seguridad-desarrolladores': ['Código', 'seguro'],
   'seguridad-web-defensiva': ['Seguridad web', 'defensiva'],
   'web-hacking': ['Web Hacking', 'OWASP Top 10'],
+  'seguridad-ia': ['Seguridad', 'en IA'],
   'respuesta-incidentes': ['Respuesta a', 'incidentes'],
   'busqueda-avanzada': ['Búsqueda', 'avanzada']
 };

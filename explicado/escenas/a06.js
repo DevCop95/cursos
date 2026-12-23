@@ -1,4 +1,4 @@
-import { code, ATACANTE } from './ayuda.js?v=dev101x-v122';
+import { code, ATACANTE } from './ayuda.js?v=dev101x-v123';
 
 export default {
   id: 'a06-componentes-vulnerables',
