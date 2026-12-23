@@ -3,15 +3,16 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v121';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v121';
-import { isCloudEnabled } from '../config.js?v=dev101x-v121';
-import * as cloud from '../cloud.js?v=dev101x-v121';
-import { appState } from '../state.js?v=dev101x-v121';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v121';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v121';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v121';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v121';
+import { esc } from '../lib/html.js?v=dev101x-v122';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v122';
+import { isCloudEnabled } from '../config.js?v=dev101x-v122';
+import * as cloud from '../cloud.js?v=dev101x-v122';
+import { appState } from '../state.js?v=dev101x-v122';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v122';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v122';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v122';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v122';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v122';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -458,9 +459,23 @@ function explanationFor(cmd) {
   return hit ? hit.key : null;
 }
 
+// Primera lección del curso inicial: el comando a la vista (sin pistas), para que nadie se quede en blanco.
+function guidedHtml(g) {
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-line">
+      <div class="min-w-0 flex flex-col gap-1">
+        <p class="text-[13px] font-bold text-ink">${g.index === 1 ? 'Tu primer comando' : 'Siguiente comando'} <span class="font-mono text-[11px] font-normal text-muted">${g.index} de ${g.total}</span></p>
+        <p class="text-xs text-ink2 leading-relaxed">${esc(g.concept)} Escribe <code class="px-1.5 py-0.5 rounded bg-term text-emerald-300 font-mono text-[11px]">${esc(g.command)}</code> en la terminal y pulsa Enter.</p>
+      </div>
+      <button type="button" data-action="c-run" data-cmd="${esc(g.command)}" class="self-start sm:self-auto shrink-0 h-9 px-4 rounded-xl bg-accent hover:bg-accent2 text-white text-xs font-semibold transition-colors">Ejecutar por mí</button>
+    </div>`;
+}
+
 function nextStepHtml() {
   const p = computeCourseProgress(S.content, S.steps);
   if (p.complete) return '<p class="text-xs text-accent font-semibold">✓ Has completado todas las lecciones del curso.</p>';
+  const guided = guidedCommand(S.content, S.steps);
+  if (guided) return guidedHtml(guided);
   const { commands, checks } = pendingCourseSteps(S.content, S.steps);
   return `
     <div class="flex flex-wrap items-center gap-1.5">

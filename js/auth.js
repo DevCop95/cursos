@@ -5,12 +5,13 @@
  *  - Modo local: solo se comprueban los claims para mostrar el perfil; el rol es siempre
  *    'student' y no existe acceso de administración.
  */
-import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v121';
-import { checkGoogleClaims } from './lib/jwt.js?v=dev101x-v121';
-import { appState, saveState, resetState, clearSession, isSessionValid } from './state.js?v=dev101x-v121';
-import * as cloud from './cloud.js?v=dev101x-v121';
-import { pullProgressFromCloud } from './progress.js?v=dev101x-v121';
-import { clearViewCaches } from './lib/view-cache.js?v=dev101x-v121';
+import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v122';
+import { checkGoogleClaims } from './lib/jwt.js?v=dev101x-v122';
+import { appState, saveState, resetState, clearSession, isSessionValid, getProgressRecord } from './state.js?v=dev101x-v122';
+import * as cloud from './cloud.js?v=dev101x-v122';
+import { pullProgressFromCloud } from './progress.js?v=dev101x-v122';
+import { isFirstRun } from './lib/onboarding.js?v=dev101x-v122';
+import { clearViewCaches } from './lib/view-cache.js?v=dev101x-v122';
 
 let pendingNonce = null;
 
@@ -80,15 +81,17 @@ export function forgetLastAccount() {
   try { localStorage.removeItem(LAST_ACCOUNT_KEY); } catch (e) { /* noop */ }
 }
 
-// Abre la sesión local a partir del usuario ya verificado por Supabase.
+// Abre la sesión local a partir del usuario ya verificado por Supabase. Devuelve true si el alumno aún no ha
+// hecho nada en ningún curso (para llevarlo a su primera lección).
 async function establishCloudSession(user, info) {
   const now = Date.now();
   // Cada petición a Supabase tarda ~0,3 s: van a la vez, y la fecha de último acceso se guarda sin esperar.
   cloud.touchLastLogin(user.id, info.name, info.avatar).catch(() => {});
-  const [profile, enabledCourses, remoteProgress] = await Promise.all([
+  const [profile, enabledCourses, remoteProgress, courseProgress] = await Promise.all([
     cloud.fetchOwnProfile(user.id),
     loadCourseAccess(),
-    cloud.fetchOwnProgress(user.id).catch(() => null)
+    cloud.fetchOwnProgress(user.id).catch(() => null),
+    cloud.fetchCourseProgress().catch(() => null)
   ]);
   appState.session = {
     mode: 'cloud',
@@ -107,6 +110,7 @@ async function establishCloudSession(user, info) {
   saveState(appState);
   rememberAccount(info);
   await pullProgressFromCloud(remoteProgress);
+  return isFirstRun({ role: appState.session.role, localSteps: getProgressRecord().steps, courseProgress, enabledCourses });
 }
 
 // Descarga el SDK de Supabase antes de que haga falta (al abrir el acceso), para que el botón de Google responda al momento.
@@ -175,7 +179,7 @@ export function takeOAuthRedirect() {
 
 /**
  * Canjea el código de Google por una sesión de Supabase y abre la sesión de la app.
- * @returns {Promise<{ok: true} | {ok: false, error: string}>}
+ * @returns {Promise<{ok: true, firstRun: boolean} | {ok: false, error: string}>}
  */
 export async function completeOAuthRedirect(redirect) {
   if (redirect.error) {
@@ -185,9 +189,9 @@ export async function completeOAuthRedirect(redirect) {
   authFlow.busy = true;
   try {
     const user = await cloud.exchangeOAuthCode(redirect.code);
-    await establishCloudSession(user, infoFromSupabaseUser(user));
+    const firstRun = await establishCloudSession(user, infoFromSupabaseUser(user));
     setRetried(false);
-    return { ok: true };
+    return { ok: true, firstRun };
   } catch (err) {
     console.error('Fallo al completar el login con Google:', err);
     // Google ya conoce al alumno: un segundo viaje suele entrar sin pedirle nada. Solo una vez.

@@ -11,7 +11,9 @@ export const COURSE_LOGOS = {
   'devsec-101': 'assets/logos/devsec-escudo.svg',
   'webhacking-101': 'assets/logos/owasp-bn.svg',
   'redes-101': 'assets/logos/redes-red.svg',
-  'incidentes-101': 'assets/logos/incidentes-lupa.svg'
+  'incidentes-101': 'assets/logos/incidentes-lupa.svg',
+  'webdef-101': 'assets/logos/webdef-candado.svg',
+  'dorks-101': 'assets/logos/dorks-busqueda.svg'
 };
 
 export const courseLogo = id => COURSE_LOGOS[id] || '';

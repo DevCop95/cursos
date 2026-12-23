@@ -3,7 +3,7 @@
  * Solo ordena y recomienda: nunca bloquea un curso. `hard` = sin esto el curso no se entiende (se avisa);
  * `soft` = ayuda, pero se puede saltar.
  */
-import { PUBLIC_COURSES } from './public-courses.js?v=dev101x-v121';
+import { PUBLIC_COURSES } from './public-courses.js?v=dev101x-v122';
 
 export const WEB_DEFENSE_ID = 'webdef-101';
 

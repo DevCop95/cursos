@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v121';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v122';
 
 export default {
   id: 'a10-ssrf',

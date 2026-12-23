@@ -114,7 +114,7 @@ export const PUBLIC_COURSES = [
     "lessons": 8,
     "labs": 3,
     "free": true,
-    "logo": "",
+    "logo": "assets/logos/webdef-candado.svg",
     "pitch": "Protege un portal web y verifica el resultado con capturas, sesiones y registros."
   },
   {
@@ -140,7 +140,7 @@ export const PUBLIC_COURSES = [
     "lessons": 7,
     "labs": 3,
     "free": true,
-    "logo": "",
+    "logo": "assets/logos/dorks-busqueda.svg",
     "pitch": "Busca exposición pública con operadores, en un laboratorio ficticio y autorizado."
   }
 ];
