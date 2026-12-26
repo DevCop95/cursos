@@ -1,17 +1,17 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { esc } from '../lib/html.js?v=dev101x-v127';
-import { castFigure } from '../lib/course-cast.js?v=dev101x-v127';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v127';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v127';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v127';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v127';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v127';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v127';
-import { isCloudEnabled } from '../config.js?v=dev101x-v127';
-import * as cloud from '../cloud.js?v=dev101x-v127';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v127';
+import { esc } from '../lib/html.js?v=dev101x-v128';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v128';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v128';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v128';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v128';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v128';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v128';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v128';
+import { isCloudEnabled } from '../config.js?v=dev101x-v128';
+import * as cloud from '../cloud.js?v=dev101x-v128';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v128';
 
 const LINE_CLASSES = {
   error: 'text-red-400',
@@ -139,10 +139,11 @@ export function executeCommand(raw) {
       });
       rec.newLabs.forEach(id => {
         const lab = LAB_STEPS.find(l => l.id === id);
-        showToast(`Laboratorio completado: ${lab.title}`, 'success');
+        showToast(`Laboratorio completado: ${lab.title}`, 'success', 'trofeo');
+        castCheer();
       });
       if (rec.progress.complete && rec.newLessons.length) {
-        showToast('¡Felicidades! Has completado el 100% del curso.', 'success');
+        showToast('¡Felicidades! Has completado el 100% del curso.', 'success', 'trofeo');
       }
       // El avance se sube al servidor con un pequeño retraso; después se comprueba si subió de rango.
       if (rec.newLessons.length) scheduleRankCheck(4000);
@@ -622,19 +623,16 @@ export async function submitQuiz(form) {
     const res = await cloud.answerQuiz(step, answer);
     if (!res || !res.correct) {
       const left = res && typeof res.remaining === 'number' ? res.remaining : null;
-      if (out) {
-        out.className = 'text-xs text-rose-700';
-        out.textContent = left === 0 ? 'Incorrecto. Sin intentos: repasa la lección y vuelve en unos minutos.' : `Incorrecto. Te quedan ${left ?? 'algunos'} intentos.`;
-      }
+      if (out) showWrongAnswer(out, left === 0 ? 'Incorrecto. Sin intentos: repasa la lección y vuelve en unos minutos.' : `Incorrecto. Te quedan ${left ?? 'algunos'} intentos.`);
       return;
     }
     const rec = applyServerSteps(res.steps);
     refreshLesson(rec.newLessons.length > 0);
     rec.newLessons.forEach(lid => {
       const l = ALL_LESSONS.find(x => x.id === lid);
-      if (l) showToast(`Lección completada: ${l.title}`, 'success');
+      if (l) { showToast(`Lección completada: ${l.title}`, 'success', bustSrc('pentesting-101')); castCheer(); }
     });
-    if (rec.progress.complete && rec.newLessons.length) showToast('¡Felicidades! Has completado el 100% del curso.', 'success');
+    if (rec.progress.complete && rec.newLessons.length) showToast('¡Felicidades! Has completado el 100% del curso.', 'success', 'trofeo');
     else if (!rec.newLessons.length) showToast('¡Correcto!', 'success');
     if (rec.newLessons.length) scheduleRankCheck(2500);
     const lessonId = form.closest('[data-lesson]') && form.closest('[data-lesson]').dataset.lesson;

@@ -3,8 +3,8 @@
 //  2. Capa de temporada (clase xmas en <html>): Navidad del 2 de noviembre al 7 de enero. Se enciende y se apaga
 //     sola por fecha, sin otro deploy. Para probar: ?navidad=1 (fuerza) o ?navidad=0 (apaga); se recuerda en la pestaña.
 //  3. Fin de año (clase nye, y nye-ya desde el 1 de enero), del 26 de diciembre al 7 de enero, sobre la capa anterior:
-//     papelitos en vez de nieve y una figura de plastilina en cada pestaña (css/app.css, .ny). Para probar: ?fin=1
-//     (antes de las doce), ?fin=2 (ya en enero) o ?fin=0 (apaga).
+//     papelitos en vez de nieve y su banner en la portada (css/app.css, .ny-*). Para probar: ?fin=1 (antes de las
+//     doce), ?fin=2 (ya en enero) o ?fin=0 (apaga). Las figuras de cada pestaña no son de temporada: están siempre.
 (function () {
   var root = document.documentElement;
   try {

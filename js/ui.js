@@ -1,9 +1,11 @@
 /**
  * Utilidades de interfaz compartidas: toasts, modales y avatar.
  */
-import { safeUrl } from './lib/html.js?v=dev101x-v127';
+import { safeUrl } from './lib/html.js?v=dev101x-v128';
 
-export function showToast(message, type = 'info') {
+// figure (opcional): 'trofeo' o cualquier objeto .cosa-* de css/app.css, o la ruta del busto de un personaje; se pone de pie
+// sobre el aviso. Si llegan varios avisos seguidos, solo el último la lleva.
+export function showToast(message, type = 'info', figure = '') {
   const toast = document.createElement('div');
   const tone = type === 'success' ? 'bg-accent text-white' : type === 'error' ? 'bg-rose-700 text-white' : 'bg-ink text-white';
   toast.className = `fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[60] max-w-[calc(100vw-2rem)] px-3.5 py-2 rounded-lg shadow-lg text-xs flex items-center gap-2 modal-enter ${tone}`;
@@ -17,6 +19,15 @@ export function showToast(message, type = 'info') {
   text.textContent = message;
 
   toast.append(icon, text);
+  if (figure) {
+    document.querySelectorAll('.aviso-figura').forEach(f => f.remove());
+    const bust = figure.includes('/');
+    const el = document.createElement(bust ? 'img' : 'span');
+    if (bust) { el.src = figure; el.alt = ''; }
+    el.className = bust ? 'aviso-figura' : `cosa cosa-${figure} aviso-figura`;
+    el.setAttribute('aria-hidden', 'true');
+    toast.append(el);
+  }
   document.body.appendChild(toast);
   setTimeout(() => {
     toast.style.transition = 'opacity 0.2s ease';

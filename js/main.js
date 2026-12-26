@@ -2,25 +2,26 @@
  * Dev101x — Punto de entrada: enrutado, cabecera/navegación y delegación de eventos.
  * No hay manejadores inline (onclick=…): todos los controles usan data-action.
  */
-import { START_COURSE } from './lib/onboarding.js?v=dev101x-v127';
-import { appState, isSessionValid } from './state.js?v=dev101x-v127';
-import { resolveRoute } from './router.js?v=dev101x-v127';
-import { isAdmin, logout, revalidateSession, takeOAuthRedirect, completeOAuthRedirect, startGoogleLogin, authFlow, takeNewCourseAccess, checkNewCourseAccess } from './auth.js?v=dev101x-v127';
-import { showToast, closeModal, avatarFor, openDialog } from './ui.js?v=dev101x-v127';
-import { initSearch, openSearch, closeSearch } from './search.js?v=dev101x-v127';
-import { renderLogin, setLoginStatus, loginWithGoogle, forgetAccount } from './views/login.js?v=dev101x-v127';
-import { renderMisCursos, renderExplorar, openCourseDetail, openDbCourseDetail, requestAccess } from './views/courses.js?v=dev101x-v127';
-import { renderPerfil, openAccountDetails, openNameDialog, submitName } from './views/perfil.js?v=dev101x-v127';
-import { createHistory } from './lib/cmd-history.js?v=dev101x-v127';
-import { COURSE } from './content.js?v=dev101x-v127';
-import { fetchCourses, emailUnsubscribe } from './cloud.js?v=dev101x-v127';
-import { rememberLastCourse } from './views/resume.js?v=dev101x-v127';
-import { openMessages, submitMessage, submitAdminReply, updateCounter, refreshUnreadMessages } from './views/messages.js?v=dev101x-v127';
-import { startPresence } from './progress.js?v=dev101x-v127';
-import { scheduleRankCheck } from './views/rank-notice.js?v=dev101x-v127';
-import { showLoader, hideLoader } from './views/loader.js?v=dev101x-v127';
-import { checkConsent, closeConsent, showCookieNotice, hideCookieNotice } from './views/consent.js?v=dev101x-v127';
-import { toggleDark, syncThemeButtons } from './lib/theme.js?v=dev101x-v127';
+import { START_COURSE } from './lib/onboarding.js?v=dev101x-v128';
+import { appState, isSessionValid } from './state.js?v=dev101x-v128';
+import { resolveRoute } from './router.js?v=dev101x-v128';
+import { isAdmin, logout, revalidateSession, takeOAuthRedirect, completeOAuthRedirect, startGoogleLogin, authFlow, takeNewCourseAccess, checkNewCourseAccess } from './auth.js?v=dev101x-v128';
+import { showToast, closeModal, avatarFor, openDialog } from './ui.js?v=dev101x-v128';
+import { initSearch, openSearch, closeSearch } from './search.js?v=dev101x-v128';
+import { renderLogin, setLoginStatus, loginWithGoogle, forgetAccount, setVisitNetwork } from './views/login.js?v=dev101x-v128';
+import { renderMisCursos, renderExplorar, openCourseDetail, openDbCourseDetail, requestAccess } from './views/courses.js?v=dev101x-v128';
+import { renderPerfil, openAccountDetails, openNameDialog, submitName } from './views/perfil.js?v=dev101x-v128';
+import { createHistory } from './lib/cmd-history.js?v=dev101x-v128';
+import { COURSE } from './content.js?v=dev101x-v128';
+import { fetchCourses, emailUnsubscribe, countLink } from './cloud.js?v=dev101x-v128';
+import { readNetwork, withoutNetwork } from './lib/networks.js?v=dev101x-v128';
+import { rememberLastCourse } from './views/resume.js?v=dev101x-v128';
+import { openMessages, submitMessage, submitAdminReply, updateCounter, refreshUnreadMessages } from './views/messages.js?v=dev101x-v128';
+import { startPresence } from './progress.js?v=dev101x-v128';
+import { scheduleRankCheck } from './views/rank-notice.js?v=dev101x-v128';
+import { showLoader, hideLoader } from './views/loader.js?v=dev101x-v128';
+import { checkConsent, closeConsent, showCookieNotice, hideCookieNotice } from './views/consent.js?v=dev101x-v128';
+import { toggleDark, syncThemeButtons } from './lib/theme.js?v=dev101x-v128';
 
 const $ = id => document.getElementById(id);
 
@@ -30,10 +31,10 @@ function lazy(load) {
   let p = null;
   return () => (p = p || load().catch(err => { p = null; throw err; }));
 }
-const aulaView = lazy(() => import('./views/aula.js?v=dev101x-v127'));
-const courseView = lazy(() => import('./views/course-aula.js?v=dev101x-v127'));
-const adminView = lazy(() => import('./views/admin.js?v=dev101x-v127'));
-const comunidadView = lazy(() => import('./views/comunidad.js?v=dev101x-v127'));
+const aulaView = lazy(() => import('./views/aula.js?v=dev101x-v128'));
+const courseView = lazy(() => import('./views/course-aula.js?v=dev101x-v128'));
+const adminView = lazy(() => import('./views/admin.js?v=dev101x-v128'));
+const comunidadView = lazy(() => import('./views/comunidad.js?v=dev101x-v128'));
 // Ejecuta fn(módulo) cuando está listo (dentro del aula ya lo está).
 const withView = (view, fn) => view().then(fn, () => showToast('No se pudo cargar esta sección. Revisa tu conexión y recarga.', 'error'));
 function prefetchViews() {
@@ -197,12 +198,12 @@ function toggleProfile(force) {
   if (btn) btn.setAttribute('aria-expanded', String(open));
 }
 
-function copyText(text) {
+function copyText(text, done = 'Comando copiado al portapapeles') {
   if (!text) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text)
-      .then(() => showToast('Comando copiado al portapapeles', 'success'))
-      .catch(() => showToast('No se pudo copiar el comando', 'error'));
+      .then(() => showToast(done, 'success'))
+      .catch(() => showToast('No se pudo copiar', 'error'));
   } else {
     showToast('Tu navegador no permite copiar automáticamente', 'info');
   }
@@ -291,6 +292,7 @@ const ACTIONS = {
     withView(aulaView, m => m.executeCommand(el.dataset.cmd));
   },
   'copy-cmd': el => copyText(el.dataset.cmd),
+  'copy-link': el => copyText(el.dataset.url, 'Enlace copiado'),
   'nmap-cat': el => withView(aulaView, m => m.switchNmapCategory(el.dataset.idx)),
   'export-csv': () => withView(adminView, m => m.exportCsv()),
   'admin-filter': el => withView(adminView, m => m.setAdminFilter(el.dataset.filter)),
@@ -398,6 +400,15 @@ window.addEventListener('hashchange', render);
 
 initSearch({ onSelectCommand: goToCommand, isAdmin });
 
+// Enlace de una red social (?red=tiktok): se cuenta la visita y se limpia la dirección. La red queda en memoria, sin
+// guardarse, para contar también si esta visita pulsa el botón de Google.
+const network = readNetwork(window.location.search);
+if (network) {
+  history.replaceState(null, '', window.location.pathname + withoutNetwork(window.location.search) + window.location.hash);
+  setVisitNetwork(network.id);
+  if (!network.fromApp) countLink(network.id, 'visita');
+}
+
 // Vuelta de Google (?code=… o ?error=…): se muestra el login en modo "verificando" y se canjea el código.
 // Sin pantalla de carga a pantalla completa: el propio botón de acceso indica "Verificando tu cuenta…".
 const oauthRedirect = takeOAuthRedirect();
@@ -451,7 +462,7 @@ revalidateSession()
 window.addEventListener('pageshow', e => { if (e.persisted) authFlow.busy = false; });
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=dev101x-v127').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=dev101x-v128').catch(() => {}));
   // Cuando se activa una versión nueva del service worker hay que recargar una vez para no mezclar archivos de
   // dos despliegues (solo si ya había uno antes: la primera visita no recarga). No se hace de golpe: se espera a
   // que la pestaña quede en segundo plano (no se ve) o al siguiente cambio de página (con la pantalla de carga).

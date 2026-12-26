@@ -1,8 +1,8 @@
-// Capa de fin de año: se enciende y se apaga sola por fecha, y cada figura que se usa existe y pesa poco.
+// Capa de fin de año: se enciende y se apaga sola por fecha.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,24 +43,4 @@ test('fin de año: las direcciones de prueba la fuerzan o la apagan y se recuerd
   assert.equal(classesOn('2026-12-31', '?navidad=0'), '');
   assert.equal(classesOn('2027-06-15', '', { dev101x_fin: '2' }), 'nye nye-ya xmas');
   assert.equal(classesOn('2027-06-15', '?fin=7'), '');
-});
-
-test('fin de año: cada figura que se usa tiene su estilo y su imagen, y ninguna sobra', () => {
-  const files = readdirSync(join(ROOT, 'assets/fin')).sort();
-  const css = read('css/app.css');
-  const views = readdirSync(join(ROOT, 'js/views')).map(f => read(`js/views/${f}`));
-  const markup = [...views, read('explicado/index.html'), read('scripts/course-pages.mjs')].join('\n');
-  const used = [...new Set([...markup.matchAll(/class="ny ny-([a-z]+)/g)].map(m => m[1]))].sort();
-  const styled = [...css.matchAll(/\.ny-([a-z]+) \{ --pie: [\d.]+; --figura: url\('\.\.\/assets\/fin\/([a-z]+)\.webp\?v=\d+'\)/g)];
-  assert.ok(used.length >= 8, 'una figura por pestaña');
-  assert.deepEqual(styled.map(m => m[1]).sort(), used);
-  assert.deepEqual(styled.map(m => `${m[2]}.webp`).sort(), files);
-  for (const f of files) assert.ok(statSync(join(ROOT, 'assets/fin', f)).size < 200 * 1024, `${f} pesa menos de 200 KB`);
-});
-
-test('fin de año: las figuras son decorativas para un lector de pantalla y están en todas las páginas de curso', () => {
-  const pages = JSON.parse(read('scripts/course-pages.json')).courses.map(c => `${c.slug}/index.html`);
-  assert.ok(pages.length > 0);
-  for (const f of [...pages, 'explicado/index.html']) assert.match(read(f), /<span class="ny ny-[a-z]+ [^"]*" aria-hidden="true"><\/span>/, f);
-  for (const f of readdirSync(join(ROOT, 'js/views'))) for (const [tag] of read(`js/views/${f}`).matchAll(/<span class="ny [^>]*>/g)) assert.match(tag, /aria-hidden="true"/, f);
 });

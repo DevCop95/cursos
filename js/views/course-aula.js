@@ -3,19 +3,19 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v127';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v127';
-import { isCloudEnabled } from '../config.js?v=dev101x-v127';
-import * as cloud from '../cloud.js?v=dev101x-v127';
-import { appState } from '../state.js?v=dev101x-v127';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v127';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v127';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v127';
-import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v127';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v127';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v127';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v127';
-import { castFigure } from '../lib/course-cast.js?v=dev101x-v127';
+import { esc } from '../lib/html.js?v=dev101x-v128';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v128';
+import { isCloudEnabled } from '../config.js?v=dev101x-v128';
+import * as cloud from '../cloud.js?v=dev101x-v128';
+import { appState } from '../state.js?v=dev101x-v128';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v128';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v128';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v128';
+import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v128';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v128';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v128';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v128';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v128';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -526,14 +526,14 @@ function applyServerSteps(serverSteps) {
   refreshProgress(after.lessonsDone.length > before.lessonsDone.length);
   after.labsDone.filter(id => !before.labsDone.includes(id)).forEach(id => {
     const lab = (S.content.labs || []).find(x => x.id === id);
-    if (lab) showToast(`Laboratorio superado: ${lab.title}`, 'success');
+    if (lab) { showToast(`Laboratorio superado: ${lab.title}`, 'success', 'trofeo'); castCheer(); }
   });
   after.lessonsDone.filter(id => !before.lessonsDone.includes(id)).forEach(id => {
     const l = after.lessons.find(x => x.id === id);
-    if (l) showToast(`Lección completada: ${l.title}`, 'success');
+    if (l) { showToast(`Lección completada: ${l.title}`, 'success', bustSrc(S.id)); castCheer(); }
   });
   refreshNetLabTasks();
-  if (after.complete && !before.complete) showToast('¡Felicidades! Has completado el curso.', 'success');
+  if (after.complete && !before.complete) showToast('¡Felicidades! Has completado el curso.', 'success', 'trofeo');
   // El servidor ya tiene el avance: si subió de rango, se avisa.
   if (after.lessonsDone.length > before.lessonsDone.length) scheduleRankCheck(1500);
 }
@@ -925,7 +925,7 @@ export async function submitCourseQuiz(form) {
     const res = await cloud.answerCourseQuiz(S.id, step, answer);
     if (!res || !res.correct) {
       const left = res && typeof res.remaining === 'number' ? res.remaining : null;
-      if (out) { out.className = 'text-xs text-rose-700'; out.textContent = left === 0 ? 'Incorrecto. Sin intentos: repasa la lección y vuelve en unos minutos.' : `Incorrecto. Te quedan ${left ?? 'algunos'} intentos.`; }
+      if (out) showWrongAnswer(out, left === 0 ? 'Incorrecto. Sin intentos: repasa la lección y vuelve en unos minutos.' : `Incorrecto. Te quedan ${left ?? 'algunos'} intentos.`);
       return;
     }
     const before = computeCourseProgress(S.content, S.steps).lessonsDone.length;

@@ -6,11 +6,11 @@
  * «Anonimo…» (sin foto). Se pide la lista UNA vez al abrir y se reutiliza 5 minutos: nada de consultas repetidas.
  * Todo el texto se escapa con esc().
  */
-import { esc, safeUrl } from '../lib/html.js?v=dev101x-v127';
-import { appState } from '../state.js?v=dev101x-v127';
-import { showToast } from '../ui.js?v=dev101x-v127';
-import { fetchCommunityWall, fetchMyWall, setWallVisibility } from '../cloud.js?v=dev101x-v127';
-import { RANKS } from '../lib/ranks.js?v=dev101x-v127';
+import { esc, safeUrl } from '../lib/html.js?v=dev101x-v128';
+import { appState } from '../state.js?v=dev101x-v128';
+import { showToast } from '../ui.js?v=dev101x-v128';
+import { fetchCommunityWall, fetchMyWall, setWallVisibility } from '../cloud.js?v=dev101x-v128';
+import { RANKS } from '../lib/ranks.js?v=dev101x-v128';
 
 const TTL = 5 * 60 * 1000;
 let cache = null; // { at, uid, wall, mine }: por usuario, para no mezclar datos si se cambia de cuenta en el mismo navegador
@@ -80,11 +80,11 @@ function listHtml(wall) {
 function paint(container, data) {
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-5 max-w-3xl mx-auto">
-      <section class="ny-fila">
-        <span class="ny ny-base ny-flota" aria-hidden="true"></span>
+      <section class="mesa-fila mesa-fila-texto">
         <p class="text-[11px] font-mono text-muted">COMUNIDAD</p>
         <h1 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">Ranking de la comunidad</h1>
         <p class="text-[13px] text-ink2 mt-1 max-w-xl leading-relaxed">Miembros premium que han elegido aparecer, ordenados por puntos. Solo se muestran el nombre, la foto, el rango y los puntos.</p>
+        <span class="mesa mesa-comunidad mesa-bajo" aria-hidden="true"></span>
       </section>
       <div id="wall-settings">${settingsHtml(data.mine)}</div>
       <section class="bg-surface rounded-2xl border border-line overflow-hidden" aria-label="Miembros">

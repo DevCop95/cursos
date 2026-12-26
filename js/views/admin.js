@@ -5,20 +5,21 @@
  *  - Cursos: catálogo con los interruptores Gratis y Publicado.
  * La regla de acceso la aplica el servidor (can_access_course); lib/access.js solo la explica.
  */
-import { esc, toCsv } from '../lib/html.js?v=dev101x-v127';
-import { isCloudEnabled } from '../config.js?v=dev101x-v127';
-import { COURSE, LAB_STEPS } from '../content.js?v=dev101x-v127';
-import { computeProgress, isLabDone, TOTAL_LESSONS } from '../lab.js?v=dev101x-v127';
-import { adminListStudents, fetchCourses, adminSetCourseOverride, adminSetAccessLevel, adminUpdateCourse, adminResetProgress, fetchAccessRequests, adminRejectAccessRequest, fetchMessages, adminRevokeCourse, fetchUserStats } from '../cloud.js?v=dev101x-v127';
-import { rankView } from '../lib/ranks.js?v=dev101x-v127';
-import { groupRequests } from '../lib/requests.js?v=dev101x-v127';
-import { searchUsers, groupThreads } from '../lib/admin-list.js?v=dev101x-v127';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v127';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v127';
-import { openAdminThread } from './messages.js?v=dev101x-v127';
-import { avatarFor, showToast, openDialog } from '../ui.js?v=dev101x-v127';
-import { activityStatus, filterByActivity, lastActivity, relativeTime } from '../lib/activity.js?v=dev101x-v127';
-import { courseAccess, ACCESS_LEVELS } from '../lib/access.js?v=dev101x-v127';
+import { esc, toCsv } from '../lib/html.js?v=dev101x-v128';
+import { isCloudEnabled } from '../config.js?v=dev101x-v128';
+import { COURSE, LAB_STEPS } from '../content.js?v=dev101x-v128';
+import { computeProgress, isLabDone, TOTAL_LESSONS } from '../lab.js?v=dev101x-v128';
+import { adminListStudents, fetchCourses, adminSetCourseOverride, adminSetAccessLevel, adminUpdateCourse, adminResetProgress, fetchAccessRequests, adminRejectAccessRequest, fetchMessages, adminRevokeCourse, fetchUserStats, adminLinkStats } from '../cloud.js?v=dev101x-v128';
+import { rankView } from '../lib/ranks.js?v=dev101x-v128';
+import { groupRequests } from '../lib/requests.js?v=dev101x-v128';
+import { NETWORKS, SITE_HOST } from '../lib/networks.js?v=dev101x-v128';
+import { searchUsers, groupThreads } from '../lib/admin-list.js?v=dev101x-v128';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v128';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v128';
+import { openAdminThread } from './messages.js?v=dev101x-v128';
+import { avatarFor, showToast, openDialog } from '../ui.js?v=dev101x-v128';
+import { activityStatus, filterByActivity, lastActivity, relativeTime } from '../lib/activity.js?v=dev101x-v128';
+import { courseAccess, ACCESS_LEVELS } from '../lib/access.js?v=dev101x-v128';
 
 const REFRESH_MS = 60 * 1000;
 const FILTERS = [
@@ -238,6 +239,32 @@ function coursesHtml(courses) {
     </ul>`;
 }
 
+// Un enlace corto por red (js/lib/networks.js) con sus visitas. rows null = no se pudieron leer.
+export function linksHtml(rows) {
+  const by = Object.fromEntries((rows || []).map(r => [r.network, r]));
+  const n = v => (rows ? String(Number(v) || 0) : '–');
+  return `
+    <ul class="divide-y divide-line/60">
+      ${NETWORKS.map(({ id, name }) => `
+        <li class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-ink">${esc(name)}</p>
+            <p class="text-[11px] font-mono text-muted truncate"><span class="hidden sm:inline">${SITE_HOST}</span>/${id}</p>
+          </div>
+          <div class="flex items-center gap-3 sm:gap-5 shrink-0 text-xs text-ink2">
+            <span><strong class="text-ink">${n(by[id] && by[id].visits)}</strong> visitas</span>
+            <span><strong class="text-ink">${n(by[id] && by[id].logins)}</strong> entrar</span>
+            <button type="button" data-action="copy-link" data-url="https://${SITE_HOST}/${id}/" aria-label="Copiar el enlace de ${esc(name)}" class="w-8 h-8 rounded-lg border border-line text-ink2 hover:text-accent flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>
+          </div>
+        </li>`).join('')}
+    </ul>`;
+}
+
+function paintLinks(container, rows) {
+  const el = container.querySelector('#admin-links');
+  if (el) el.innerHTML = linksHtml(rows);
+}
+
 export async function renderAdmin(container) {
   if (!isCloudEnabled()) {
     container.innerHTML = notConfiguredHtml();
@@ -245,13 +272,13 @@ export async function renderAdmin(container) {
   }
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-3 max-w-5xl mx-auto">
-      <div class="ny-fila flex items-end justify-between gap-3">
-        <div class="flex-1">
+      <div class="mesa-fila mesa-fila-lado">
+        <div>
           <p class="text-[11px] font-mono text-muted">ADMINISTRACIÓN</p>
           <h1 class="text-xl font-extrabold text-ink tracking-tight">Usuarios y accesos</h1>
         </div>
-        <span class="ny ny-servidor ny-de-pie ny-junta" aria-hidden="true"></span>
-        <span class="text-[11px] text-muted font-mono hidden sm:inline">Se actualiza cada minuto</span>
+        <span class="mesa mesa-admin mesa-de-pie mesa-junta" aria-hidden="true"></span>
+        <span class="text-[11px] text-muted font-mono">Se actualiza cada minuto</span>
       </div>
       <div id="admin-requests"></div>
       <div id="admin-messages"></div>
@@ -267,6 +294,12 @@ export async function renderAdmin(container) {
           <p class="p-8 text-sm text-muted text-center">Cargando alumnos…</p>
         </div>
       </section>
+
+      <h2 class="text-base font-bold text-ink mt-4 px-1">Enlaces por red</h2>
+      <section class="min-w-0 bg-surface rounded-2xl border border-line overflow-hidden">
+        <div id="admin-links"><p class="p-6 text-sm text-muted text-center">Cargando…</p></div>
+      </section>
+      <p class="text-[11px] text-muted px-1">Últimos 30 días. «Entrar» cuenta a quien pulsó el botón de Google después de llegar por ese enlace.</p>
 
       <h2 class="text-base font-bold text-ink mt-4 px-1">Cursos</h2>
       <section class="min-w-0 bg-surface rounded-2xl border border-line overflow-hidden">
@@ -287,6 +320,7 @@ export async function renderAdmin(container) {
     });
   }
   clearInterval(refreshTimer);
+  adminLinkStats().then(rows => paintLinks(container, rows), () => paintLinks(container, null));
   await loadRows(container);
   // Refresco periódico mientras el panel siga en pantalla.
   refreshTimer = setInterval(() => {

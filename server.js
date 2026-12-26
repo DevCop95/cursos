@@ -6,13 +6,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NETWORKS } from './js/lib/networks.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const BASE_DIR = path.dirname(fileURLToPath(import.meta.url));
 // Lo mismo que publica GitHub Pages: la app, las páginas de cada curso, el laboratorio y .well-known.
 const COURSE_SLUGS = JSON.parse(fs.readFileSync(path.join(BASE_DIR, 'scripts/course-pages.json'), 'utf8')).courses
   .filter(c => c.published !== false).map(c => c.slug + '/');
-const PUBLIC_PREFIXES = ['index.html', '404.html', 'manifest.json', 'sw.js', 'robots.txt', 'sitemap.xml', 'assets/', 'css/', 'js/', 'lab-linux/', 'lab-red/', 'explicado/', '.well-known/', 'privacidad/', 'terminos/', 'cookies/', ...COURSE_SLUGS];
+const PUBLIC_PREFIXES = ['index.html', '404.html', 'manifest.json', 'sw.js', 'robots.txt', 'sitemap.xml', 'assets/', 'css/', 'js/', 'lab-linux/', 'lab-red/', 'explicado/', '.well-known/', ...NETWORKS.map(n => `${n.id}/`), 'privacidad/', 'terminos/', 'cookies/', ...COURSE_SLUGS];
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',

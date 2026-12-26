@@ -4,13 +4,15 @@
  *    última cuenta, se ofrece "Continuar como …" con opción de usar otra o de olvidarla.
  *  - Modo local (sin Supabase): botón oficial de Google Identity Services.
  */
-import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v127';
-import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v127';
-import { esc } from '../lib/html.js?v=dev101x-v127';
-import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v127';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v127';
-import { roadmapHtml } from './roadmap.js?v=dev101x-v127';
-import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v127';
+import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v128';
+import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v128';
+import { countLink } from '../cloud.js?v=dev101x-v128';
+import { esc } from '../lib/html.js?v=dev101x-v128';
+import { inAppBrowser, browserUrl, androidIntent } from '../lib/networks.js?v=dev101x-v128';
+import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v128';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v128';
+import { roadmapHtml } from './roadmap.js?v=dev101x-v128';
+import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v128';
 
 const GOOGLE_LOGO = `
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -102,7 +104,7 @@ function xmasBannerHtml() {
       </section>`;
 }
 
-// Fin de año (clases nye y nye-ya de js/theme-boot.js): el servidor de los videos, con gorro y bengala. Como el árbol,
+// Fin de año (clases nye y nye-ya de js/theme-boot.js): Pepe Shell, el pingüino de terminal, con gorro. Como el árbol,
 // cambia el modo oscuro. Desde el 1 de enero el texto ya habla del año nuevo.
 const isNewYearSeason = () => document.documentElement.classList.contains('nye');
 const yaEsEnero = () => document.documentElement.classList.contains('nye-ya');
@@ -114,7 +116,7 @@ function newYearBannerHtml(d = new Date()) {
     : { eyebrow: 'Fin de año', title: 'Despide el año con un comando nuevo', line: `Prueba uno de los ${free} cursos gratuitos antes de las doce.` };
   return `
       <section class="hw-banner ny-banner" aria-label="${t.eyebrow}">
-        <button type="button" class="hw-pumpkin-stage ny-escena" data-hw-night data-theme-toggle data-title-off="Encender la noche" data-title-on="Volver al modo claro" aria-pressed="${isDark()}" aria-label="Modo oscuro"><span class="ny ny-servidor" aria-hidden="true"></span></button>
+        <button type="button" class="hw-pumpkin-stage ny-escena" data-hw-night data-theme-toggle data-title-off="Encender la noche" data-title-on="Volver al modo claro" aria-pressed="${isDark()}" aria-label="Modo oscuro"><span class="mesa mesa-fiesta" aria-hidden="true"></span></button>
         <div class="hw-banner-text">
           <p class="hw-banner-eyebrow">${t.eyebrow}</p>
           <h2 class="hw-banner-title">${t.title}</h2>
@@ -163,6 +165,30 @@ function accountHtml(acc) {
     </div>`;
 }
 
+// Red social del enlace con el que se llegó (solo en memoria; ver js/lib/networks.js).
+let visitNetwork = null;
+export function setVisitNetwork(id) { visitNetwork = id; }
+
+// Dentro del navegador de TikTok, Instagram… Google rechaza el inicio de sesión: se ofrece salir al navegador del
+// teléfono. El botón de Google sigue disponible por si la detección se equivoca.
+function inAppHtml({ app, android }) {
+  const url = browserUrl(visitNetwork, window.location.host);
+  const where = app || 'esta aplicación';
+  const steps = android ? 'Si el botón no responde, pulsa' : 'Pulsa';
+  const browser = android ? 'Chrome' : 'Safari';
+  return `
+    <div class="w-full flex flex-col gap-3 text-left">
+      <p class="text-sm text-ink2 leading-relaxed"><strong class="font-semibold text-ink">Abre la página en tu navegador.</strong> Google no permite entrar desde dentro de ${esc(where)}.</p>
+      ${android ? `<a href="${esc(androidIntent(url))}" class="w-full inline-flex items-center justify-center h-11 px-5 rounded-full bg-accent text-white text-sm font-semibold">Abrir en el navegador</a>` : ''}
+      <p class="text-xs text-ink2 leading-relaxed">${steps} el menú de ${esc(where)} (⋯ o ⋮) y elige «Abrir en el navegador». También puedes copiar el enlace y pegarlo en ${browser}.</p>
+      <div class="flex items-center gap-2">
+        <code class="select-all min-w-0 flex-1 h-10 leading-10 px-3 rounded-xl bg-white border border-line text-[12px] font-mono text-ink2 truncate">${esc(url.replace('https://', ''))}</code>
+        <button type="button" data-action="copy-link" data-url="${esc(url)}" class="shrink-0 inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-line bg-white text-xs font-semibold text-ink"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>Copiar</button>
+      </div>
+      <button type="button" data-action="google-login" data-mode="new" class="login-btn self-center text-xs font-semibold text-muted underline">Probar aquí con Google</button>
+    </div>`;
+}
+
 function pendingHtml() {
   return `
     <div class="self-start inline-flex items-center gap-2.5 h-11 px-4 rounded-full bg-white border border-line">
@@ -187,6 +213,11 @@ function paintActions() {
     box.innerHTML = pendingHtml();
     return;
   }
+  const inApp = inAppBrowser(navigator.userAgent, { standalone: navigator.standalone === true });
+  if (inApp) {
+    box.innerHTML = inAppHtml(inApp);
+    return;
+  }
   const acc = getLastAccount();
   box.innerHTML = acc ? accountHtml(acc) : googleButtonHtml();
 }
@@ -203,6 +234,7 @@ export async function loginWithGoogle(button) {
   const statusEl = document.getElementById('login-status');
   if (statusEl) statusEl.classList.add('hidden');
 
+  if (visitNetwork && !inAppBrowser(navigator.userAgent)) { countLink(visitNetwork, 'entrar'); visitNetwork = null; }
   try {
     await startGoogleLogin(button.dataset.mode);
     // Si todo va bien el navegador ya está saliendo hacia Google.
@@ -340,6 +372,17 @@ export function renderLogin(container, onSuccess) {
         ${demoTermHtml(season)}
       </section>
 
+      <section class="landing-card w-full rounded-3xl overflow-hidden" aria-labelledby="oficina-titulo">
+        <div class="oficina">
+          <video data-oficina muted loop playsinline disablepictureinpicture preload="none" width="1600" height="688" poster="assets/elenco/oficina.jpg?v=1" aria-label="El equipo de Dev101x en la oficina, en animación de plastilina: servidores, terminales, café y un virus bajo una campana de cristal"></video>
+          <button type="button" class="oficina-pausa hidden" data-oficina-pausa aria-label="Pausar la animación"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span></button>
+        </div>
+        <div class="px-5 py-4 sm:px-8 sm:py-5 flex flex-col gap-1">
+          <h2 id="oficina-titulo" class="text-xl sm:text-2xl leading-tight font-bold text-ink tracking-tight">No estudias en solitario</h2>
+          <p class="text-[15px] text-ink2 leading-relaxed text-pretty">Cada curso tiene su anfitrión: Lucho te enseña Linux, Toño las redes y Devia la seguridad en IA.</p>
+        </div>
+      </section>
+
       ${roadmapHtml({ mode: 'public' })}
 
       <section class="landing-card w-full rounded-3xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 md:gap-12 items-center">
@@ -397,6 +440,7 @@ export function renderLogin(container, onSuccess) {
   else mountGoogleButton();
   initPhoneShowcase(container);
   initDemoTerm(container, season);
+  initOffice(container);
   container.querySelectorAll('[data-open-login]').forEach(b => b.addEventListener('click', openLoginModal));
   const pumpkin = container.querySelector('[data-hw-night]');
   if (pumpkin) pumpkin.addEventListener('click', toggleDark);
@@ -406,12 +450,40 @@ export function renderLogin(container, onSuccess) {
   if (loginStatus) openLoginModal();
 }
 
+// La oficina: el video se pide y se mueve solo mientras se ve. Con "reducir movimiento" o ahorro de datos queda la foto
+// hasta que se pulse el botón.
+function initOffice(container) {
+  const video = container.querySelector('[data-oficina]');
+  const btn = container.querySelector('[data-oficina-pausa]');
+  if (!video || !btn) return;
+  const icon = btn.firstElementChild;
+  const quiet = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || Boolean(navigator.connection && navigator.connection.saveData);
+  let wanted = !quiet;
+  const paint = () => {
+    icon.textContent = wanted ? 'pause' : 'play_arrow';
+    btn.setAttribute('aria-label', wanted ? 'Pausar la animación' : 'Reproducir la animación');
+  };
+  const play = () => {
+    if (!video.getAttribute('src')) video.src = 'assets/elenco/oficina.mp4?v=1';
+    const p = video.play();
+    if (p) p.catch(() => { wanted = false; paint(); }); // el navegador no deja arrancar solo: queda el botón
+  };
+  paint();
+  btn.classList.remove('hidden');
+  btn.addEventListener('click', () => { wanted = !wanted; paint(); if (wanted) play(); else video.pause(); });
+  if (!('IntersectionObserver' in window)) return;
+  new IntersectionObserver(entries => {
+    const seen = entries[entries.length - 1].isIntersecting;
+    if (seen && wanted) play(); else if (!seen && !video.paused) video.pause();
+  }, { rootMargin: '120px 0px' }).observe(video);
+}
+
 function openLoginModal() {
   const m = document.getElementById('login-modal');
   if (!m || !m.classList.contains('hidden')) return;
   preloadCloud();
   openModal('login-modal');
-  const main = m.querySelector('#login-actions button');
+  const main = m.querySelector('#login-actions a, #login-actions button');
   if (main) main.focus();
 }
 
@@ -555,8 +627,8 @@ function scenesFor(season) {
 function demoTermHtml(season) {
   const first = scenesFor(season)[0];
   return `
-        <div class="ny-fila flex flex-col gap-3 min-w-0">
-          <span class="ny ny-reloj ny-consola" aria-hidden="true"></span>
+        <div class="flex flex-col gap-3 min-w-0">
+          <span class="mesa mesa-consola" aria-hidden="true"></span>
           <div class="demo-term" aria-hidden="true">
             <div class="demo-term-bar"><span class="truncate" data-demo-title>${esc(first.title)}</span><span class="demo-term-tag">Demo</span></div>
             <pre class="demo-term-body" data-demo-body></pre>
@@ -644,9 +716,9 @@ function initDemoTerm(container, season) {
 // mientras se ve la sección, hasta que el usuario toca algo (y nunca con "reducir movimiento").
 // ---------------------------------------------------------------------------
 const PHONE_SCREENS = [
-  { icon: 'terminal', title: 'La consola', text: 'Escribe comandos y ve el resultado al momento.', img: 'assets/landing/movil-consola-cd45d631.webp', alt: 'Consola del laboratorio en el móvil con un escaneo de Nmap' },
-  { icon: 'menu_book', title: 'Las lecciones', text: 'Cada lección con su objetivo, práctica y pregunta.', img: 'assets/landing/movil-leccion-fcfb8006.webp', alt: 'Ficha de una lección en el móvil' },
-  { icon: 'school', title: 'Tu avance', text: 'Continúa donde lo dejaste, en cualquier dispositivo.', img: 'assets/landing/movil-cursos-8ee15f7d.webp', alt: 'Pantalla Mis cursos en el móvil con el avance del curso' }
+  { icon: 'terminal', title: 'La consola', text: 'Escribe comandos y ve el resultado al momento.', img: 'assets/landing/movil-consola-9409eb32.webp', alt: 'Consola del laboratorio en el móvil con un escaneo de Nmap' },
+  { icon: 'menu_book', title: 'Las lecciones', text: 'Cada lección con su objetivo, práctica y pregunta.', img: 'assets/landing/movil-leccion-a8b3ae45.webp', alt: 'Ficha de una lección en el móvil' },
+  { icon: 'school', title: 'Tu avance', text: 'Continúa donde lo dejaste, en cualquier dispositivo.', img: 'assets/landing/movil-cursos-54bdbff0.webp', alt: 'Pantalla Mis cursos en el móvil con el avance del curso' }
 ];
 
 function initPhoneShowcase(container) {

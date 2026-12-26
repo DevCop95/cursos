@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS } from '../js/content.js';
 import { courseLogo } from '../js/lib/course-logos.js';
 import { courseIcon } from '../js/lib/ranks.js';
-import { castFigure } from '../js/lib/course-cast.js';
+import { castFigure, thingFigure } from '../js/lib/course-cast.js';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SITE = 'https://cursos.dev101x.online';
@@ -205,9 +205,9 @@ ${c.related ? `<section class="bg-surface rounded-2xl border border-line p-5 fle
         <a href="${esc(c.related.href)}" class="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-line bg-surface hover:border-accent/60 hover:text-accent text-sm font-semibold transition-colors shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>Ver los videos</a>
       </section>
 
-      ` : ''}      <section class="ny-fila bg-surface rounded-2xl border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      ` : ''}      <section class="mesa-fila bg-surface rounded-2xl border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p class="text-[13px] text-ink2">También te puede interesar: <a href="/${esc(other.slug)}/" class="font-semibold text-accent hover:underline">${esc(other.title)}</a> <span class="text-muted">(${other.free ? 'gratis' : 'premium'})</span></p>
-        <span class="ny ny-cohete ny-ruta" aria-hidden="true"></span>
+        ${thingFigure(c.id)}
         <a href="/" class="self-start sm:self-auto text-[13px] font-semibold text-ink hover:text-accent shrink-0">Ver la ruta de cursos →</a>
       </section>
     </main>

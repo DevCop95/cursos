@@ -2,7 +2,7 @@
  * Adaptador de Supabase. El SDK se carga bajo demanda y solo si hay anon key configurada.
  * Todas las lecturas/escrituras dependen de las políticas RLS definidas en supabase/schema.sql.
  */
-import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v127';
+import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v128';
 
 let clientPromise = null;
 
@@ -296,6 +296,27 @@ async function rpc(name, args) {
   if (!client) throw new Error('Supabase no está configurado.');
   const { error } = await client.rpc(name, args);
   if (error) throw error;
+}
+
+// Enlaces por red social: suma 1 a la red (agregado por día; sin usuario, IP ni hora). Va con fetch directo para no
+// descargar el SDK solo por contar. keepalive: la petición termina aunque la página salga hacia Google.
+export function countLink(network, kind) {
+  if (!isCloudEnabled()) return Promise.resolve();
+  return fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/count_link`, {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}` },
+    body: JSON.stringify({ p_network: network, p_kind: kind })
+  }).then(() => {}, () => {});
+}
+
+// Últimos p_days días por red (solo administradores).
+export async function adminLinkStats(days = 30) {
+  const client = await getClient();
+  if (!client) return [];
+  const { data, error } = await client.rpc('admin_link_stats', { p_days: days });
+  if (error) throw error;
+  return data || [];
 }
 
 export const sendMessage = body => rpc('send_message', { p_body: body });

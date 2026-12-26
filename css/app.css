@@ -1364,93 +1364,140 @@ html.theme-dark .xm-l-cream { fill: #fff6df; }
 html.theme-dark .xm-ornament { background: rgba(139, 148, 158, 0.55); }
 
 /* ---- Fin de año (del 26 de diciembre al 7 de enero; ver js/theme-boot.js) ----
-   Va sobre la capa de Navidad: papelitos de colores en vez de nieve y una figura de plastilina por pestaña, de pie
-   sobre el borde de una tarjeta. Pruebas: ?fin=1 (diciembre), ?fin=2 (enero), ?fin=0 (apaga).
-   Las figuras son láminas de 6 x 4 poses (videos-src/clay/objetos.mjs) y no se descargan fuera de temporada.
-   Se mueven 2 s, descansan 7 y lo repiten tres veces; con "reducir movimiento" se quedan quietas. */
+   Va sobre la capa de Navidad: papelitos de colores en vez de nieve y Pepe Shell con gorro en el banner de la portada.
+   Pruebas: ?fin=1 (diciembre), ?fin=2 (enero), ?fin=0 (apaga). */
 html.nye::after { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'><g fill-opacity='0.5'><rect x='-3.4' y='-1.8' width='6.7' height='3.6' rx='1' fill='%23cf5a52' transform='translate(91 47) rotate(120)'/><rect x='-3.9' y='-1.8' width='7.8' height='3.7' rx='1' fill='%23d9a441' transform='translate(34 147) rotate(50)'/><rect x='-3.1' y='-1.9' width='6.2' height='3.7' rx='1' fill='%232f7d57' transform='translate(320 281) rotate(162)'/><rect x='-3.8' y='-1.9' width='7.6' height='3.8' rx='1' fill='%235f86a8' transform='translate(269 87) rotate(91)'/><rect x='-3.5' y='-2.0' width='7.1' height='3.9' rx='1' fill='%23cf5a52' transform='translate(192 105) rotate(162)'/><rect x='-3.7' y='-2.2' width='7.4' height='4.5' rx='1' fill='%23d9a441' transform='translate(84 324) rotate(25)'/><rect x='-4.0' y='-2.3' width='8.1' height='4.6' rx='1' fill='%232f7d57' transform='translate(116 223) rotate(71)'/><rect x='-4.0' y='-2.2' width='7.9' height='4.4' rx='1' fill='%235f86a8' transform='translate(258 299) rotate(60)'/><rect x='-3.2' y='-1.9' width='6.3' height='3.8' rx='1' fill='%23cf5a52' transform='translate(216 238) rotate(74)'/><rect x='-3.6' y='-1.6' width='7.1' height='3.3' rx='1' fill='%23d9a441' transform='translate(171 42) rotate(21)'/><rect x='-4.1' y='-2.5' width='8.2' height='5.0' rx='1' fill='%232f7d57' transform='translate(317 204) rotate(83)'/><rect x='-3.0' y='-1.5' width='6.0' height='3.0' rx='1' fill='%235f86a8' transform='translate(285 27) rotate(39)'/><rect x='-4.0' y='-2.1' width='7.9' height='4.1' rx='1' fill='%23cf5a52' transform='translate(28 222) rotate(158)'/></g></svg>"); }
 html.nye body::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'><g fill-opacity='0.32'><rect x='-2.7' y='-1.3' width='5.5' height='2.6' rx='1' fill='%23cf5a52' transform='translate(242 197) rotate(103)'/><rect x='-2.7' y='-1.3' width='5.4' height='2.7' rx='1' fill='%23d9a441' transform='translate(81 442) rotate(156)'/><rect x='-2.4' y='-1.4' width='4.8' height='2.7' rx='1' fill='%232f7d57' transform='translate(15 261) rotate(133)'/><rect x='-2.4' y='-1.4' width='4.9' height='2.8' rx='1' fill='%235f86a8' transform='translate(458 52) rotate(22)'/><rect x='-2.7' y='-1.2' width='5.3' height='2.5' rx='1' fill='%23cf5a52' transform='translate(287 318) rotate(149)'/><rect x='-2.3' y='-1.1' width='4.5' height='2.2' rx='1' fill='%23d9a441' transform='translate(361 236) rotate(50)'/><rect x='-2.7' y='-1.5' width='5.5' height='3.0' rx='1' fill='%232f7d57' transform='translate(372 90) rotate(4)'/><rect x='-2.3' y='-1.3' width='4.6' height='2.5' rx='1' fill='%235f86a8' transform='translate(130 67) rotate(0)'/><rect x='-2.3' y='-1.1' width='4.7' height='2.3' rx='1' fill='%23cf5a52' transform='translate(263 470) rotate(113)'/><rect x='-2.2' y='-1.3' width='4.4' height='2.6' rx='1' fill='%23d9a441' transform='translate(202 382) rotate(78)'/><rect x='-2.5' y='-1.2' width='4.9' height='2.3' rx='1' fill='%232f7d57' transform='translate(62 156) rotate(14)'/><rect x='-2.0' y='-1.2' width='4.0' height='2.4' rx='1' fill='%235f86a8' transform='translate(221 56) rotate(109)'/><rect x='-2.4' y='-1.4' width='4.7' height='2.7' rx='1' fill='%23cf5a52' transform='translate(21 54) rotate(63)'/><rect x='-2.4' y='-1.1' width='4.8' height='2.2' rx='1' fill='%23d9a441' transform='translate(145 505) rotate(165)'/></g></svg>"); }
 html.nye.theme-dark::after { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'><g fill-opacity='0.5'><rect x='-3.4' y='-1.8' width='6.7' height='3.6' rx='1' fill='%23ee6f66' transform='translate(91 47) rotate(120)'/><rect x='-3.9' y='-1.8' width='7.8' height='3.7' rx='1' fill='%23f3cf7e' transform='translate(34 147) rotate(50)'/><rect x='-3.1' y='-1.9' width='6.2' height='3.7' rx='1' fill='%235fb98a' transform='translate(320 281) rotate(162)'/><rect x='-3.8' y='-1.9' width='7.6' height='3.8' rx='1' fill='%238fb3d1' transform='translate(269 87) rotate(91)'/><rect x='-3.5' y='-2.0' width='7.1' height='3.9' rx='1' fill='%23ee6f66' transform='translate(192 105) rotate(162)'/><rect x='-3.7' y='-2.2' width='7.4' height='4.5' rx='1' fill='%23f3cf7e' transform='translate(84 324) rotate(25)'/><rect x='-4.0' y='-2.3' width='8.1' height='4.6' rx='1' fill='%235fb98a' transform='translate(116 223) rotate(71)'/><rect x='-4.0' y='-2.2' width='7.9' height='4.4' rx='1' fill='%238fb3d1' transform='translate(258 299) rotate(60)'/><rect x='-3.2' y='-1.9' width='6.3' height='3.8' rx='1' fill='%23ee6f66' transform='translate(216 238) rotate(74)'/><rect x='-3.6' y='-1.6' width='7.1' height='3.3' rx='1' fill='%23f3cf7e' transform='translate(171 42) rotate(21)'/><rect x='-4.1' y='-2.5' width='8.2' height='5.0' rx='1' fill='%235fb98a' transform='translate(317 204) rotate(83)'/><rect x='-3.0' y='-1.5' width='6.0' height='3.0' rx='1' fill='%238fb3d1' transform='translate(285 27) rotate(39)'/><rect x='-4.0' y='-2.1' width='7.9' height='4.1' rx='1' fill='%23ee6f66' transform='translate(28 222) rotate(158)'/></g></svg>"); }
 html.nye.theme-dark body::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'><g fill-opacity='0.32'><rect x='-2.7' y='-1.3' width='5.5' height='2.6' rx='1' fill='%23ee6f66' transform='translate(242 197) rotate(103)'/><rect x='-2.7' y='-1.3' width='5.4' height='2.7' rx='1' fill='%23f3cf7e' transform='translate(81 442) rotate(156)'/><rect x='-2.4' y='-1.4' width='4.8' height='2.7' rx='1' fill='%235fb98a' transform='translate(15 261) rotate(133)'/><rect x='-2.4' y='-1.4' width='4.9' height='2.8' rx='1' fill='%238fb3d1' transform='translate(458 52) rotate(22)'/><rect x='-2.7' y='-1.2' width='5.3' height='2.5' rx='1' fill='%23ee6f66' transform='translate(287 318) rotate(149)'/><rect x='-2.3' y='-1.1' width='4.5' height='2.2' rx='1' fill='%23f3cf7e' transform='translate(361 236) rotate(50)'/><rect x='-2.7' y='-1.5' width='5.5' height='3.0' rx='1' fill='%235fb98a' transform='translate(372 90) rotate(4)'/><rect x='-2.3' y='-1.3' width='4.6' height='2.5' rx='1' fill='%238fb3d1' transform='translate(130 67) rotate(0)'/><rect x='-2.3' y='-1.1' width='4.7' height='2.3' rx='1' fill='%23ee6f66' transform='translate(263 470) rotate(113)'/><rect x='-2.2' y='-1.3' width='4.4' height='2.6' rx='1' fill='%23f3cf7e' transform='translate(202 382) rotate(78)'/><rect x='-2.5' y='-1.2' width='4.9' height='2.3' rx='1' fill='%235fb98a' transform='translate(62 156) rotate(14)'/><rect x='-2.0' y='-1.2' width='4.0' height='2.4' rx='1' fill='%238fb3d1' transform='translate(221 56) rotate(109)'/><rect x='-2.4' y='-1.4' width='4.7' height='2.7' rx='1' fill='%23ee6f66' transform='translate(21 54) rotate(63)'/><rect x='-2.4' y='-1.1' width='4.8' height='2.2' rx='1' fill='%23f3cf7e' transform='translate(145 505) rotate(165)'/></g></svg>"); }
 
-.ny { display: none; }
-html.nye .ny {
-  --lado: 74px;
-  --hueco: 20px; /* separación hasta la tarjeta sobre la que se apoya */
+/* Portada en fin de año: Pepe Shell, con gorro, asoma por encima del banner. */
+html.nye .ny-banner { overflow: visible; border-color: #3a3f34; }
+html.nye .ny-banner .hw-banner-eyebrow { color: #e6b55a; }
+html.nye .ny-escena { width: 96px; height: 84px; overflow: visible; margin: -14px 0 -12px -4px; }
+html.nye.theme-dark .ny-escena { filter: none; } /* sin el resplandor de la calabaza */
+html.nye .ny-escena:focus-visible { outline: 2px solid #e6b55a; outline-offset: 2px; }
+html.nye .ny-escena .mesa { --alto: 108px; margin-top: -20px; }
+@media (min-width: 768px) {
+  html.nye .ny-escena { width: 124px; height: 92px; }
+  html.nye .ny-escena .mesa { --alto: 136px; margin-top: -34px; }
+}
+
+/* ---- Escenas de plastilina en cada pestaña ----
+   Una persona de la cintura para arriba, detrás del borde de una tarjeta, con sus cosas encima: la tarjeta es su mesa.
+   Láminas de 6 x 4 poses (videos-src/clay/mesas.mjs) que se deslizan con transform: las mueve la tarjeta gráfica y la
+   página no trabaja. Dos segundos de gesto, siete de descanso. Con "reducir movimiento" se quedan quietas.
+   --hueco: separación hasta la tarjeta donde se apoya. --prop: ancho / alto de cada pose. */
+@keyframes ny-mueve { 0.000% { transform: translate(0%, 0%); } 0.926% { transform: translate(-16.6667%, 0%); } 1.852% { transform: translate(-33.3333%, 0%); } 2.778% { transform: translate(-50.0000%, 0%); } 3.704% { transform: translate(-66.6667%, 0%); } 4.630% { transform: translate(-83.3333%, 0%); } 5.556% { transform: translate(0%, -25%); } 6.481% { transform: translate(-16.6667%, -25%); } 7.407% { transform: translate(-33.3333%, -25%); } 8.333% { transform: translate(-50.0000%, -25%); } 9.259% { transform: translate(-66.6667%, -25%); } 10.185% { transform: translate(-83.3333%, -25%); } 11.111% { transform: translate(0%, -50%); } 12.037% { transform: translate(-16.6667%, -50%); } 12.963% { transform: translate(-33.3333%, -50%); } 13.889% { transform: translate(-50.0000%, -50%); } 14.815% { transform: translate(-66.6667%, -50%); } 15.741% { transform: translate(-83.3333%, -50%); } 16.667% { transform: translate(0%, -75%); } 17.593% { transform: translate(-16.6667%, -75%); } 18.518% { transform: translate(-33.3333%, -75%); } 19.444% { transform: translate(-50.0000%, -75%); } 20.370% { transform: translate(-66.6667%, -75%); } 21.296% { transform: translate(-83.3333%, -75%); } 22.222%, 100% { transform: translate(0%, 0%); } }
+.mesa {
+  --alto: 112px;
+  --prop: 1.75;
+  --hueco: 20px;
   display: block;
   flex: none;
-  width: var(--lado);
-  height: var(--lado);
+  height: var(--alto);
+  width: calc(var(--alto) * var(--prop));
   overflow: hidden;
+  clip-path: inset(1.5px 0 0); /* que no asome el borde de la pose de arriba */
   pointer-events: none;
 }
-/* La lámina entera se desliza por dentro: con transform la mueve la tarjeta gráfica y la página no trabaja. */
-html.nye .ny::before {
+.mesa::before {
   content: '';
   display: block;
   width: 600%;
   height: 400%;
   background: var(--figura) 0 0 / 100% 100% no-repeat;
-  animation: ny-mueve 9s step-end 0.5s 3 both;
+  animation: ny-mueve 9s step-end 1s infinite both;
 }
-html.nye .ny-servidor { --pie: 0.056; --figura: url('../assets/fin/servidor.webp?v=1'); }
-html.nye .ny-calendario { --pie: 0.023; --figura: url('../assets/fin/calendario.webp?v=1'); }
-html.nye .ny-maleta { --pie: 0.065; --figura: url('../assets/fin/maleta.webp?v=1'); }
-html.nye .ny-base { --pie: 0.028; --figura: url('../assets/fin/base.webp?v=1'); }
-html.nye .ny-propositos { --pie: 0.088; --figura: url('../assets/fin/propositos.webp?v=1'); }
-html.nye .ny-reloj { --pie: 0.079; --figura: url('../assets/fin/reloj.webp?v=1'); }
-html.nye .ny-ana { --pie: 0.065; --figura: url('../assets/fin/ana.webp?v=1'); }
-html.nye .ny-cohete { --pie: 0.065; --figura: url('../assets/fin/cohete.webp?v=1'); }
-html.nye-ya .ny-calendario::before { transform: translate(-83.3333%, -50%); animation-name: ny-mueve-enero; } /* en enero descansa en «ENE 1» */
-@keyframes ny-mueve { 0.000% { transform: translate(0%, 0%); } 0.926% { transform: translate(-16.6667%, 0%); } 1.852% { transform: translate(-33.3333%, 0%); } 2.778% { transform: translate(-50.0000%, 0%); } 3.704% { transform: translate(-66.6667%, 0%); } 4.630% { transform: translate(-83.3333%, 0%); } 5.556% { transform: translate(0%, -25%); } 6.481% { transform: translate(-16.6667%, -25%); } 7.407% { transform: translate(-33.3333%, -25%); } 8.333% { transform: translate(-50.0000%, -25%); } 9.259% { transform: translate(-66.6667%, -25%); } 10.185% { transform: translate(-83.3333%, -25%); } 11.111% { transform: translate(0%, -50%); } 12.037% { transform: translate(-16.6667%, -50%); } 12.963% { transform: translate(-33.3333%, -50%); } 13.889% { transform: translate(-50.0000%, -50%); } 14.815% { transform: translate(-66.6667%, -50%); } 15.741% { transform: translate(-83.3333%, -50%); } 16.667% { transform: translate(0%, -75%); } 17.593% { transform: translate(-16.6667%, -75%); } 18.518% { transform: translate(-33.3333%, -75%); } 19.444% { transform: translate(-50.0000%, -75%); } 20.370% { transform: translate(-66.6667%, -75%); } 21.296% { transform: translate(-83.3333%, -75%); } 22.222%, 100% { transform: translate(0%, 0%); } }
-@keyframes ny-mueve-enero { 0.000% { transform: translate(-83.3333%, -50%); } 0.926% { transform: translate(0%, -75%); } 1.852% { transform: translate(-16.6667%, -75%); } 2.778% { transform: translate(-33.3333%, -75%); } 3.704% { transform: translate(-50.0000%, -75%); } 4.630% { transform: translate(-66.6667%, -75%); } 5.556% { transform: translate(-83.3333%, -75%); } 6.481% { transform: translate(0%, 0%); } 7.407% { transform: translate(-16.6667%, 0%); } 8.333% { transform: translate(-33.3333%, 0%); } 9.259% { transform: translate(-50.0000%, 0%); } 10.185% { transform: translate(-66.6667%, 0%); } 11.111% { transform: translate(-83.3333%, 0%); } 12.037% { transform: translate(0%, -25%); } 12.963% { transform: translate(-16.6667%, -25%); } 13.889% { transform: translate(-33.3333%, -25%); } 14.815% { transform: translate(-50.0000%, -25%); } 15.741% { transform: translate(-66.6667%, -25%); } 16.667% { transform: translate(-83.3333%, -25%); } 17.593% { transform: translate(0%, -50%); } 18.518% { transform: translate(-16.6667%, -50%); } 19.444% { transform: translate(-33.3333%, -50%); } 20.370% { transform: translate(-50.0000%, -50%); } 21.296% { transform: translate(-66.6667%, -50%); } 22.222%, 100% { transform: translate(-83.3333%, -50%); } }
+.mesa-cursos { --figura: url('../assets/elenco/mesa-cursos.webp?v=1'); }
+.mesa-catalogo { --figura: url('../assets/elenco/mesa-catalogo.webp?v=1'); }
+.mesa-comunidad { --figura: url('../assets/elenco/mesa-comunidad.webp?v=1'); }
+.mesa-perfil { --figura: url('../assets/elenco/mesa-perfil.webp?v=1'); }
+.mesa-admin { --figura: url('../assets/elenco/mesa-admin.webp?v=1'); }
+.mesa-videos { --figura: url('../assets/elenco/mesa-videos.webp?v=1'); }
+.mesa-consola { --prop: 2.16667; --figura: url('../assets/elenco/mesa-consola.webp?v=1'); }
+.mesa-fiesta { --prop: 1; --figura: url('../assets/elenco/mesa-fiesta.webp?v=1'); }
+html.theme-dark .mesa-consola { filter: brightness(1.25); } /* sudadera gris: que no se pierda sobre lo oscuro */
 
-/* Mis cursos, Catálogo y Administración: junto a los datos de la cabecera, de pie sobre lo que hay debajo. */
-html.nye .ny-fila { position: relative; }
-html.nye .ny-de-pie { position: absolute; right: 0; bottom: calc(-1 * var(--hueco) - var(--lado) * var(--pie)); }
-@media (min-width: 640px) {
-  html.nye .ny-de-pie { --lado: 92px; position: relative; right: auto; bottom: auto; align-self: flex-end; margin: -70px 10px calc(-1 * var(--hueco) - var(--lado) * var(--pie)) 0; }
-}
-html.nye .ny-junta { --hueco: 12px; }
+/* Cabecera con el título y los datos a la izquierda y la escena a la derecha (Mis cursos, Catálogo, Administración). */
+.mesa-fila { position: relative; }
+.mesa-fila-lado { --m: 112px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: calc(var(--m) - 12px); padding-right: calc(var(--m) * 1.75 + 6px); }
+.mesa-de-pie { --alto: var(--m); position: absolute; right: 0; bottom: calc(-1 * var(--hueco)); }
+@media (min-width: 640px) { .mesa-fila-lado { --m: 150px; } }
+@media (min-width: 1024px) { .mesa-fila-lado { --m: 176px; } .mesa-de-pie { right: 8px; } }
+.mesa-junta { --hueco: 12px; }
 /* Administración: los avisos (solicitudes y mensajes) vacíos dejan la tarjeta un hueco más abajo cada uno. */
-html.nye .ny-fila:has(+ #admin-requests:empty) .ny-junta { --hueco: 24px; }
-html.nye .ny-fila:has(+ #admin-requests:empty + #admin-messages:empty) .ny-junta { --hueco: 36px; }
-/* Comunidad: en el móvil el texto la rodea; en escritorio, sobre la primera tarjeta. */
-html.nye .ny-flota { float: right; margin: -6px 0 0 10px; }
+.mesa-fila:has(+ #admin-requests:empty) .mesa-junta { --hueco: 24px; }
+.mesa-fila:has(+ #admin-requests:empty + #admin-messages:empty) .mesa-junta { --hueco: 36px; }
+/* Textos largos encima (Comunidad, Videos): en el móvil la escena va debajo, en su propia fila; en escritorio, a la derecha. */
+.mesa-bajo { margin: 8px auto calc(-1 * var(--hueco)); }
 @media (min-width: 768px) {
-  html.nye .ny-flota { --lado: 104px; float: none; position: absolute; right: 12px; bottom: calc(-1 * var(--hueco) - var(--lado) * var(--pie)); margin: 0; }
+  .mesa-bajo { --alto: 172px; position: absolute; right: 4px; bottom: calc(-1 * var(--hueco)); margin: 0; }
+  .mesa-fila-texto { padding-right: calc(172px * 1.75 - 8px); min-height: 164px; display: flex; flex-direction: column; justify-content: center; }
 }
-/* Perfil: de pie sobre la tarjeta oscura. */
-html.nye .ny-asoma { --hueco: 16px; align-self: flex-end; margin: -14px 18px calc(-1 * var(--hueco) - var(--lado) * var(--pie)) 0; }
-@media (min-width: 640px) { html.nye .ny-asoma { --lado: 88px; } }
-/* Páginas de los cursos: de pie en la última tarjeta, junto al enlace a la ruta (arriba ya está el personaje del curso). */
-html.nye .ny-ruta { --lado: 64px; position: absolute; right: 14px; bottom: calc(-1 * var(--lado) * var(--pie)); }
-@media (min-width: 640px) { html.nye .ny-ruta { --lado: 72px; --hueco: 20px; position: static; margin: -18px 0 calc(-1 * var(--hueco) - var(--lado) * var(--pie)) auto; align-self: flex-end; } }
-/* Videos: arriba a la derecha en el móvil; en escritorio, apoyada. */
-html.nye .ny-videos { --lado: 68px; --hueco: 16px; position: absolute; top: -14px; right: 0; }
-@media (min-width: 1024px) {
-  html.nye .ny-videos { --lado: 128px; top: auto; right: 24px; bottom: calc(-1 * var(--hueco) - var(--lado) * var(--pie)); }
-}
-/* Portada: el servidor asoma por encima del banner y el reloj se apoya en la consola (solo escritorio). */
-html.nye .ny-banner { overflow: visible; border-color: #3a3f34; }
-html.nye .ny-banner .hw-banner-eyebrow { color: #e6b55a; }
-html.nye .ny-escena { width: 84px; height: 84px; overflow: visible; margin: -14px 0 -12px -4px; }
-html.nye.theme-dark .ny-escena { filter: none; } /* sin el resplandor de la calabaza */
-html.nye .ny-escena:focus-visible { outline: 2px solid #e6b55a; outline-offset: 2px; }
-html.nye .ny-escena .ny { --lado: 100px; margin-top: -12px; }
-html.nye .ny-consola { display: none; }
-@media (min-width: 768px) {
-  html.nye .ny-escena { width: 112px; height: 92px; }
-  html.nye .ny-escena .ny { --lado: 128px; margin-top: -26px; }
-  html.nye .ny-consola { --lado: 78px; display: block; position: absolute; right: 22px; bottom: calc(100% - var(--lado) * var(--pie)); }
-}
-@media (max-width: 379px) { html.nye .ny-de-pie, html.nye .ny-flota, html.nye .ny-videos { --lado: 62px; } }
-@media (max-width: 339px) { html.nye .ny:not(.ny-escena .ny) { display: none; } } /* sin sitio: solo el banner */
-@media (prefers-reduced-motion: reduce) { html.nye .ny::before { animation: none; } }
-@media print { html.nye .ny { display: none; } }
+.mesa-videos.mesa-bajo { --hueco: 16px; }
+/* Perfil y consola de la portada: de pie sobre la tarjeta oscura. */
+.mesa-sobre { --hueco: 16px; align-self: flex-end; margin: -8px 14px calc(-1 * var(--hueco)) 0; }
+@media (min-width: 640px) { .mesa-sobre { --alto: 150px; margin-top: -18px; } }
+.mesa-consola { --alto: 124px; --hueco: 12px; align-self: center; margin-bottom: calc(-1 * var(--hueco)); }
+@media (min-width: 768px) { .mesa-consola { --alto: 132px; margin-top: -8px; } }
+@media (min-width: 1024px) { .mesa-consola { --alto: 164px; margin-top: -22px; } }
+@media (max-width: 339px) { .mesa-de-pie { display: none; } .mesa-fila-lado { min-height: 0; padding-right: 0; } }
+
+/* Objetos sueltos (página de cada curso y avisos del aula): celdas cuadradas. */
+.cosa { --lado: 84px; display: block; flex: none; width: var(--lado); height: var(--lado); overflow: hidden; pointer-events: none; }
+.cosa::before { content: ''; display: block; width: 600%; height: 400%; background: var(--figura) 0 0 / 100% 100% no-repeat; animation: ny-mueve 9s step-end 1s infinite both; }
+.cosa-servidor { --pie: 0.035; --figura: url('../assets/elenco/cosa-servidor.webp?v=1'); }
+.cosa-nube { --pie: 0.142; --figura: url('../assets/elenco/cosa-nube.webp?v=1'); }
+.cosa-camara { --pie: 0.042; --figura: url('../assets/elenco/cosa-camara.webp?v=1'); }
+.cosa-correo { --pie: 0.076; --figura: url('../assets/elenco/cosa-correo.webp?v=1'); }
+.cosa-pinguino { --pie: 0.042; --figura: url('../assets/elenco/cosa-pinguino.webp?v=1'); }
+.cosa-escudo { --pie: 0.122; --figura: url('../assets/elenco/cosa-escudo.webp?v=1'); }
+.cosa-candado { --pie: 0.08; --figura: url('../assets/elenco/cosa-candado.webp?v=1'); }
+.cosa-router { --pie: 0.031; --figura: url('../assets/elenco/cosa-router.webp?v=1'); }
+.cosa-cortafuegos { --pie: 0.076; --figura: url('../assets/elenco/cosa-cortafuegos.webp?v=1'); }
+.cosa-bot { --pie: 0.063; --figura: url('../assets/elenco/cosa-bot.webp?v=1'); }
+.cosa-virus { --pie: 0.08; --figura: url('../assets/elenco/cosa-virus.webp?v=1'); }
+.cosa-celular { --pie: 0.08; --figura: url('../assets/elenco/cosa-celular.webp?v=1'); }
+.cosa-trofeo { --pie: 0.042; --figura: url('../assets/elenco/cosa-trofeo.webp?v=1'); }
+.cosa-pato { --pie: 0.076; --figura: url('../assets/elenco/cosa-pato.webp?v=1'); }
+/* Junto a una respuesta equivocada: el pato de goma. */
+.cosa-mini { --lado: 56px; margin: -6px 0; }
+.cosa-mini::before { animation: ny-mueve 9s step-end 0.2s 1 both; }
+/* Última tarjeta de la página de un curso: el objeto de pie en su borde. */
+.cosa-ruta { position: absolute; right: 14px; bottom: calc(-1 * var(--lado) * var(--pie)); }
+@media (max-width: 639px) { .mesa-fila > p:has(+ .cosa-ruta) { padding-right: 78px; } }
+@media (min-width: 640px) { .cosa-ruta { --lado: 104px; position: static; margin: -46px 6px calc(-20px - var(--lado) * var(--pie)) auto; align-self: flex-end; } }
+
+/* Tarjetas de curso: su personaje asomado en la cabecera oscura; al pasar por encima se incorpora a saltos. */
+.busto { position: absolute; bottom: 0; right: 88px; height: 80px; width: auto; max-width: none; pointer-events: none; transform: translateY(4px); transition: transform 0.24s steps(3, end); }
+.busto-anillo { right: 82px; height: 76px; }
+@media (max-width: 379px), (min-width: 768px) { .busto:not(.busto-anillo) { right: 62px; height: 66px; } } /* tarjeta estrecha: por debajo de las etiquetas */
+@media (max-width: 379px) { .busto-anillo { height: 60px; } }
+.card-lift:hover .busto, .card-lift:focus-within .busto { transform: translateY(0); }
+html.theme-dark .busto-cero { filter: brightness(1.3); }
+
+/* La oficina de la portada: el equipo entero, en bucle y sin sonido. */
+.oficina { position: relative; aspect-ratio: 1600 / 688; background: #6f8d80; }
+.oficina video { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 767px) { .oficina { aspect-ratio: 5 / 4; } }
+.oficina-pausa { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 999px; background: rgba(12, 13, 14, 0.62); color: #fff; display: flex; align-items: center; justify-content: center; }
+.oficina-pausa:hover { background: rgba(12, 13, 14, 0.82); }
+
+/* Avisos del aula: de pie sobre el aviso, un trofeo, el personaje del curso o el pato que ayuda a depurar. */
+.aviso-figura { position: absolute; right: 10px; bottom: 100%; pointer-events: none; animation: aviso-salta 0.42s steps(6, end) both; }
+.aviso-figura.cosa { --lado: 104px; margin-bottom: calc(-1 * var(--lado) * var(--pie)); }
+.aviso-figura.cosa::before { animation: ny-mueve 9s step-end 0.35s 1 both; }
+img.aviso-figura { height: 92px; width: auto; max-width: none; }
+@keyframes aviso-salta { 0% { transform: translateY(70%) scale(0.7); opacity: 0; } 55% { transform: translateY(-12%) scale(1.06, 0.98); opacity: 1; } 80% { transform: translateY(3%) scale(0.98, 1.02); } 100% { transform: none; opacity: 1; } }
+/* El personaje del aula da un salto cuando se completa algo. */
+.pj-aula.pj-salta { animation: pj-salta 0.7s steps(9, end) 2; }
+@keyframes pj-salta { 0%, 100% { transform: none; } 15% { transform: scale(1.05, 0.93); } 45% { transform: translateY(-14px) scale(0.97, 1.04); } 75% { transform: scale(1.04, 0.95); } }
+@media (prefers-reduced-motion: reduce) { .mesa::before, .cosa::before, .cosa-mini::before, .aviso-figura, .aviso-figura.cosa::before, .pj-aula.pj-salta { animation: none; } .busto { transition: none; } }
+@media print { .mesa, .cosa, .busto, .oficina { display: none; } }
+
 /* ---- Personajes de los cursos (js/lib/course-cast.js) y Devia en la ventana de mensajes ----
-   Láminas de 6 x 4 poses recortadas a 7 x 12 (la de busto es cuadrada). Se mueven 2 s, descansan 7 y lo repiten tres
-   veces, con el mismo deslizamiento que las figuras de fin de año. --pie: hueco bajo los pies, para apoyarlos en la línea. */
+   Láminas de 6 x 4 poses recortadas a 7 x 12 (la de busto es cuadrada). Se mueven 2 s y descansan 7, con el mismo deslizamiento que las escenas de las pestañas. --pie: hueco bajo los pies, para apoyarlos en la línea. */
 .pj {
   --alto: 240px;
   --pie: 0.073;
@@ -1467,8 +1514,9 @@ html.nye .ny-consola { display: none; }
   width: 600%;
   height: 400%;
   background: var(--figura) 0 0 / 100% 100% no-repeat;
-  animation: ny-mueve 9s step-end 1s 3 both;
+  animation: ny-mueve 9s step-end 1s infinite both;
 }
+.pj-aula::before { animation-iteration-count: 3; } /* en el aula se queda quieto pronto: no distrae */
 .pj-cero { --figura: url('../assets/elenco/cero.webp?v=1'); }
 .pj-mai { --figura: url('../assets/elenco/mai.webp?v=1'); }
 .pj-nico { --figura: url('../assets/elenco/nico.webp?v=1'); }
