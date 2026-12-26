@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runCommand, computeProgress, pendingHints, pendingChecks, mergeSteps, applyProgressReset, TOTAL_LESSONS } from '../js/lab.js';
+import { runCommand, computeProgress, pendingHints, pendingChecks, mergeSteps, applyProgressReset, lessonFocus, COMMAND_ORDER, TOTAL_LESSONS } from '../js/lab.js';
 import { LAB_TARGET } from '../js/content.js';
 
 const steps = cmd => runCommand(cmd).steps;
@@ -141,4 +141,52 @@ test('reinicio del admin: se descartan los pasos locales anteriores y solo una v
   // El mismo reinicio no se vuelve a aplicar; sin reinicio no cambia nada.
   assert.equal(applyProgressReset(reset, '2026-09-25T00:00:00.000Z'), null);
   assert.equal(applyProgressReset(record, null), null);
+});
+
+test('el aula muestra solo los comandos de la lección que toca', () => {
+  const start = lessonFocus({});
+  assert.deepEqual(start.current, ['ipconfig', 'ping']);
+  assert.equal(start.activeKey, 'ipconfig');
+  assert.deepEqual(start.seen, []);
+  assert.ok(start.later.includes('nmap'));
+  assert.equal(start.video, null);      // el video de Nmap no sale hasta el módulo de Nmap
+  assert.equal(start.videoSeen, false);
+  assert.deepEqual([start.index, start.total], [1, 3]);
+  assert.equal(COMMAND_ORDER[0], 'ipconfig');
+
+  const second = lessonFocus({ ipconfig: 'x' });
+  assert.equal(second.activeKey, 'ping');
+  assert.equal(second.index, 2);
+});
+
+test('al avanzar, los comandos pasan a «ya vistos» y aparece el video en su lección', () => {
+  const module1 = stepsOf([...COMMANDS, ...QUIZ].filter(s => /^(ipconfig|ping|tracert|netstat|whoami|q-p1-)/.test(s)));
+  const f = lessonFocus(module1);
+  assert.equal(f.lesson.id, 'p2-1');
+  assert.deepEqual(f.current, ['nmap']);
+  assert.deepEqual(f.seen, ['ipconfig', 'ping', 'tracert', 'netstat', 'whoami']);
+  assert.ok(f.video && f.videoSeen);
+  assert.ok(f.commands.nmap.includes(LAB_TARGET));
+});
+
+test('cada comando está siempre en un solo grupo, y al terminar están todos a mano', () => {
+  const all = [...COMMANDS, ...QUIZ, ...FLAGS];
+  for (let i = 0; i <= all.length; i++) {
+    const f = lessonFocus(stepsOf(all.slice(0, i)));
+    assert.deepEqual([...f.current, ...f.seen, ...f.later].sort(), [...COMMAND_ORDER].sort());
+  }
+  assert.deepEqual(lessonFocus(stepsOf(all)).current, COMMAND_ORDER);
+});
+
+test('un comando desconocido propone el correcto o dice que no está en el laboratorio', () => {
+  const text = cmd => runCommand(cmd).lines.map(l => l.text).join('\n');
+  assert.match(text('ipconfg'), /no se reconoce[\s\S]*¿Quisiste decir «ipconfig»\?/);
+  assert.match(text('calc'), /no está en este laboratorio/);
+  assert.match(text('ls'), /no está en este laboratorio/);
+  assert.match(text('ifconfig'), /es la de Windows: aquí se usa «ipconfig»/);
+});
+
+test('las opciones pegadas al comando se entienden', () => {
+  assert.deepEqual(steps('whoami/priv'), ['whoami']);
+  assert.deepEqual(steps('ipconfig/all'), ['ipconfig']);
 });

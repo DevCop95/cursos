@@ -6,11 +6,11 @@
  * «Anonimo…» (sin foto). Se pide la lista UNA vez al abrir y se reutiliza 5 minutos: nada de consultas repetidas.
  * Todo el texto se escapa con esc().
  */
-import { esc, safeUrl } from '../lib/html.js?v=dev101x-v123';
-import { appState } from '../state.js?v=dev101x-v123';
-import { showToast } from '../ui.js?v=dev101x-v123';
-import { fetchCommunityWall, fetchMyWall, setWallVisibility } from '../cloud.js?v=dev101x-v123';
-import { RANKS } from '../lib/ranks.js?v=dev101x-v123';
+import { esc, safeUrl } from '../lib/html.js?v=dev101x-v124';
+import { appState } from '../state.js?v=dev101x-v124';
+import { showToast } from '../ui.js?v=dev101x-v124';
+import { fetchCommunityWall, fetchMyWall, setWallVisibility } from '../cloud.js?v=dev101x-v124';
+import { RANKS } from '../lib/ranks.js?v=dev101x-v124';
 
 const TTL = 5 * 60 * 1000;
 let cache = null; // { at, uid, wall, mine }: por usuario, para no mezclar datos si se cambia de cuenta en el mismo navegador

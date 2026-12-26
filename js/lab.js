@@ -3,7 +3,8 @@
  *  - runCommand(): simula la salida de la consola y detecta qué pasos del laboratorio se completan.
  *  - computeProgress(): deriva lecciones, labs, porcentaje y habilidades a partir de los pasos.
  */
-import { COURSE, LAB_STEPS, LAB_TARGET, LAB_HOST_IP, SKILLS, STEP_HINTS } from './content.js?v=dev101x-v123';
+import { COURSE, LAB_STEPS, LAB_TARGET, LAB_HOST_IP, LESSON_DETAILS, SKILLS, STEP_HINTS } from './content.js?v=dev101x-v124';
+import { closest } from './lib/suggest.js?v=dev101x-v124';
 
 const TARGET_ALIASES = [LAB_TARGET, 'srv-target', 'srv-target.lab', 'srv-target.dev101x.internal', 'srv-target.dev101x.lab'];
 const OPEN_PORTS = [
@@ -530,12 +531,18 @@ export const EXPLANATION_KEYS = {
   'test-netconnection': 'testnet', tnc: 'testnet'
 };
 
+// Nombres que entiende la consola, para proponer el correcto cuando hay una errata.
+const COMMAND_NAMES = [...Object.keys(EXPLANATION_KEYS).filter(n => !n.endsWith('.exe')), 'nslookup', 'arp', 'hostname', 'systeminfo', 'route', 'progreso', 'help', 'cls'];
+// Comandos de Linux que se escriben aquí por costumbre → el de Windows que hace lo mismo, si está en la consola.
+const FROM_LINUX = { ls: '', cat: '', pwd: '', cd: '', sudo: '', grep: '', ifconfig: 'ipconfig', ip: 'ipconfig', traceroute: 'tracert', ss: 'netstat', uname: 'systeminfo', id: 'whoami', dig: 'nslookup' };
+
 /**
  * Ejecuta un comando simulado.
  * @returns {{ lines: {text:string,type:string}[], steps: string[], explanationKey: string|null, clear: boolean, showProgress: boolean }}
  */
 export function runCommand(raw, { now = new Date() } = {}) {
-  const tokens = tokenize(raw);
+  // En Windows la opción puede ir pegada: ipconfig/all, whoami/priv.
+  const tokens = tokenize(String(raw || '').replace(/^\s*((?:ipconfig|whoami)(?:\.exe)?)\//i, '$1 /'));
   const result = { lines: [], steps: [], explanationKey: null, clear: false, showProgress: false };
   if (!tokens.length) return result;
   const name = tokens[0].toLowerCase();
@@ -559,8 +566,14 @@ export function runCommand(raw, { now = new Date() } = {}) {
     case 'hostname': case 'hostname.exe': out = hostname(); break;
     case 'systeminfo': case 'systeminfo.exe': out = systeminfo(); break;
     case 'route': case 'route.exe': out = routePrint(); break;
-    default:
-      out = { lines: [line(`'${tokens[0]}' no se reconoce como un comando interno o externo, programa o archivo por lotes ejecutable. Escribe 'help' para ver comandos disponibles.`, 'error')], steps: [] };
+    default: {
+      const linux = Object.hasOwn(FROM_LINUX, name);
+      const like = linux ? FROM_LINUX[name] : closest(name, COMMAND_NAMES);
+      out = { lines: [
+        line(`'${tokens[0]}' no se reconoce como un comando interno o externo, programa o archivo por lotes ejecutable.`, 'error'),
+        line(linux && like ? `[LAB] Esta consola es la de Windows: aquí se usa «${like}».` : like ? `[LAB] ¿Quisiste decir «${like}»?` : "[LAB] Ese comando no está en este laboratorio. Escribe 'help' para ver los disponibles.", 'hint')
+      ], steps: [] };
+    }
   }
   result.lines = out.lines;
   result.steps = out.steps;
@@ -609,6 +622,48 @@ export function pendingHints(steps = {}) {
   return nextLesson.requires
     .filter(s => isCommandStep(s) && !steps[s])
     .map(s => ({ step: s, command: STEP_HINTS[s] }));
+}
+
+// Ficha del comando con el que se consigue un paso (nmap-sv → nmap, rdp → testnet).
+const commandKeyOf = step => EXPLANATION_KEYS[tokenize(STEP_HINTS[step])[0].toLowerCase()];
+const unique = list => [...new Set(list)];
+const commandKeysOf = lesson => unique(lesson.requires.filter(isCommandStep).map(commandKeyOf));
+
+// Fichas en el orden en que aparecen en el curso.
+export const COMMAND_ORDER = unique(ALL_LESSONS.flatMap(commandKeysOf));
+
+/** Primera lección en la que se usa un comando. */
+export const lessonOfCommand = key => ALL_LESSONS.find(l => commandKeysOf(l).includes(key)) || null;
+
+/**
+ * Qué enseña el aula según el progreso:
+ *  - lesson: la lección que toca (null si el curso está completo); step: el paso que falta, index de total.
+ *  - current / seen / later: fichas de esta lección, de las anteriores y de las que aún no han llegado.
+ *  - activeKey: la ficha que se abre; commands: { ficha: comando exacto que pide esta lección }.
+ *  - video: tramo del video de la lección, si tiene; videoSeen: el curso ya llegó a la parte con video.
+ */
+export function lessonFocus(steps = {}) {
+  const { nextLesson: lesson } = computeProgress(steps);
+  const at = lesson ? ALL_LESSONS.indexOf(lesson) : ALL_LESSONS.length;
+  const videoOf = l => (LESSON_DETAILS[l.id] || {}).video || null;
+  const base = { lesson, video: lesson ? videoOf(lesson) : null, videoSeen: ALL_LESSONS.findIndex(videoOf) <= at };
+  const step = lesson ? lesson.requires.find(s => !steps[s]) || null : null;
+  const position = lesson ? { step, index: lesson.requires.filter(s => steps[s]).length + 1, total: lesson.requires.length } : { step, index: 0, total: 0 };
+  // En el reto final, y al acabar, están todas a mano.
+  if (!lesson || lesson.afterAll) return { ...base, ...position, current: COMMAND_ORDER, seen: [], later: [], activeKey: 'nmap', commands: {} };
+
+  const current = commandKeysOf(lesson);
+  const seen = unique(ALL_LESSONS.slice(0, at).flatMap(commandKeysOf)).filter(k => !current.includes(k));
+  const commandSteps = lesson.requires.filter(isCommandStep);
+  const commands = Object.fromEntries(current.map(k => {
+    const own = commandSteps.filter(s => commandKeyOf(s) === k);
+    return [k, STEP_HINTS[own.find(s => !steps[s]) || own[0]]];
+  }));
+  return {
+    ...base, ...position, current, seen, commands,
+    later: COMMAND_ORDER.filter(k => !current.includes(k) && !seen.includes(k)),
+    activeKey: step && isCommandStep(step) ? commandKeyOf(step) : current[0]
+  };
 }
 
 // Preguntas o respuestas del reto que faltan en la siguiente lección.

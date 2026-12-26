@@ -1,15 +1,16 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { esc } from '../lib/html.js?v=dev101x-v123';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v123';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v123';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v123';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v123';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v123';
-import { isCloudEnabled } from '../config.js?v=dev101x-v123';
-import * as cloud from '../cloud.js?v=dev101x-v123';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v123';
+import { esc } from '../lib/html.js?v=dev101x-v124';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v124';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v124';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v124';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v124';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v124';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v124';
+import { isCloudEnabled } from '../config.js?v=dev101x-v124';
+import * as cloud from '../cloud.js?v=dev101x-v124';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v124';
 
 const LINE_CLASSES = {
   error: 'text-red-400',
@@ -90,7 +91,7 @@ function flushCloudSave() {
   clearTimeout(cloudTimer);
   cloudTimer = null;
   if (!cloudSyncOn()) return;
-  const data = { v: 1, lines: appState.terminalLines.slice(-SAVED_LINES), expl: appState.activeCommandKey, at: appState.terminalSavedAt };
+  const data = { v: 1, lines: appState.terminalLines.slice(-SAVED_LINES), at: appState.terminalSavedAt };
   cloud.saveCourseState(COURSE.id, data).catch(err => console.warn('No se pudo guardar la terminal:', err.message || err));
 }
 window.addEventListener('pagehide', flushCloudSave);
@@ -106,10 +107,6 @@ async function pullCloudState() {
     .slice(-SAVED_LINES)
     .map(l => ({ text: l.text.slice(0, 400), type: l.type }));
   if (lines.length) appState.terminalLines = lines;
-  if (PENTESTING_COMMANDS[saved.expl]) {
-    appState.activeCommandKey = saved.expl;
-    updateExplanationCard(saved.expl);
-  }
   appState.terminalSavedAt = Number(saved.at);
   saveState(appState);
   renderTerminal();
@@ -148,8 +145,7 @@ export function executeCommand(raw) {
       }
       // El avance se sube al servidor con un pequeño retraso; después se comprueba si subió de rango.
       if (rec.newLessons.length) scheduleRankCheck(4000);
-      refreshSyllabus();
-      refreshNextStep();
+      refreshLesson();
     }
   }
   appendLines(out);
@@ -170,10 +166,16 @@ export function resetTerminal() {
 }
 
 // ---------------------------------------------------------------------------
-// Ficha técnica del comando
+// Ficha técnica del comando. Las pestañas siguen el curso: los comandos de la lección actual y los ya vistos;
+// los demás aparecen al llegar a su lección (la hoja de comandos los tiene todos).
 // ---------------------------------------------------------------------------
+const commandTabsHtml = active => cardTabsHtml(lessonFocus(currentSteps()), { active, action: 'select-cmd', nameOf: k => PENTESTING_COMMANDS[k].name });
+
 function explanationCardHtml(key) {
   const d = PENTESTING_COMMANDS[key] || PENTESTING_COMMANDS.nmap;
+  const focus = lessonFocus(currentSteps());
+  const cmd = focus.commands[key] || d.cmd; // en su lección, la ficha enseña el comando que pide esa lección
+  const lesson = focus.commands[key] ? focus.lesson : lessonOfCommand(key);
   const section = (icon, title, body) => `
     <div class="space-y-1.5">
       <h4 class="font-bold uppercase font-mono text-[11px] flex items-center gap-1.5 text-accent">
@@ -188,15 +190,15 @@ function explanationCardHtml(key) {
       <div>
         <div class="flex items-center gap-2 mb-1 flex-wrap">
           <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${d.badgeClass}">${esc(d.badge)}</span>
-          <span class="text-muted font-mono text-[11px]">${esc(d.category)}</span>
+          <span class="text-muted font-mono text-[11px]">${lesson ? `Lección ${esc(lessonNumber(lesson))} · ` : ''}${esc(d.category)}</span>
         </div>
         <h3 class="text-base font-bold text-ink">${esc(d.title)}</h3>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" data-action="copy-cmd" data-cmd="${esc(d.cmd)}" class="px-3 py-1.5 rounded-xl bg-bg hover:bg-bg2 text-ink font-mono text-xs font-semibold flex items-center gap-1 border border-line transition-colors">
+        <button type="button" data-action="copy-cmd" data-cmd="${esc(cmd)}" class="px-3 py-1.5 rounded-xl bg-bg hover:bg-bg2 text-ink font-mono text-xs font-semibold flex items-center gap-1 border border-line transition-colors">
           <span class="material-symbols-outlined text-sm" aria-hidden="true">content_copy</span><span>Copiar</span>
         </button>
-        <button type="button" data-action="run-cmd" data-cmd="${esc(d.cmd)}" class="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent2 text-white font-mono text-xs font-semibold flex items-center gap-1 transition-colors">
+        <button type="button" data-action="run-cmd" data-cmd="${esc(cmd)}" class="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent2 text-white font-mono text-xs font-semibold flex items-center gap-1 transition-colors">
           <span class="material-symbols-outlined text-sm" aria-hidden="true">terminal</span><span>Ejecutar en Consola</span>
         </button>
       </div>
@@ -205,7 +207,7 @@ function explanationCardHtml(key) {
     <div class="bg-term p-3.5 rounded-xl border border-term-line text-slate-100 font-mono text-xs flex items-center justify-between gap-2 overflow-x-auto">
       <div class="flex items-center gap-2">
         <span class="text-emerald-400 select-none font-bold">PS&gt;</span>
-        <span class="text-emerald-300 font-bold whitespace-nowrap">${esc(d.cmd)}</span>
+        <span class="text-emerald-300 font-bold whitespace-nowrap">${esc(cmd)}</span>
       </div>
       <span class="text-[10px] text-slate-400 bg-term-2 px-2 py-0.5 rounded shrink-0 border border-term-line">PowerShell</span>
     </div>
@@ -266,11 +268,8 @@ function explanationCardHtml(key) {
 export function updateExplanationCard(key) {
   const card = document.getElementById('command-explanation-card');
   if (card) card.innerHTML = explanationCardHtml(key);
-  document.querySelectorAll('.cmd-tab-btn').forEach(btn => {
-    const active = btn.dataset.key === key;
-    btn.className = `cmd-tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${active ? TAB_ACTIVE : TAB_IDLE}`;
-    btn.setAttribute('aria-pressed', String(active));
-  });
+  const tabs = document.getElementById('command-tabs');
+  if (tabs) tabs.innerHTML = commandTabsHtml(key);
 }
 
 export function selectExplanation(key, autoRun) {
@@ -379,26 +378,51 @@ export function openHint(step) {
   });
 }
 
+// Lo siguiente que hay que hacer, uno a uno: cada comando de la lección y, al final, su pregunta.
 function nextStepHtml() {
-  const p = currentProgress();
-  if (p.complete) {
+  const { lesson, step, index, total, activeKey } = lessonFocus(currentSteps());
+  if (!lesson) {
     return `<p class="text-xs text-accent font-semibold">✓ Has completado todas las lecciones del curso.</p>`;
   }
-  const steps = currentSteps();
-  const hints = pendingHints(steps);
-  const checks = pendingChecks(steps);
-  return `
-    <div class="flex flex-wrap items-center gap-1.5">
-      <span class="text-[11px] font-mono text-muted mr-1">${hints.length ? 'Practica:' : 'Siguiente:'}</span>
-      ${hints.map((h, i) => `
-        <button type="button" data-action="open-hint" data-step="${esc(h.step)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold">
-          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lightbulb</span>Pista ${i + 1}
-        </button>`).join('')}
-      ${!hints.length && checks.length ? `
-        <button type="button" data-action="open-lesson" data-id="${esc(p.nextLesson.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent hover:bg-accent2 text-white text-[11px] font-semibold">
-          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">quiz</span>${p.nextLesson.afterAll ? 'Resolver el reto final' : 'Responder la pregunta de la lección'}
-        </button>` : ''}
-    </div>`;
+  const isCommand = Boolean(step) && isCommandStep(step);
+  if (isCommand) {
+    const title = `Usa ${PENTESTING_COMMANDS[activeKey].name.replace('.exe', '')} en la consola`;
+    return stepBoxHtml({ title, index, total, text: STEP_CONCEPTS[step], hint: true, button: 'Pista', icon: 'lightbulb', attrs: { action: 'open-hint', step } });
+  }
+  const open = { icon: 'quiz', index, total, attrs: { action: 'open-lesson', id: lesson.id } };
+  return lesson.afterAll
+    ? stepBoxHtml({ ...open, title: 'Resuelve el reto final', text: `Usa la consola sobre ${LAB_TARGET} para encontrar las respuestas.`, button: 'Abrir el reto' })
+    : stepBoxHtml({ ...open, title: 'Responde la pregunta de la lección', text: 'Ya has hecho la práctica. Con la pregunta se completa la lección.', button: 'Responder' });
+}
+
+// El video es solo de Nmap: aparece en las lecciones que lo usan, en el minuto que toca (y entero al acabar).
+function lessonVideoHtml() {
+  const { lesson, video } = lessonFocus(currentSteps());
+  if (lesson && !video) return '';
+  return videoCardHtml({
+    id: COURSE_VIDEO.id, action: 'open-video', author: COURSE_VIDEO.author, lesson: video ? lesson : null,
+    start: video ? video.start : 0, badge: video ? `desde ${fmtTime(video.start)}` : COURSE_VIDEO.duration, title: video ? video.label : COURSE_VIDEO.title
+  });
+}
+
+const inputPlaceholder = () => {
+  const { step, activeKey } = lessonFocus(currentSteps());
+  return step && isCommandStep(step) ? `${PENTESTING_COMMANDS[activeKey].name.replace('.exe', '')} · help` : 'Escribe un comando · help';
+};
+
+// Pone al día todo lo que depende de por dónde va el alumno. Con openCard, abre también la ficha que toca.
+function refreshLesson(openCard = false) {
+  refreshSyllabus();
+  refreshNextStep();
+  const focus = lessonFocus(currentSteps());
+  const video = document.getElementById('aula-video');
+  if (video) video.innerHTML = lessonVideoHtml();
+  const videoBtn = document.getElementById('aula-video-btn');
+  if (videoBtn) videoBtn.classList.toggle('hidden', !focus.videoSeen);
+  const input = document.getElementById('terminal-input');
+  if (input) input.placeholder = inputPlaceholder();
+  if (openCard) appState.activeCommandKey = focus.activeKey;
+  updateExplanationCard(appState.activeCommandKey);
 }
 
 function refreshSyllabus() {
@@ -604,8 +628,7 @@ export async function submitQuiz(form) {
       return;
     }
     const rec = applyServerSteps(res.steps);
-    refreshSyllabus();
-    refreshNextStep();
+    refreshLesson(rec.newLessons.length > 0);
     rec.newLessons.forEach(lid => {
       const l = ALL_LESSONS.find(x => x.id === lid);
       if (l) showToast(`Lección completada: ${l.title}`, 'success');
@@ -664,7 +687,7 @@ export function onNoteInput(area) {
 // Hoja de comandos (imprimible / guardar como PDF)
 // ---------------------------------------------------------------------------
 export function openCheatSheet() {
-  const rows = Object.values(PENTESTING_COMMANDS).map(c => `
+  const rows = COMMAND_ORDER.map(k => PENTESTING_COMMANDS[k]).map(c => `
     <tr class="border-b border-line/70 align-top">
       <td class="py-2 pr-3 font-mono text-[11px] text-accent font-bold whitespace-nowrap">${esc(c.name)}</td>
       <td class="py-2 pr-3"><code class="font-mono text-[11px] text-ink break-all">${esc(c.cmd)}</code></td>
@@ -766,9 +789,12 @@ export function renderAula(container, courseId) {
     return;
   }
 
-  const activeCmdKey = PENTESTING_COMMANDS[appState.activeCommandKey] ? appState.activeCommandKey : 'nmap';
+  // Se abre la ficha de la lección en la que va el alumno, salvo que venga del buscador a por otra.
+  const focus = lessonFocus(currentSteps());
+  const activeCmdKey = PENTESTING_COMMANDS[appState.requestedCommandKey] ? appState.requestedCommandKey : focus.activeKey;
+  appState.requestedCommandKey = null;
+  appState.activeCommandKey = activeCmdKey;
   const p = currentProgress();
-  const commandKeys = Object.keys(PENTESTING_COMMANDS);
 
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-4 sm:gap-5">
@@ -782,7 +808,7 @@ export function renderAula(container, courseId) {
             <button type="button" data-action="open-lesson" id="aula-lesson-title" data-id="${p.nextLesson ? esc(p.nextLesson.id) : ''}" class="block text-left text-[15px] sm:text-lg font-bold text-ink mt-1.5 leading-snug hover:text-accent transition-colors" title="Ver la ficha de la lección">${esc(p.nextLesson ? p.nextLesson.title : 'Curso completado')}</button>
           </div>
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
-            <button type="button" data-action="open-video" data-start="0" class="h-9 px-3 rounded-xl bg-white border border-line hover:border-accent/60 text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors">
+            <button type="button" id="aula-video-btn" data-action="open-video" data-start="0" class="${focus.videoSeen ? '' : 'hidden '}h-9 px-3 rounded-xl bg-white border border-line hover:border-accent/60 text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors">
               <span class="material-symbols-outlined text-[18px] text-rose-500" aria-hidden="true">smart_display</span><span>Video de la clase</span>
             </button>
             <button type="button" data-action="open-resources" class="h-9 px-3 rounded-xl bg-white border border-line hover:border-accent/60 text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors">
@@ -829,37 +855,19 @@ export function renderAula(container, courseId) {
 
             <form data-action="terminal" class="p-3 bg-term-deep border-t border-term-line flex items-center gap-2">
               <label for="terminal-input" class="text-emerald-400 text-xs shrink-0 select-none font-bold"><span class="hidden md:inline">PS C:\\Users\\Student\\Labs&gt;</span><span class="md:hidden">PS&gt;</span></label>
-              <input id="terminal-input" type="text" maxlength="300" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="nmap -sV ${LAB_TARGET} · help" class="flex-1 min-w-0 bg-transparent text-emerald-300 text-[13px] sm:text-xs outline-none font-mono py-1.5" />
+              <input id="terminal-input" type="text" maxlength="300" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(inputPlaceholder())}" class="flex-1 min-w-0 bg-transparent text-emerald-300 text-[13px] sm:text-xs outline-none font-mono py-1.5" />
               <button type="submit" class="px-3.5 sm:px-4 py-2 bg-accent hover:bg-accent2 rounded-xl text-white text-xs font-semibold shrink-0 transition-colors">Ejecutar</button>
             </form>
           </section>
 
           <section class="bg-surface rounded-2xl border border-line overflow-hidden">
-            <div class="px-3.5 py-3 bg-bg/70 border-b border-line/80 flex items-center gap-2.5 min-w-0">
-              <span class="material-symbols-outlined text-accent text-base shrink-0" aria-hidden="true">psychology</span>
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full font-mono text-[11px] cmd-tab-bar">
-                ${commandKeys.map(k => `
-                  <button type="button" data-action="select-cmd" data-key="${k}" aria-pressed="${k === activeCmdKey}" class="cmd-tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${k === activeCmdKey ? TAB_ACTIVE : TAB_IDLE}">${esc(PENTESTING_COMMANDS[k].name)}</button>`).join('')}
-              </div>
-            </div>
+            <div id="command-tabs" class="px-3.5 sm:px-6 py-3 bg-bg/70 border-b border-line/80 flex items-center gap-x-6 gap-y-2 flex-wrap font-mono text-[11px]">${commandTabsHtml(activeCmdKey)}</div>
             <div id="command-explanation-card" class="p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 text-xs">${explanationCardHtml(activeCmdKey)}</div>
           </section>
         </div>
 
         <div class="lg:col-span-4 flex flex-col gap-4 sm:gap-5">
-          <button type="button" data-action="open-video" data-start="0" class="group bg-surface rounded-2xl border border-line hover:border-accent/60 overflow-hidden text-left transition-colors">
-            <span class="relative block w-full aspect-video bg-term">
-              <img src="https://i.ytimg.com/vi/${COURSE_VIDEO.id}/hqdefault.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-              <span class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors">
-                <span class="w-12 h-12 rounded-full bg-white/95 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform"><span class="material-symbols-outlined text-accent text-3xl" aria-hidden="true">play_arrow</span></span>
-              </span>
-              <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-mono">${COURSE_VIDEO.duration}</span>
-            </span>
-            <span class="block p-3.5">
-              <span class="block text-[10px] font-mono font-bold text-rose-600 mb-0.5">VIDEO EN ESPAÑOL · ${esc(COURSE_VIDEO.author)}</span>
-              <span class="block text-[13px] font-bold text-ink leading-snug">${esc(COURSE_VIDEO.title)}</span>
-            </span>
-          </button>
+          <div id="aula-video" class="empty:hidden">${lessonVideoHtml()}</div>
 
           <section class="bg-surface rounded-2xl border border-line overflow-hidden">
             ${collapsible('panel-syllabus', 'list_alt', 'Plan de estudio', `

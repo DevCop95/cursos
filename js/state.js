@@ -3,9 +3,9 @@
  * No se guarda ningún token: solo el perfil visible, el rol en caché y la fecha de caducidad.
  * El rol en caché solo decide qué UI se muestra; los datos protegidos los filtra RLS en Supabase.
  */
-import { CONFIG } from './config.js?v=dev101x-v123';
-import { MAX_TERMINAL_LINES } from './lab.js?v=dev101x-v123';
-import { LAB_TARGET } from './content.js?v=dev101x-v123';
+import { CONFIG } from './config.js?v=dev101x-v124';
+import { MAX_TERMINAL_LINES } from './lab.js?v=dev101x-v124';
+import { LAB_TARGET } from './content.js?v=dev101x-v124';
 
 const STATE_KEY = 'dev101x_state';
 const LEGACY_LAB_STEPS = { 'lab-1': ['nmap-basic', 'nmap-sv'], 'lab-2': ['ipconfig', 'ping'], 'lab-3': ['whoami', 'netstat'] };
@@ -15,7 +15,7 @@ export function initialTerminal() {
     { text: 'Windows PowerShell [Entorno Ofensivo Dev101x - Host Windows 11]', type: 'system' },
     { text: '(c) Microsoft Corporation. Terminal Activa en C:\\Users\\Student\\Labs', type: 'slate' },
     { text: `[INFO] Red de laboratorio conectada: 10.128.44.0/24. Target objetivo: ${LAB_TARGET}`, type: 'info' },
-    { text: `Escribe 'help', 'progreso' o 'nmap -sV ${LAB_TARGET}' para comenzar el reconocimiento.`, type: 'cmd' }
+    { text: "Escribe 'progreso' para ver qué comando toca ahora, o 'help' para verlos todos.", type: 'cmd' }
   ];
 }
 
@@ -26,7 +26,8 @@ function defaults() {
     enabledCourses: [CONFIG.defaultCourseId],
     progress: {},
     terminalLines: initialTerminal(),
-    activeCommandKey: 'nmap',
+    activeCommandKey: null,    // ficha de comando abierta en el aula de Nmap
+    requestedCommandKey: null, // ficha pedida desde el buscador (se abre una vez)
     activeNmapCategory: 0
   };
 }

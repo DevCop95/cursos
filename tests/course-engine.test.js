@@ -36,7 +36,7 @@ test('runCourseCommand: clear, help y comandos desconocidos (y patrones inválid
   assert.equal(runCourseCommand(COURSE.terminal, 'clear').clear, true);
   assert.equal(runCourseCommand(COURSE.terminal, 'help').lines[0].text, 'ayuda');
   assert.equal(runCourseCommand(COURSE.terminal, 'git hack').lines[0].text, "git: 'hack' is not a git command.");
-  assert.equal(runCourseCommand(COURSE.terminal, 'rm -rf /').lines[0].text, 'bash: rm: command not found');
+  assert.equal(runCourseCommand(COURSE.terminal, 'qwerty -x').lines[0].text, 'bash: qwerty: command not found');
   assert.deepEqual(runCourseCommand(COURSE.terminal, 'git commit -m sin-comillas').steps, []);
 });
 

@@ -5,9 +5,12 @@
  *    condiciones (when) se cumplan con el estado actual; si ninguno las cumple, se muestra el `fail`
  *    del primero que encajó. `set` modifica el estado ('+1' incrementa, '$N' o '{N}' usa un grupo).
  *    En los textos, {N} es un grupo capturado y {nombre} una variable del estado; una línea que es solo
- *    {nombre} y queda vacía se omite.
+ *    {nombre} y queda vacía se omite. Si ningún patrón encaja, lab-shell.js intenta entender el comando
+ *    (tuberías, otras opciones, rutas relativas…) y, si no puede, explica por qué.
  *  - computeCourseProgress(): misma regla que private.rebuild_course_progress() en Supabase.
  */
+import { runLine, explain } from './lab-shell.js?v=dev101x-v124';
+
 export const isCheckStep = step => /^(q|f)-/.test(step);
 
 function normalize(raw) {
@@ -63,16 +66,11 @@ function applySet(set, groups, state) {
 }
 
 /**
- * @returns {{ lines: {text:string,type:string}[], steps: string[], clear: boolean, state: object }}
+ * Busca el comando entre los del curso. kind: 'hit' (hecho), 'hint' (encaja en un patrón genérico que solo da una
+ * pista o un error) o 'fail' (existe, pero el estado actual no lo permite). vague: el curso no dice nada concreto
+ * (sin explicación propia, o un patrón abierto como ^grep que recoge cualquier cosa). null si no encaja ninguno.
  */
-export function runCourseCommand(terminal, raw, state = initialCourseState(terminal)) {
-  const cmd = normalize(raw).slice(0, 300);
-  const result = { lines: [], steps: [], clear: false, state };
-  if (!cmd) return result;
-  const first = cmd.split(' ')[0].toLowerCase();
-  if (first === 'clear' || first === 'cls') { result.clear = true; return result; }
-  if (first === 'help') { result.lines = toLines(terminal.help, [], state); return result; }
-
+function matchCommand(terminal, cmd, state) {
   let firstMatch = null;
   for (const c of patterns(terminal)) {
     const m = cmd.match(c.re);
@@ -80,24 +78,77 @@ export function runCourseCommand(terminal, raw, state = initialCourseState(termi
     const groups = [m[0], ...m.slice(1)];
     if (!firstMatch) firstMatch = { c, groups };
     if (whenPasses(c.when, groups, state)) {
-      result.lines = toLines(c.output, groups, state);
-      result.steps = [...(c.steps || [])];
-      result.state = applySet(c.set, groups, state);
-      return result;
+      const steps = [...(c.steps || [])];
+      const generic = !steps.length && !c.set && (c.output || []).length && c.output.every(([, type]) => type === 'hint' || type === 'error');
+      return { kind: generic ? 'hint' : 'hit', vague: generic && !/\$\)?$/.test(c.match), lines: toLines(c.output, groups, state), steps, state: applySet(c.set, groups, state) };
     }
   }
-  if (firstMatch) {
-    const { c, groups } = firstMatch;
-    const fail = typeof c.fail === 'string' ? terminal[c.fail] : c.fail;
-    result.lines = toLines(fail || [['[LAB] Ese comando no se puede usar todavía.', 'hint']], groups, state);
-    return result;
+  if (!firstMatch) return null;
+  const { c, groups } = firstMatch;
+  const fail = typeof c.fail === 'string' ? terminal[c.fail] : c.fail;
+  return { kind: 'fail', vague: !fail, lines: toLines(fail || [['[LAB] Ese comando no se puede usar todavía.', 'hint']], groups, state), steps: [], state };
+}
+
+// Palabras con las que puede empezar un patrón: ^(cat|less) … → cat, less; ^git (switch -c|checkout -b) … → git.
+function firstWords(source) {
+  const s = source.replace(/^\^/, '');
+  if (!s.startsWith('(')) {
+    const m = s.replace(/\\[bs]/g, ' ').replace(/\\(.)/g, '$1').match(/^[a-z][\w-]*/i);
+    return m ? [m[0].toLowerCase()] : [];
   }
-  const parts = cmd.split(' ');
-  const text = first === 'git' && parts[1]
-    ? fill(terminal.unknownGit || "git: '{0}' is not a git command.", [parts[1]])
-    : fill(terminal.unknown || '{0}: command not found', [parts[0]]);
-  result.lines = [{ text, type: 'error' }];
-  return result;
+  const options = [];
+  let depth = 0;
+  let cur = '';
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '\\') { cur += s[i] + (s[++i] || ''); continue; }
+    if (s[i] === '(') { if (depth++) cur += '('; continue; }
+    if (s[i] === ')') { if (--depth) { cur += ')'; continue; } options.push(cur); break; }
+    if (s[i] === '|' && depth === 1) { options.push(cur); cur = ''; continue; }
+    cur += s[i];
+  }
+  return options.flatMap(o => firstWords(o.replace(/^\?:/, '')));
+}
+
+// Lo que lab-shell.js necesita saber del curso.
+const labs = new WeakMap();
+function labOf(terminal) {
+  if (!labs.has(terminal)) {
+    const sources = patterns(terminal).map(c => c.match);
+    const unknown = terminal.unknown || '{0}: command not found';
+    labs.set(terminal, {
+      shell: /command not found/.test(unknown), // terminal tipo bash (no las consolas propias de algunos cursos)
+      unknown,
+      unknownGit: terminal.unknownGit || "git: '{0}' is not a git command.",
+      names: new Set(sources.flatMap(firstWords)),
+      gitNames: new Set(sources.filter(s => /^\^git /.test(s)).flatMap(s => firstWords(s.slice(5)))),
+      match: (cmd, state) => matchCommand(terminal, cmd, state),
+      // Salidas que dan un paso en el estado actual; about: el comando y el archivo de los que salen.
+      outputs: state => patterns(terminal)
+        .filter(c => (c.steps || []).length && (c.output || []).length && !/\{\d\}/.test(JSON.stringify(c.output)) && whenPasses(c.when, [], state))
+        .map(c => ({ steps: c.steps, about: c.match.replace(/\\/g, ''), text: toLines(c.output, [], state).map(l => l.text).join('\n') })),
+      realSteps: (cmds, state, done) => realCourseSteps(terminal.real, { cmd: cmds.join(' && '), rc: 0, dir: state.dir }, done)
+    });
+  }
+  return labs.get(terminal);
+}
+
+/**
+ * options: { examples: comandos del curso (para «¿quisiste decir…?»), linuxReal: el curso tiene máquina Linux,
+ *   done: pasos que el alumno ya tiene }
+ * @returns {{ lines: {text:string,type:string}[], steps: string[], clear: boolean, state: object }}
+ */
+export function runCourseCommand(terminal, raw, state = initialCourseState(terminal), options = {}) {
+  const cmd = normalize(raw).slice(0, 300);
+  const result = { lines: [], steps: [], clear: false, state };
+  if (!cmd) return result;
+  const first = cmd.split(' ')[0].toLowerCase();
+  if (first === 'clear' || first === 'cls') { result.clear = true; return result; }
+  if (first === 'help') { result.lines = toLines(terminal.help, [], state); return result; }
+
+  const lab = labOf(terminal);
+  const r = lab.shell ? runLine(lab, cmd, state, options) : lab.match(cmd, state);
+  if (!r) { result.lines = explain(lab, cmd, { ...options, state }); return result; }
+  return { ...result, lines: r.lines, steps: [...r.steps], state: r.state };
 }
 
 // ---------------------------------------------------------------------------

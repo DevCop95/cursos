@@ -5,13 +5,13 @@
  *  - Modo local: solo se comprueban los claims para mostrar el perfil; el rol es siempre
  *    'student' y no existe acceso de administración.
  */
-import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v123';
-import { checkGoogleClaims } from './lib/jwt.js?v=dev101x-v123';
-import { appState, saveState, resetState, clearSession, isSessionValid, getProgressRecord } from './state.js?v=dev101x-v123';
-import * as cloud from './cloud.js?v=dev101x-v123';
-import { pullProgressFromCloud } from './progress.js?v=dev101x-v123';
-import { isFirstRun } from './lib/onboarding.js?v=dev101x-v123';
-import { clearViewCaches } from './lib/view-cache.js?v=dev101x-v123';
+import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v124';
+import { checkGoogleClaims } from './lib/jwt.js?v=dev101x-v124';
+import { appState, saveState, resetState, clearSession, isSessionValid, getProgressRecord } from './state.js?v=dev101x-v124';
+import * as cloud from './cloud.js?v=dev101x-v124';
+import { pullProgressFromCloud } from './progress.js?v=dev101x-v124';
+import { isFirstRun } from './lib/onboarding.js?v=dev101x-v124';
+import { clearViewCaches } from './lib/view-cache.js?v=dev101x-v124';
 
 let pendingNonce = null;
 

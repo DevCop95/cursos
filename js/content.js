@@ -507,7 +507,7 @@ export const PENTESTING_COMMANDS = {
     badge: "ESCÁNER OFENSIVO",
     badgeClass: "bg-emerald-100 text-emerald-800 border border-emerald-300",
     title: "Nmap: Escaneo Sigiloso de Puertos y Detección de Versiones",
-    category: "Fase 2: Escaneo & Detección Activa",
+    category: "Escaneo y detección activa",
     purpose: "Escanear puertos TCP de forma no intrusiva mediante paquetes SYN y determinar los nombres exactos y versiones de los demonios/servicios en escucha en el servidor objetivo, sin completar el handshake TCP de 3 vías.",
     flags: [
       { flag: "-sS", name: "SYN Stealth Scan", desc: "Escaneo sigiloso medio abierto: envía paquetes SYN y responde con RST al recibir SYN-ACK, evitando la conexión completa y reduciendo registros en el host remoto." },
@@ -538,7 +538,7 @@ export const PENTESTING_COMMANDS = {
     badge: "HOST LOCAL",
     badgeClass: "bg-sky-100 text-sky-800 border border-sky-300",
     title: "ipconfig: Diagnóstico de Adaptadores y Segmentación de Red",
-    category: "Fase 1: Reconocimiento Local",
+    category: "Reconocimiento local",
     purpose: "Determinar la dirección IPv4 local del auditor, la máscara de subred, el gateway predeterminado, servidores DNS corporativos y sufijos de dominio interno.",
     flags: [
       { flag: "/all", name: "Configuración Completa", desc: "Muestra la configuración exhaustiva de todos los adaptadores físicos y virtuales, direcciones MAC y asignación DHCP." },
@@ -556,7 +556,7 @@ export const PENTESTING_COMMANDS = {
     badge: "TOKENS & PRIVILEGIOS",
     badgeClass: "bg-amber-100 text-amber-800 border border-amber-300",
     title: "whoami: Identidad y Tabla de Privilegios del Token de Seguridad",
-    category: "Fase 1: Enumeración de Privilegios",
+    category: "Enumeración de privilegios",
     purpose: "Identificar el usuario y dominio activo, y auditar los privilegios de seguridad asignados al Access Token del proceso en el subsistema LSASS de Windows.",
     flags: [
       { flag: "/priv", name: "Privilegios del Token", desc: "Lista todos los privilegios asignados al token (ej: SeImpersonatePrivilege, SeDebugPrivilege) y su estado (Habilitado/Deshabilitado)." },
@@ -574,7 +574,7 @@ export const PENTESTING_COMMANDS = {
     badge: "SONDEO ICMP",
     badgeClass: "bg-indigo-100 text-indigo-800 border border-indigo-300",
     title: "ping: Conectividad ICMP y Detección de Sistema Operativo por TTL",
-    category: "Fase 1: Descubrimiento de Red",
+    category: "Descubrimiento de red",
     purpose: "Evaluar la disponibilidad y latencia del objetivo mediante paquetes ICMP Echo Request y deducir la familia de sistema operativo a partir del valor TTL (Time To Live).",
     flags: [
       { flag: "-n <conteo>", name: "Número de Pings", desc: "En Windows envía 4 paquetes por defecto; con -n se especifica el conteo exacto para acelerar la auditoría." },
@@ -592,7 +592,7 @@ export const PENTESTING_COMMANDS = {
     badge: "ENRUTAMIENTO",
     badgeClass: "bg-purple-100 text-purple-800 border border-purple-300",
     title: "tracert: Mapeo de Rutas y Saltos Intermedios",
-    category: "Fase 1: Topología de Red",
+    category: "Topología de red",
     purpose: "Identificar los routers, pasarelas y saltos intermedios entre la estación Windows del auditor y el servidor destino.",
     flags: [
       { flag: "-d", name: "Sin Resolución DNS", desc: "Evita resolver las IPs intermedias en nombres de host, acelerando sustancialmente la traza de varios minutos a 1-2 segundos." },
@@ -610,7 +610,7 @@ export const PENTESTING_COMMANDS = {
     badge: "SOCKETS & CONEXIONES",
     badgeClass: "bg-cyan-100 text-cyan-800 border border-cyan-300",
     title: "netstat: Auditoría de Sockets, Conexiones Activas y PIDs",
-    category: "Fase 2: Conexiones & Sockets",
+    category: "Conexiones y sockets",
     purpose: "Listar todos los puertos locales en escucha (LISTENING), conexiones activas (ESTABLISHED) hacia objetivos remotos y el PID del proceso responsable en Windows.",
     flags: [
       { flag: "-a", name: "Todas las Conexiones", desc: "Muestra todas las conexiones TCP/UDP activas y todos los puertos en estado de escucha del equipo." },
@@ -629,7 +629,7 @@ export const PENTESTING_COMMANDS = {
     badge: "BANNER GRABBING",
     badgeClass: "bg-emerald-100 text-emerald-800 border border-emerald-300",
     title: "curl: Banner Grabbing HTTP e Inspección de Cabeceras",
-    category: "Fase 3: Enumeración Web",
+    category: "Enumeración web",
     purpose: "Obtener las cabeceras HTTP de respuesta del servidor web sin descargar el cuerpo HTML completo, identificando tecnologías y versiones en producción.",
     flags: [
       { flag: "-I", name: "Head Request", desc: "Envía una petición HTTP HEAD solicitando únicamente los headers del servidor (Server, Content-Type, X-Powered-By)." },
@@ -648,7 +648,7 @@ export const PENTESTING_COMMANDS = {
     badge: "LIVING OFF THE LAND",
     badgeClass: "bg-teal-100 text-teal-800 border border-teal-300",
     title: "Test-NetConnection: Sondeo de Puertos Nativo en PowerShell",
-    category: "Fase 3: Reconocimiento Sin Herramientas Externas",
+    category: "Reconocimiento sin herramientas externas",
     purpose: "Validar la apertura y accesibilidad de un puerto TCP específico usando únicamente PowerShell y binarios nativos firmados de Windows, sin descargar herramientas de terceros.",
     flags: [
       { flag: "-ComputerName", name: "Host Destino", desc: "Especifica la dirección IPv4 o nombre FQDN de la máquina remota a auditar." },
@@ -657,7 +657,7 @@ export const PENTESTING_COMMANDS = {
       { flag: "-CommonTCPPort", name: "Puerto Estándar", desc: "Permite usar alias como 'SMB', 'HTTP', 'RDP' en lugar de números de puerto." }
     ],
     windowsContext: "Técnica por excelencia Living-off-the-Land (LotL). En entornos corporativos donde AppLocker o el EDR bloquean la instalación de Nmap.exe, Test-NetConnection permite escanear y confirmar puertos abiertos utilizando una utilidad oficial y legítima de Microsoft.",
-    findings: "TcpTestSucceeded: True en el puerto 445 confirma conectividad TCP directa hacia el servicio SMB de Windows Server 2022 en el objetivo, validando la ruta para pruebas de autenticación y recursos compartidos.",
-    sampleOutput: "ComputerName: 10.128.44.12 | RemotePort: 445 | TcpTestSucceeded: True"
+    findings: "TcpTestSucceeded: True confirma que el puerto acepta conexiones. En el objetivo responden el 80 (web), el 445 (SMB) y el 3389 (RDP): cada uno es un servicio accesible que hay que anotar en el reporte.",
+    sampleOutput: "ComputerName: 10.128.44.12 | RemotePort: 80, 445 o 3389 | TcpTestSucceeded: True"
   }
 };

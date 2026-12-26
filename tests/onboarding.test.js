@@ -32,7 +32,7 @@ const content = {
 };
 
 test('guidedCommand: guía cada comando de la primera lección y luego se retira', () => {
-  assert.deepEqual(guidedCommand(content, {}), { command: 'whoami', concept: 'Quién eres.', index: 1, total: 2 });
+  assert.deepEqual(guidedCommand(content, {}), { command: 'whoami', concept: 'Quién eres.', index: 1, total: 3 });
   assert.equal(guidedCommand(content, { a: 1 }).command, 'pwd');
   assert.equal(guidedCommand(content, { a: 1 }).index, 2);
   assert.equal(guidedCommand(content, { a: 1, b: 1 }), null); // falta la pregunta

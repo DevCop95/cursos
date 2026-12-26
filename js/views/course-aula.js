@@ -3,16 +3,18 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v123';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v123';
-import { isCloudEnabled } from '../config.js?v=dev101x-v123';
-import * as cloud from '../cloud.js?v=dev101x-v123';
-import { appState } from '../state.js?v=dev101x-v123';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v123';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v123';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v123';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v123';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v123';
+import { esc } from '../lib/html.js?v=dev101x-v124';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v124';
+import { isCloudEnabled } from '../config.js?v=dev101x-v124';
+import * as cloud from '../cloud.js?v=dev101x-v124';
+import { appState } from '../state.js?v=dev101x-v124';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v124';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v124';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v124';
+import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v124';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v124';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v124';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v124';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -21,8 +23,6 @@ const LINE_CLASSES = {
 const MAX_LINES = 200;
 const SAVED_LINES = 80; // líneas de la terminal que se guardan en el servidor
 const SAVE_DELAY = 1500;
-const TAB_ACTIVE = 'font-bold bg-accent text-white';
-const TAB_IDLE = 'font-semibold bg-white hover:bg-bg2 text-ink border border-line/70';
 const TAB_BTN = 'h-9 px-3 rounded-xl bg-white border border-line hover:border-accent/60 text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors';
 // Cursos que también se pueden practicar en Linux real (v86 en /lab-linux/embed.html, dentro de un iframe
 // para no relajar el CSP del sitio). Al salir del aula el iframe desaparece y la máquina con él.
@@ -32,7 +32,7 @@ const MODE_ON = 'bg-accent text-white font-bold';
 const MODE_OFF = 'text-slate-300 hover:text-white';
 
 // Estado del curso abierto (en memoria: el contenido de pago no se guarda en el navegador).
-// El estado de la terminal (variables, últimas líneas y ficha abierta) se guarda en Supabase
+// El estado de la terminal (variables y últimas líneas) se guarda en Supabase
 // (user_course_state), así el alumno retoma el laboratorio en cualquier dispositivo.
 let S = null; // { id, content, steps, lines, state, expl, mode }
 let saveTimer = null;
@@ -83,14 +83,16 @@ export async function renderCourseAula(container, courseId) {
   paintAula(container);
 }
 
+// Lo que toca enseñar según el progreso (fichas, video y siguiente paso).
+const focusNow = () => courseFocus(S.content, S.steps);
+
 // Líneas iniciales de la terminal simulada. En los cursos de red, intro es el texto del panel de la red.
 const introLines = content => (Array.isArray(content.terminal.intro) ? content.terminal.intro : []).map(([text, type]) => ({ text, type }));
 
 // El estado guardado lo escribe el propio alumno: se valida antes de usarlo (solo variables
 // conocidas, textos cortos y tipos de línea permitidos).
 function restoreState(id, content, steps, saved) {
-  const explKeys = (content.explanations || []).map(e => e.key);
-  const S0 = { id, content, steps, lines: introLines(content), state: initialCourseState(content.terminal), expl: explKeys[0] || null, mode: 'sim' };
+  const S0 = { id, content, steps, lines: introLines(content), state: initialCourseState(content.terminal), expl: courseFocus(content, steps).activeKey, mode: 'sim' };
   if (!saved || typeof saved !== 'object') return S0;
   if (saved.vars && typeof saved.vars === 'object') {
     Object.keys(S0.state).forEach(k => {
@@ -105,7 +107,6 @@ function restoreState(id, content, steps, saved) {
       .map(l => ({ text: l.text.slice(0, 400), type: l.type }));
     if (lines.length) S0.lines = [...lines, { text: '— Sesión restaurada: sigues donde lo dejaste —', type: 'slate' }];
   }
-  if (explKeys.includes(saved.expl)) S0.expl = saved.expl;
   // Laboratorio de red: direcciones y rutas que cambió el alumno (net-lab las valida al aplicarlas).
   if (saved.net && typeof saved.net === 'object' && JSON.stringify(saved.net).length < 8000) S0.netState = saved.net;
   return S0;
@@ -113,7 +114,7 @@ function restoreState(id, content, steps, saved) {
 
 function scheduleSave() {
   if (!S) return;
-  pendingSave = { id: S.id, data: { v: 1, vars: S.state, lines: S.lines.slice(-SAVED_LINES), expl: S.expl, ...(S.netState ? { net: S.netState } : {}) } };
+  pendingSave = { id: S.id, data: { v: 1, vars: S.state, lines: S.lines.slice(-SAVED_LINES), ...(S.netState ? { net: S.netState } : {}) } };
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flushSave, SAVE_DELAY);
 }
@@ -144,6 +145,7 @@ function paintAula(container) {
   const { content } = S;
   const p = computeCourseProgress(content, S.steps);
   const video = safeVideoId(content.video && content.video.id);
+  const focus = focusNow();
 
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-4 sm:gap-5">
@@ -157,7 +159,7 @@ function paintAula(container) {
             <button type="button" data-action="c-lesson" id="c-lesson-title" data-id="${esc(p.nextLesson ? p.nextLesson.id : '')}" class="block text-left text-[15px] sm:text-lg font-bold text-ink mt-1.5 leading-snug hover:text-accent transition-colors">${esc(p.nextLesson ? p.nextLesson.title : 'Curso completado')}</button>
           </div>
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
-            ${video ? `<button type="button" data-action="c-video" data-start="0" class="${TAB_BTN}"><span class="material-symbols-outlined text-[18px] text-rose-500" aria-hidden="true">smart_display</span><span>Video de la clase</span></button>` : ''}
+            ${video ? `<button type="button" id="c-video-btn" data-action="c-video" data-start="0" class="${focus.videoSeen ? '' : 'hidden '}${TAB_BTN}"><span class="material-symbols-outlined text-[18px] text-rose-500" aria-hidden="true">smart_display</span><span>Video de la clase</span></button>` : ''}
             ${(content.resources || []).length ? `<button type="button" data-action="c-resources" class="${TAB_BTN}" title="Documentación, libros y práctica extra"><span class="material-symbols-outlined text-[18px] text-sky-600" aria-hidden="true">menu_book</span><span class="hidden sm:inline">Recursos</span></button>` : ''}
             <button type="button" data-action="c-cheat" class="${TAB_BTN}" title="Hoja de comandos imprimible"><span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">description</span><span class="hidden sm:inline">Hoja de comandos</span></button>
           </div>
@@ -198,7 +200,7 @@ function paintAula(container) {
           <div id="c-screen" role="log" aria-live="polite" class="p-3.5 sm:p-4 h-64 sm:h-96 overflow-y-auto space-y-1 text-slate-200 text-[11px] sm:text-xs leading-relaxed whitespace-pre-wrap break-words"></div>
           <form data-action="c-terminal" class="p-3 bg-term-deep border-t border-term-line flex items-center gap-2">
             <label for="c-input" class="text-emerald-400 text-xs shrink-0 select-none font-bold max-w-[55%] truncate"><span id="c-prompt" class="hidden md:inline">${esc(promptFor(content.terminal, S.state).trim())}</span><span class="md:hidden">${esc(content.terminal.promptShort || '$')}</span></label>
-            <input id="c-input" type="text" maxlength="300" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(content.terminal.placeholder || 'help')}" class="flex-1 min-w-0 bg-transparent text-emerald-300 text-[13px] sm:text-xs outline-none font-mono py-1.5" />
+            <input id="c-input" type="text" maxlength="300" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(terminalPlaceholder(content, S.steps))}" class="flex-1 min-w-0 bg-transparent text-emerald-300 text-[13px] sm:text-xs outline-none font-mono py-1.5" />
             <button type="submit" class="px-3.5 sm:px-4 py-2 bg-accent hover:bg-accent2 rounded-xl text-white text-xs font-semibold shrink-0 transition-colors">Ejecutar</button>
           </form>
           </div>
@@ -208,19 +210,7 @@ function paintAula(container) {
         </div>
 
         <div class="lg:col-span-4 flex flex-col gap-4 sm:gap-5">
-          ${video ? `
-          <button type="button" data-action="c-video" data-start="0" class="group bg-surface rounded-2xl border border-line hover:border-accent/60 overflow-hidden text-left transition-colors">
-            <span class="relative block w-full aspect-video bg-term">
-              <img src="https://i.ytimg.com/vi/${video}/hqdefault.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-              <span class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors">
-                <span class="w-12 h-12 rounded-full bg-white/95 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-accent text-3xl" aria-hidden="true">play_arrow</span></span>
-              </span>
-            </span>
-            <span class="block p-3.5">
-              <span class="block text-[10px] font-mono font-bold text-rose-600 mb-0.5">VIDEO EN ESPAÑOL · ${esc(content.video.author)}</span>
-              <span class="block text-[13px] font-bold text-ink leading-snug">${esc(content.video.title)}</span>
-            </span>
-          </button>` : ''}
+          <div id="c-video-card" class="empty:hidden">${lessonVideoHtml()}</div>
           <section class="bg-surface rounded-2xl border border-line p-4 flex flex-col gap-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-ink uppercase font-mono">Plan de estudio</h3>
@@ -310,8 +300,7 @@ function onNetEvent(ev) {
     .filter(r => !r.after || S.steps[r.after])
     .map(r => r.step);
   recordFreshSteps(steps);
-  const key = ev.cmd ? explanationFor(String(ev.cmd).replace(/^sudo /, '')) : null;
-  if (key && key !== S.expl) selectCourseExplanation(key);
+  if (ev.cmd) openCardFor(ev.cmd);
 }
 
 export function openCourseNetLab(device, prefill) {
@@ -394,41 +383,45 @@ function labsHtml() {
   }).join('');
 }
 
-// Fichas de los comandos, debajo de la terminal (como en el curso de Nmap).
+// Fichas de los comandos, debajo de la terminal: las de la lección actual y las ya vistas. El panel no sale si
+// todavía no hay ninguna, y no se abre ninguna ficha si la lección no la tiene.
 function explanationsPanelHtml() {
   if (!(S.content.explanations || []).length) return '';
+  const tabs = explTabsHtml();
   return `
-    <section class="bg-surface rounded-2xl border border-line overflow-hidden">
-      <div class="px-3.5 py-3 bg-bg/70 border-b border-line/80 flex items-center gap-2.5 min-w-0">
-        <span class="material-symbols-outlined text-accent text-base shrink-0" aria-hidden="true">psychology</span>
-        <div id="c-expl-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full font-mono text-[11px] cmd-tab-bar">${explTabsHtml()}</div>
-      </div>
-      <div id="c-expl" class="p-4 sm:p-6 flex flex-col gap-4 text-xs">${explanationCardHtml()}</div>
+    <section id="c-cards" class="${tabs ? '' : 'hidden '}bg-surface rounded-2xl border border-line overflow-hidden">
+      <div id="c-expl-tabs" class="px-3.5 sm:px-6 py-3 bg-bg/70 flex items-center gap-x-6 gap-y-2 flex-wrap font-mono text-[11px]">${tabs}</div>
+      <div id="c-expl" class="empty:hidden border-t border-line/80 p-4 sm:p-6 flex flex-col gap-4 text-xs">${explanationCardHtml()}</div>
     </section>`;
 }
 
 function explTabsHtml() {
-  return (S.content.explanations || []).map(e => `
-    <button type="button" data-action="c-expl" data-key="${esc(e.key)}" aria-pressed="${e.key === S.expl}" class="px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${e.key === S.expl ? TAB_ACTIVE : TAB_IDLE}">${esc(e.name)}</button>`).join('');
+  const names = new Map((S.content.explanations || []).map(e => [e.key, e.name]));
+  return cardTabsHtml(focusNow(), { active: S.expl, action: 'c-expl', nameOf: k => names.get(k), all: 'Todas las fichas' }).trim();
 }
 
 function explanationCardHtml() {
   const e = (S.content.explanations || []).find(x => x.key === S.expl);
   if (!e) return '';
-  return `
-    <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-line">
-      <h3 class="text-base font-bold text-ink">${esc(e.title)}</h3>
+  const flags = (e.flags || []).filter(([flag]) => flag); // las fichas de concepto no tienen opciones
+  const { lesson, current } = focusNow();
+  const number = lesson && !lesson.afterAll && current.includes(e.key) ? lessonNumber(lesson) : '';
+  return `<div class="flex items-start justify-between gap-3 pb-3.5 border-b border-line">
+      <div class="min-w-0">
+        ${number ? `<p class="text-muted font-mono text-[11px] mb-1">Lección ${esc(number)}</p>` : ''}
+        <h3 class="text-base font-bold text-ink">${esc(e.title)}</h3>
+      </div>
       <button type="button" data-action="copy-cmd" data-cmd="${esc(e.cmd)}" class="px-3 py-1.5 rounded-xl bg-bg hover:bg-bg2 text-ink font-mono text-xs font-semibold flex items-center gap-1 border border-line transition-colors shrink-0">
         <span class="material-symbols-outlined text-sm" aria-hidden="true">content_copy</span><span>Copiar</span>
       </button>
     </div>
-    <div class="bg-term p-3.5 rounded-xl border border-term-line font-mono text-xs overflow-x-auto">
-      <span class="text-emerald-400 select-none font-bold">$ </span><span class="text-emerald-300 font-bold whitespace-nowrap">${esc(e.cmd)}</span>
+    <div class="bg-term p-3.5 rounded-xl border border-term-line font-mono text-xs whitespace-nowrap overflow-x-auto">
+      <span class="text-emerald-400 select-none font-bold">$ </span><span class="text-emerald-300 font-bold">${esc(e.cmd)}</span>
     </div>
     <p class="text-ink2 leading-relaxed text-[13px]">${esc(e.purpose)}</p>
-    ${(e.flags || []).length ? `
+    ${flags.length ? `
     <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-      ${e.flags.map(([flag, desc]) => `
+      ${flags.map(([flag, desc]) => `
         <div class="bg-bg/60 p-3 rounded-xl border border-line/80 flex flex-col gap-1">
           <code class="self-start font-mono font-bold text-accent bg-emerald-100/80 px-1.5 py-0.5 rounded text-[11px] break-all">${esc(flag)}</code>
           <p class="text-ink2 text-[11px] leading-snug">${esc(desc)}</p>
@@ -443,20 +436,35 @@ function explanationCardHtml() {
 export function selectCourseExplanation(key) {
   if (!S || !(S.content.explanations || []).some(e => e.key === key)) return;
   S.expl = key;
-  const tabs = document.getElementById('c-expl-tabs');
-  if (tabs) tabs.innerHTML = explTabsHtml();
-  const card = document.getElementById('c-expl');
-  if (card) card.innerHTML = explanationCardHtml();
-  scheduleSave();
+  refreshCards();
 }
 
-// Ficha que corresponde al comando escrito (git commit → "git add · commit", ssh-keygen → "SSH").
-function explanationFor(cmd) {
-  const parts = cmd.toLowerCase().split(' ');
-  const word = (parts[0] === 'git' ? parts[1] : parts[0].split('-')[0]) || '';
-  if (!word || word.startsWith('-')) return null;
-  const hit = (S.content.explanations || []).find(e => String(e.name).toLowerCase().split(/[^a-z0-9]+/).includes(word));
-  return hit ? hit.key : null;
+function refreshCards() {
+  const panel = document.getElementById('c-cards');
+  if (!panel) return;
+  const tabs = explTabsHtml();
+  panel.classList.toggle('hidden', !tabs);
+  document.getElementById('c-expl-tabs').innerHTML = tabs;
+  document.getElementById('c-expl').innerHTML = explanationCardHtml();
+}
+
+// Al escribir un comando se abre su ficha.
+function openCardFor(cmd) {
+  const key = cardToOpen(S.content, cmd, S.expl, focusNow());
+  if (key) selectCourseExplanation(key);
+}
+
+// El video de la lección, en el minuto que toca; en las lecciones que no tienen, nada (queda el botón de arriba).
+function lessonVideoHtml() {
+  const id = safeVideoId(S.content.video && S.content.video.id);
+  const { lesson, video } = focusNow();
+  if (!id || !video) return '';
+  const { author, title, duration } = S.content.video;
+  const start = Number(video.start) || 0;
+  return videoCardHtml({
+    id, action: 'c-video', start, author, lesson: video.label ? lesson : null, title: video.label || title,
+    badge: start ? `desde ${fmtTime(start)}` : duration || ''
+  }).trim();
 }
 
 // Primera lección del curso inicial: el comando a la vista (sin pistas), para que nadie se quede en blanco.
@@ -464,7 +472,7 @@ function guidedHtml(g) {
   return `
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-line">
       <div class="min-w-0 flex flex-col gap-1">
-        <p class="text-[13px] font-bold text-ink">${g.index === 1 ? 'Tu primer comando' : 'Siguiente comando'} <span class="font-mono text-[11px] font-normal text-muted">${g.index} de ${g.total}</span></p>
+        <p class="text-[13px] font-bold text-ink">${g.index === 1 ? 'Tu primer comando' : 'Siguiente comando'} <span class="font-mono text-[11px] font-normal text-muted whitespace-nowrap">paso ${g.index} de ${g.total}</span></p>
         <p class="text-xs text-ink2 leading-relaxed">${esc(g.concept)} Escribe <code class="px-1.5 py-0.5 rounded bg-term text-emerald-300 font-mono text-[11px]">${esc(g.command)}</code> en la terminal y pulsa Enter.</p>
       </div>
       <button type="button" data-action="c-run" data-cmd="${esc(g.command)}" class="self-start sm:self-auto shrink-0 h-9 px-4 rounded-xl bg-accent hover:bg-accent2 text-white text-xs font-semibold transition-colors">Ejecutar por mí</button>
@@ -476,23 +484,22 @@ function nextStepHtml() {
   if (p.complete) return '<p class="text-xs text-accent font-semibold">✓ Has completado todas las lecciones del curso.</p>';
   const guided = guidedCommand(S.content, S.steps);
   if (guided) return guidedHtml(guided);
-  const { commands, checks } = pendingCourseSteps(S.content, S.steps);
-  return `
-    <div class="flex flex-wrap items-center gap-1.5">
-      <span class="text-[11px] font-mono text-muted mr-1">${commands.length ? 'Practica:' : 'Siguiente:'}</span>
-      ${commands.map((step, i) => `
-        <button type="button" data-action="c-hint" data-step="${esc(step)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold">
-          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lightbulb</span>Pista ${i + 1}
-        </button>`).join('')}
-      ${!commands.length && checks.length ? `
-        <button type="button" data-action="c-lesson" data-id="${esc(p.nextLesson.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent hover:bg-accent2 text-white text-[11px] font-semibold">
-          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">quiz</span>${p.nextLesson.afterAll ? 'Resolver el reto final' : 'Responder la pregunta de la lección'}
-        </button>` : ''}
-    </div>`;
+  // Lo que falta en la lección, de uno en uno: cada práctica y, al final, la pregunta.
+  const { lesson, step, index, total } = focusNow();
+  if (step && !isCheckStep(step)) {
+    const info = S.content.steps[step] || {};
+    return stepBoxHtml({ title: 'Siguiente paso', index, total, text: info.concept || '', hint: true, button: 'Pista', icon: 'lightbulb', attrs: { action: 'c-hint', step } });
+  }
+  const open = { icon: 'quiz', index, total, attrs: { action: 'c-lesson', id: lesson.id } };
+  return lesson.afterAll
+    ? stepBoxHtml({ ...open, title: 'Resuelve el reto final', text: 'Usa el laboratorio para encontrar las respuestas.', button: 'Abrir el reto' })
+    : stepBoxHtml({ ...open, title: 'Responde la pregunta de la lección', text: 'Con la pregunta se completa la lección.', button: 'Responder' });
 }
 
-function refreshProgress() {
+// Pone al día todo lo que depende de por dónde va el alumno. Con openCard, abre también la ficha que toca.
+function refreshProgress(openCard = false) {
   const p = computeCourseProgress(S.content, S.steps);
+  const focus = focusNow();
   const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
   set('c-next', el => { el.innerHTML = nextStepHtml(); });
   set('c-syllabus', el => { el.innerHTML = syllabusHtml(); });
@@ -501,13 +508,18 @@ function refreshProgress() {
   set('c-lesson-title', el => { el.textContent = p.nextLesson ? p.nextLesson.title : 'Curso completado'; el.dataset.id = p.nextLesson ? p.nextLesson.id : ''; });
   set('c-module', el => { el.textContent = p.nextLesson ? p.nextLesson.module : 'Curso completado'; });
   set('c-labs', el => { el.innerHTML = labsHtml(); });
+  set('c-video-card', el => { el.innerHTML = lessonVideoHtml(); });
+  set('c-video-btn', el => { el.classList.toggle('hidden', !focus.videoSeen); });
+  set('c-input', el => { el.placeholder = terminalPlaceholder(S.content, S.steps); });
+  if (openCard) S.expl = focus.activeKey;
+  refreshCards();
 }
 
 function applyServerSteps(serverSteps) {
   const before = computeCourseProgress(S.content, S.steps);
   S.steps = { ...S.steps, ...(serverSteps || {}) };
   const after = computeCourseProgress(S.content, S.steps);
-  refreshProgress();
+  refreshProgress(after.lessonsDone.length > before.lessonsDone.length);
   after.labsDone.filter(id => !before.labsDone.includes(id)).forEach(id => {
     const lab = (S.content.labs || []).find(x => x.id === id);
     if (lab) showToast(`Laboratorio superado: ${lab.title}`, 'success');
@@ -597,6 +609,17 @@ async function runReconCommand(argStr, rule) {
   }
 }
 
+// Lo que usa la terminal para explicar un comando que no entiende: los del curso (por si es una errata) y si hay
+// una máquina Linux a la que mandar al alumno (el botón no sale en pantallas estrechas).
+function terminalOptions() {
+  const { steps = {}, explanations } = S.content;
+  return {
+    examples: [...Object.values(steps), ...(explanations || []).map(e => ({ command: e.cmd }))].map(x => x.command).filter(Boolean),
+    linuxReal: LINUX_LAB_COURSES.has(S.id) && window.matchMedia('(min-width: 640px)').matches,
+    done: S.steps
+  };
+}
+
 export function runCourseCmd(raw) {
   if (!S) return;
   const cmd = String(raw || '').trim();
@@ -609,16 +632,15 @@ export function runCourseCmd(raw) {
     if (live.rule.action === 'recon') runReconCommand(live.arg, live.rule);
     return;
   }
-  const r = runCourseCommand(S.content.terminal, cmd, S.state);
+  const r = runCourseCommand(S.content.terminal, cmd, S.state, terminalOptions());
   if (r.clear) { S.lines = []; renderScreen(); scheduleSave(); return; }
   S.state = r.state;
   S.lines.push({ text: prompt + cmd, type: 'cmd' }, ...r.lines);
   if (S.lines.length > MAX_LINES) S.lines.splice(0, S.lines.length - MAX_LINES);
   renderScreen();
   updatePrompt();
-  const key = explanationFor(cmd.replace(/\s+/g, ' '));
-  if (key && key !== S.expl) selectCourseExplanation(key);
-  else scheduleSave();
+  openCardFor(cmd);
+  scheduleSave();
   recordFreshSteps(r.steps);
 }
 
@@ -687,8 +709,7 @@ function onLinuxMessage(e) {
     upstream: String(st.upstream || '').slice(0, 120), conflict: Number(st.conflict) || 0,
     root: /^[0-9a-f]{40}$/.test(String(st.root || '')) ? st.root : ''
   };
-  const key = explanationFor(state.cmd.replace(/\s+/g, ' '));
-  if (key && key !== S.expl) selectCourseExplanation(key);
+  openCardFor(state.cmd);
   recordFreshSteps(realCourseSteps(S.content.terminal.real, state, S.steps));
   realCourseValues(S.content.terminal.realValues, state).forEach(({ key: k, value }) => {
     const id = `${S.id}:${k}`;
