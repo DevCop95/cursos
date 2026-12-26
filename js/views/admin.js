@@ -5,20 +5,20 @@
  *  - Cursos: catálogo con los interruptores Gratis y Publicado.
  * La regla de acceso la aplica el servidor (can_access_course); lib/access.js solo la explica.
  */
-import { esc, toCsv } from '../lib/html.js?v=dev101x-v125';
-import { isCloudEnabled } from '../config.js?v=dev101x-v125';
-import { COURSE, LAB_STEPS } from '../content.js?v=dev101x-v125';
-import { computeProgress, isLabDone, TOTAL_LESSONS } from '../lab.js?v=dev101x-v125';
-import { adminListStudents, fetchCourses, adminSetCourseOverride, adminSetAccessLevel, adminUpdateCourse, adminResetProgress, fetchAccessRequests, adminRejectAccessRequest, fetchMessages, adminRevokeCourse, fetchUserStats } from '../cloud.js?v=dev101x-v125';
-import { rankView } from '../lib/ranks.js?v=dev101x-v125';
-import { groupRequests } from '../lib/requests.js?v=dev101x-v125';
-import { searchUsers, groupThreads } from '../lib/admin-list.js?v=dev101x-v125';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v125';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v125';
-import { openAdminThread } from './messages.js?v=dev101x-v125';
-import { avatarFor, showToast, openDialog } from '../ui.js?v=dev101x-v125';
-import { activityStatus, filterByActivity, lastActivity, relativeTime } from '../lib/activity.js?v=dev101x-v125';
-import { courseAccess, ACCESS_LEVELS } from '../lib/access.js?v=dev101x-v125';
+import { esc, toCsv } from '../lib/html.js?v=dev101x-v126';
+import { isCloudEnabled } from '../config.js?v=dev101x-v126';
+import { COURSE, LAB_STEPS } from '../content.js?v=dev101x-v126';
+import { computeProgress, isLabDone, TOTAL_LESSONS } from '../lab.js?v=dev101x-v126';
+import { adminListStudents, fetchCourses, adminSetCourseOverride, adminSetAccessLevel, adminUpdateCourse, adminResetProgress, fetchAccessRequests, adminRejectAccessRequest, fetchMessages, adminRevokeCourse, fetchUserStats } from '../cloud.js?v=dev101x-v126';
+import { rankView } from '../lib/ranks.js?v=dev101x-v126';
+import { groupRequests } from '../lib/requests.js?v=dev101x-v126';
+import { searchUsers, groupThreads } from '../lib/admin-list.js?v=dev101x-v126';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v126';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v126';
+import { openAdminThread } from './messages.js?v=dev101x-v126';
+import { avatarFor, showToast, openDialog } from '../ui.js?v=dev101x-v126';
+import { activityStatus, filterByActivity, lastActivity, relativeTime } from '../lib/activity.js?v=dev101x-v126';
+import { courseAccess, ACCESS_LEVELS } from '../lib/access.js?v=dev101x-v126';
 
 const REFRESH_MS = 60 * 1000;
 const FILTERS = [
@@ -245,11 +245,12 @@ export async function renderAdmin(container) {
   }
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-3 max-w-5xl mx-auto">
-      <div class="flex items-end justify-between gap-3">
-        <div>
+      <div class="ny-fila flex items-end justify-between gap-3">
+        <div class="flex-1">
           <p class="text-[11px] font-mono text-muted">ADMINISTRACIÓN</p>
           <h1 class="text-xl font-extrabold text-ink tracking-tight">Usuarios y accesos</h1>
         </div>
+        <span class="ny ny-servidor ny-de-pie ny-junta" aria-hidden="true"></span>
         <span class="text-[11px] text-muted font-mono hidden sm:inline">Se actualiza cada minuto</span>
       </div>
       <div id="admin-requests"></div>

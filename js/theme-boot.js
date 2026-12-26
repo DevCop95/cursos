@@ -2,6 +2,9 @@
 //  1. Modo oscuro guardado en este navegador (clase theme-dark). El cambio lo hace js/lib/theme.js.
 //  2. Capa de temporada (clase xmas en <html>): Navidad del 2 de noviembre al 7 de enero. Se enciende y se apaga
 //     sola por fecha, sin otro deploy. Para probar: ?navidad=1 (fuerza) o ?navidad=0 (apaga); se recuerda en la pestaña.
+//  3. Fin de año (clase nye, y nye-ya desde el 1 de enero), del 26 de diciembre al 7 de enero, sobre la capa anterior:
+//     papelitos en vez de nieve y una figura de plastilina en cada pestaña (css/app.css, .ny). Para probar: ?fin=1
+//     (antes de las doce), ?fin=2 (ya en enero) o ?fin=0 (apaga).
 (function () {
   var root = document.documentElement;
   try {
@@ -19,5 +22,18 @@
     if (forced === '1') xmas = true;
     else if (forced === '0') xmas = false;
   } catch (e) { /* sin almacenamiento: solo por fecha */ }
+
+  var nye = xmas && ((m === 11 && d.getDate() >= 26) || (m === 0 && d.getDate() <= 7));
+  var enero = m === 0;
+  try {
+    var f = /[?&]fin=([012])/.exec(location.search);
+    if (f) sessionStorage.setItem('dev101x_fin', f[1]);
+    var fin = sessionStorage.getItem('dev101x_fin');
+    if (fin === '0') nye = false;
+    else if (fin) { nye = true; xmas = true; enero = fin === '2'; }
+  } catch (e) { /* sin almacenamiento: solo por fecha */ }
+
   if (xmas) root.classList.add('xmas');
+  if (nye) root.classList.add('nye');
+  if (nye && enero) root.classList.add('nye-ya');
 })();

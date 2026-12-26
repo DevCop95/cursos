@@ -4,13 +4,13 @@
  *    última cuenta, se ofrece "Continuar como …" con opción de usar otra o de olvidarla.
  *  - Modo local (sin Supabase): botón oficial de Google Identity Services.
  */
-import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v125';
-import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v125';
-import { esc } from '../lib/html.js?v=dev101x-v125';
-import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v125';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v125';
-import { roadmapHtml } from './roadmap.js?v=dev101x-v125';
-import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v125';
+import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v126';
+import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v126';
+import { esc } from '../lib/html.js?v=dev101x-v126';
+import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v126';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v126';
+import { roadmapHtml } from './roadmap.js?v=dev101x-v126';
+import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v126';
 
 const GOOGLE_LOGO = `
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -97,6 +97,28 @@ function xmasBannerHtml() {
           <p class="hw-banner-eyebrow">Especial Navidad</p>
           <h2 class="hw-banner-title">Estas fiestas, un comando nuevo</h2>
           <p class="hw-banner-line">Prueba uno de los ${PUBLIC_COURSES.filter(c => c.free).length} cursos gratuitos estas vacaciones.</p>
+        </div>
+        <button type="button" data-open-login class="hw-banner-cta">Entrar<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></button>
+      </section>`;
+}
+
+// Fin de año (clases nye y nye-ya de js/theme-boot.js): el servidor de los videos, con gorro y bengala. Como el árbol,
+// cambia el modo oscuro. Desde el 1 de enero el texto ya habla del año nuevo.
+const isNewYearSeason = () => document.documentElement.classList.contains('nye');
+const yaEsEnero = () => document.documentElement.classList.contains('nye-ya');
+
+function newYearBannerHtml(d = new Date()) {
+  const free = PUBLIC_COURSES.filter(c => c.free).length;
+  const t = yaEsEnero()
+    ? { eyebrow: `Feliz ${d.getFullYear() + (d.getMonth() === 11 ? 1 : 0)}`, title: 'Año nuevo, comando nuevo', line: `Empieza el año practicando con uno de los ${free} cursos gratuitos.` }
+    : { eyebrow: 'Fin de año', title: 'Despide el año con un comando nuevo', line: `Prueba uno de los ${free} cursos gratuitos antes de las doce.` };
+  return `
+      <section class="hw-banner ny-banner" aria-label="${t.eyebrow}">
+        <button type="button" class="hw-pumpkin-stage ny-escena" data-hw-night data-theme-toggle data-title-off="Encender la noche" data-title-on="Volver al modo claro" aria-pressed="${isDark()}" aria-label="Modo oscuro"><span class="ny ny-servidor" aria-hidden="true"></span></button>
+        <div class="hw-banner-text">
+          <p class="hw-banner-eyebrow">${t.eyebrow}</p>
+          <h2 class="hw-banner-title">${t.title}</h2>
+          <p class="hw-banner-line">${t.line}</p>
         </div>
         <button type="button" data-open-login class="hw-banner-cta">Entrar<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></button>
       </section>`;
@@ -275,7 +297,8 @@ export function renderLogin(container, onSuccess) {
   onLoginSuccess = onSuccess;
   const xmas = isXmasSeason();
   const halloween = !xmas && isHalloweenSeason();
-  const season = xmas ? 'xmas' : halloween ? 'halloween' : '';
+  const newYear = isNewYearSeason();
+  const season = newYear ? 'fin' : xmas ? 'xmas' : halloween ? 'halloween' : '';
 
   container.innerHTML = `
     <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col gap-5">
@@ -294,10 +317,10 @@ export function renderLogin(container, onSuccess) {
         </div>
       </div>
 
-      ${xmas ? xmasBannerHtml() : halloween ? halloweenBannerHtml() : ''}
+      ${newYear ? newYearBannerHtml() : xmas ? xmasBannerHtml() : halloween ? halloweenBannerHtml() : ''}
 
       <section class="landing-card w-full rounded-3xl p-5 sm:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] gap-7 lg:gap-10 items-center modal-enter">
-        ${xmas ? '<span class="xm-ornament" aria-hidden="true"></span>' : halloween ? '<span class="hw-spider" aria-hidden="true"></span>' : ''}
+        ${newYear ? '' : xmas ? '<span class="xm-ornament" aria-hidden="true"></span>' : halloween ? '<span class="hw-spider" aria-hidden="true"></span>' : ''}
         <div class="flex flex-col gap-5 min-w-0">
           <div class="flex flex-col gap-3">
             <p class="text-[11px] font-mono font-medium text-accent uppercase tracking-wide">Cursos de ciberseguridad en español</p>
@@ -510,8 +533,20 @@ const XMAS_SCENE = { id: 'navidad', pick: 'Navidad', title: '🎄 Especial Navid
   { out: '✓ Felices fiestas: aprende algo nuevo', tone: 'ok' }
 ] };
 
-// season: 'xmas' | 'halloween' | '' (la escena de temporada va primero)
+// Fin de año: una tarea de cron para las 00:00 del 1 de enero (los campos «0 0 1 1 *» son esos).
+const newYearScene = () => ({ id: 'fin', pick: 'Fin de año', title: '🎆 Fin de año', prompt: '$', steps: [
+  { cmd: "date '+%d/%m %H:%M'" },
+  { out: yaEsEnero() ? '01/01 00:00' : '31/12 23:59', tone: 'info' },
+  { cmd: 'crontab -l' },
+  { out: '# cada 1 de enero, a las 00:00', tone: 'muted' },
+  { out: '0 0 1 1 * ./comando-nuevo.sh' },
+  { cmd: './comando-nuevo.sh' },
+  { out: '✓ Feliz año: aprende algo nuevo', tone: 'ok' }
+] });
+
+// season: 'fin' | 'xmas' | 'halloween' | '' (la escena de temporada va primero)
 function scenesFor(season) {
+  if (season === 'fin') return [newYearScene(), ...DEMO_SCENES];
   if (season === 'xmas') return [XMAS_SCENE, ...DEMO_SCENES];
   if (season === 'halloween') return [HALLOWEEN_SCENE, ...DEMO_SCENES];
   return DEMO_SCENES;
@@ -520,7 +555,8 @@ function scenesFor(season) {
 function demoTermHtml(season) {
   const first = scenesFor(season)[0];
   return `
-        <div class="flex flex-col gap-3 min-w-0">
+        <div class="ny-fila flex flex-col gap-3 min-w-0">
+          <span class="ny ny-reloj ny-consola" aria-hidden="true"></span>
           <div class="demo-term" aria-hidden="true">
             <div class="demo-term-bar"><span class="truncate" data-demo-title>${esc(first.title)}</span><span class="demo-term-tag">Demo</span></div>
             <pre class="demo-term-body" data-demo-body></pre>

@@ -1,16 +1,16 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { esc } from '../lib/html.js?v=dev101x-v125';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v125';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v125';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v125';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v125';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v125';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v125';
-import { isCloudEnabled } from '../config.js?v=dev101x-v125';
-import * as cloud from '../cloud.js?v=dev101x-v125';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v125';
+import { esc } from '../lib/html.js?v=dev101x-v126';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v126';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v126';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v126';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v126';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v126';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v126';
+import { isCloudEnabled } from '../config.js?v=dev101x-v126';
+import * as cloud from '../cloud.js?v=dev101x-v126';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v126';
 
 const LINE_CLASSES = {
   error: 'text-red-400',
@@ -798,7 +798,7 @@ export function renderAula(container, courseId) {
 
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-4 sm:gap-5">
-      <section class="bg-surface p-4 sm:p-5 rounded-2xl border border-line flex flex-col gap-3">
+      <section class="ny-fila bg-surface p-4 sm:p-5 rounded-2xl border border-line flex flex-col gap-3">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 font-mono text-[11px] flex-wrap text-muted">
@@ -808,6 +808,7 @@ export function renderAula(container, courseId) {
             <button type="button" data-action="open-lesson" id="aula-lesson-title" data-id="${p.nextLesson ? esc(p.nextLesson.id) : ''}" class="block text-left text-[15px] sm:text-lg font-bold text-ink mt-1.5 leading-snug hover:text-accent transition-colors" title="Ver la ficha de la lección">${esc(p.nextLesson ? p.nextLesson.title : 'Curso completado')}</button>
           </div>
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <span class="ny ny-reloj ny-aula" aria-hidden="true"></span>
             <button type="button" id="aula-video-btn" data-action="open-video" data-start="0" class="${focus.videoSeen ? '' : 'hidden '}h-9 px-3 rounded-xl bg-white border border-line hover:border-accent/60 text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors">
               <span class="material-symbols-outlined text-[18px] text-rose-500" aria-hidden="true">smart_display</span><span>Video de la clase</span>
             </button>

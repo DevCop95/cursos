@@ -1,4 +1,4 @@
-import { code, PROTEGIDA } from './ayuda.js?v=dev101x-v125';
+import { code, PROTEGIDA } from './ayuda.js?v=dev101x-v126';
 
 const INTRUSO = { icon: 'skull', label: 'Atacante', tone: 'danger' };
 

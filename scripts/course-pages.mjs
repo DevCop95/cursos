@@ -150,7 +150,7 @@ function page(c, other) {
     <nav aria-label="Ruta" class="text-[11px] font-mono text-muted"><a href="/" class="hover:text-accent">Cursos</a> / <span class="text-ink2">${esc(c.title)}</span></nav>
 
     <main class="flex flex-col gap-5">
-      <section class="bg-surface rounded-3xl border border-line p-5 sm:p-8 flex flex-col gap-4">
+      <section class="ny-fila bg-surface rounded-3xl border border-line p-5 sm:p-8 flex flex-col gap-4">
         <div class="flex items-center gap-2.5 flex-wrap font-mono text-[11px] font-medium">
           <span class="w-9 h-9 rounded-lg bg-term inline-flex items-center justify-center shrink-0" aria-hidden="true">
             ${logo ? `<img src="/${esc(logo)}" alt="" width="22" height="22" class="object-contain" />` : `<span class="material-symbols-outlined text-white text-[20px]">${esc(courseIcon(c.id))}</span>`}
@@ -160,7 +160,7 @@ function page(c, other) {
         </div>
         <h1 class="text-[30px] sm:text-[42px] leading-[1.08] font-bold tracking-[-0.04em] text-balance break-words">${esc(c.title)}</h1>
         <p class="text-[15px] sm:text-base text-ink2 leading-relaxed max-w-2xl text-pretty">${esc(c.description)}</p>
-        <p class="text-xs font-mono text-muted border-t border-line/70 pt-4 leading-relaxed">${esc(String(c.duration).toLowerCase())} · ${lessons} lecciones · ${c.labs} laboratorios · en español</p>
+        <p class="ny-linea text-xs font-mono text-muted border-t border-line/70 pt-4 leading-relaxed"><span class="ny ny-cohete ny-esquina" aria-hidden="true"></span>${esc(String(c.duration).toLowerCase())} · ${lessons} lecciones · ${c.labs} laboratorios · en español</p>
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 pt-1">${cta}</div>
       </section>
 

@@ -1,20 +1,20 @@
 /**
  * Vistas: Mis Cursos y Catálogo.
  */
-import { esc } from '../lib/html.js?v=dev101x-v125';
-import { appState } from '../state.js?v=dev101x-v125';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v125';
-import { TOTAL_LESSONS } from '../lab.js?v=dev101x-v125';
-import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v125';
-import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v125';
-import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v125';
-import { openDialog, showToast } from '../ui.js?v=dev101x-v125';
-import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v125';
-import { paintResume } from './resume.js?v=dev101x-v125';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v125';
-import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v125';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v125';
-import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v125';
+import { esc } from '../lib/html.js?v=dev101x-v126';
+import { appState } from '../state.js?v=dev101x-v126';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v126';
+import { TOTAL_LESSONS } from '../lab.js?v=dev101x-v126';
+import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v126';
+import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v126';
+import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v126';
+import { openDialog, showToast } from '../ui.js?v=dev101x-v126';
+import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v126';
+import { paintResume } from './resume.js?v=dev101x-v126';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v126';
+import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v126';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v126';
+import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v126';
 
 // Enlace a los videos gratuitos de OWASP Top 10 (página pública /explicado/): así también se llega desde dentro de la app.
 const owaspStrip = `
@@ -198,12 +198,13 @@ export function renderMisCursos(container) {
 
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-5 max-w-5xl mx-auto">
-      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <section class="ny-fila flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <p class="text-[11px] font-mono text-muted">MIS CURSOS</p>
           <h1 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">Hola, ${esc(firstName)} 👋</h1>
         </div>
         <div class="flex items-center gap-2 font-mono text-[11px]">
+          <span class="ny ny-calendario ny-de-pie" aria-hidden="true"></span>
           <span class="px-2.5 py-1 rounded-lg bg-surface border border-line"><strong id="stat-courses" class="text-ink">${enrolled.length + firstTiles.length}</strong> <span class="text-muted">cursos</span></span>
           <span class="px-2.5 py-1 rounded-lg bg-surface border border-line"><strong id="stat-done" class="text-accent">${doneCount(firstTiles.filter(d => !d.placeholder))}</strong> <span class="text-muted">terminados</span></span>
           <span id="streak-chip" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900" title="Días seguidos con actividad"></span>
@@ -396,12 +397,13 @@ export function renderExplorar(container) {
 
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-5 max-w-5xl mx-auto">
-      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <section class="ny-fila flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <p class="text-[11px] font-mono text-muted">CATÁLOGO</p>
           <h1 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">Explorar cursos</h1>
         </div>
         <div class="flex items-center gap-2 font-mono text-[11px]">
+          <span class="ny ny-maleta ny-de-pie" aria-hidden="true"></span>
           <span id="catalog-count" class="px-2.5 py-1 rounded-lg bg-surface border border-line"><strong class="text-ink">${COURSES.length}</strong> <span class="text-muted">${COURSES.length === 1 ? 'curso' : 'cursos'}</span></span>
           <span class="px-2.5 py-1 rounded-lg bg-surface border border-line"><strong class="text-ink">${TOTAL_LINKS}</strong> <span class="text-muted">recursos</span></span>
         </div>

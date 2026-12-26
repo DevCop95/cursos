@@ -10,8 +10,8 @@
  * `lab` es la vista del curso que prepara course-engine.js: { match(cmd, state), outputs(state), realSteps(cmds,
  * state, hechos), names, gitNames, unknown, unknownGit }.
  */
-import { closest } from './suggest.js?v=dev101x-v125';
-import { parseTool, isTextTool, splitOutsideQuotes, words } from './text-tools.js?v=dev101x-v125';
+import { closest } from './suggest.js?v=dev101x-v126';
+import { parseTool, isTextTool, splitOutsideQuotes, words } from './text-tools.js?v=dev101x-v126';
 
 const MAX_DEPTH = 5;
 const HOME = '/home/alumno';
