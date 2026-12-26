@@ -3,18 +3,18 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v124';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v124';
-import { isCloudEnabled } from '../config.js?v=dev101x-v124';
-import * as cloud from '../cloud.js?v=dev101x-v124';
-import { appState } from '../state.js?v=dev101x-v124';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v124';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v124';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v124';
-import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v124';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v124';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v124';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v124';
+import { esc } from '../lib/html.js?v=dev101x-v125';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v125';
+import { isCloudEnabled } from '../config.js?v=dev101x-v125';
+import * as cloud from '../cloud.js?v=dev101x-v125';
+import { appState } from '../state.js?v=dev101x-v125';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v125';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v125';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v125';
+import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v125';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v125';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v125';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v125';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',

@@ -2,7 +2,7 @@
  * Arranque de un alumno nuevo (módulo puro, con tests): a qué curso se le lleva la primera vez y qué comando
  * se le enseña en su primera lección. Es «nuevo» quien no tiene ni un paso guardado en ningún curso.
  */
-import { pendingCourseSteps, computeCourseProgress } from './course-engine.js?v=dev101x-v124';
+import { pendingCourseSteps, computeCourseProgress } from './course-engine.js?v=dev101x-v125';
 
 export const START_COURSE = 'linux-101';
 

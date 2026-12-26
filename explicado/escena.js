@@ -1,5 +1,5 @@
-import { iconSvg } from './icono.js?v=dev101x-v124';
-import { SCENES } from './escenas/index.js?v=dev101x-v124';
+import { iconSvg } from './icono.js?v=dev101x-v125';
+import { SCENES } from './escenas/index.js?v=dev101x-v125';
 
 const $ = id => document.getElementById(id);
 const el = {
@@ -11,7 +11,9 @@ const el = {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const poster = s => s.video.replace(/\.mp4$/, '.jpg');
+// Se sube al cambiar los videos: conservan el nombre y la CDN y el navegador los guardan.
+const VERSION_VIDEOS = '?v=2';
+const poster = s => s.video.replace(/\.mp4$/, '.jpg') + VERSION_VIDEOS;
 
 let durations = {};
 
@@ -48,7 +50,7 @@ function showVideo(s) {
   el.titulo.textContent = s.title;
   el.resumen.textContent = s.blurb;
   el.mp4.poster = poster(s);
-  el.mp4.src = s.video;
+  el.mp4.src = s.video + VERSION_VIDEOS;
   const next = SCENES[SCENES.indexOf(s) + 1];
   el.fin.innerHTML = `${next ? `<a href="#${next.id}" class="h-10 px-4 rounded-xl bg-accent hover:bg-accent2 text-white text-sm font-semibold inline-flex items-center transition-colors">Siguiente: ${esc(next.code)} ${esc(next.title)}</a>` : ''}
     <a href="#" class="h-10 px-3 inline-flex items-center text-sm font-semibold text-muted hover:text-accent transition-colors">Todos los videos</a>`;
@@ -56,6 +58,7 @@ function showVideo(s) {
     <li><span class="font-bold text-ink">${esc(p.title)}.</span> ${esc(p.text)}${p.points ? `<ul class="mt-1 flex flex-col gap-1">${p.points.map(t => `<li class="flex gap-2"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true"></span><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}</li>`).join('');
   window.scrollTo(0, 0);
   el.titulo.focus({ preventScroll: true });
+  // Con sonido, el navegador puede no dejar que arranque solo (enlace directo): queda la portada y el botón de reproducir.
   if (!reduced()) el.mp4.play().catch(() => {});
 }
 
@@ -67,8 +70,8 @@ function route() {
 
 window.addEventListener('hashchange', route);
 
-// Las duraciones las escribe videos-src/make.mjs al publicar cada video; si no llegan, las tarjetas salen sin tiempo.
-fetch('videos/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(d => {
+// Duración de cada video; si no llega, las tarjetas salen sin tiempo.
+fetch('videos/index.json' + VERSION_VIDEOS).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(d => {
   durations = d;
   renderHub();
   route();

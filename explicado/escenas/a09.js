@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v124';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v125';
 
 export default {
   id: 'a09-registro-monitoreo',
@@ -21,10 +21,10 @@ export default {
     {
       mode: 'vulnerable',
       title: 'Alguien empieza a probar',
-      text: 'Un atacante lanza miles de intentos contra la aplicación: contraseñas, direcciones, parámetros. Es ruido muy visible, si alguien mirara.',
-      code: code('{d:POST /login  fallo (x 3.000)}', '{d:GET /admin   403  (x 800)}'),
+      text: 'Un atacante lanza 30 intentos de acceso en un minuto. Es ruido muy visible, si alguien mirara.',
+      code: code('{d:POST /login  fallo (x 30)}'),
       actors: { u: ATACANTE },
-      packet: { from: 'u', to: 'app', label: 'miles de intentos', tone: 'danger' }
+      packet: { from: 'u', to: 'app', label: '30 intentos', tone: 'danger' }
     },
     {
       mode: 'vulnerable',
@@ -51,9 +51,9 @@ export default {
       mode: 'safe',
       title: 'El mismo ataque, ahora',
       text: 'En los primeros intentos fallidos se genera una alerta. El equipo puede bloquear la dirección, revisar qué se tocó y responder mientras el ataque sigue en marcha.',
-      code: code('{o:ALERTA: 120 fallos en 1 min}', '{o:origen: 203.0.113.7}'),
+      code: code('{o:ALERTA: 30 fallos en 1 min}', '{o:origen: 203.0.113.7}'),
       actors: { u: { ...ATACANTE, badge: 'bloqueado' }, app: { ...PROTEGIDA }, log: { icon: 'bell-ring', tone: 'ok', badge: 'alerta enviada' } },
-      packet: { from: 'u', to: 'app', label: 'miles de intentos', tone: 'danger' }
+      packet: { from: 'u', to: 'app', label: '30 intentos', tone: 'danger' }
     },
     {
       mode: 'safe',

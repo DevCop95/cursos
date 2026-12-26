@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v124';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v125';
 
 export default {
   id: 'a07-fallos-autenticacion',
@@ -31,13 +31,13 @@ export default {
       title: 'Fallo tras fallo',
       text: 'Fallo. Otro fallo. Para el servidor son intentos normales: no hay bloqueo, ni retraso, ni aviso. El programa sigue probando y puede hacerlo toda la noche.',
       code: code('usuario: admin', 'clave:   {d:password}', '{l:respuesta: contraseña incorrecta}'),
-      actors: { u: ATACANTE, app: { tone: 'danger', badge: 'intento 1.482' } },
+      actors: { u: ATACANTE, app: { tone: 'danger', badge: 'intento 6' } },
       packet: { from: 'u', to: 'app', label: 'admin / password', tone: 'danger' }
     },
     {
       mode: 'vulnerable',
       title: 'Acierta',
-      text: 'Tras miles de intentos acierta: la clave era admin123. Lo mismo funciona con claves filtradas de otras webs, porque mucha gente repite contraseña (credential stuffing).',
+      text: 'En el video acierta al séptimo intento: la clave era admin123. Lo mismo funciona con claves filtradas de otras webs, porque mucha gente repite contraseña (credential stuffing).',
       code: code('usuario: admin', 'clave:   {d:admin123}', '{d:acceso concedido}'),
       actors: { u: { ...ATACANTE, badge: 'dentro como admin' }, app: { icon: 'unlock', tone: 'danger', badge: 'acceso concedido' }, db: { tone: 'danger' } },
       packet: { from: 'app', to: 'db', label: 'sesión de admin', tone: 'danger' }
@@ -52,8 +52,8 @@ export default {
     {
       mode: 'safe',
       title: 'El mismo ataque, ahora',
-      text: 'A partir del sexto intento la cuenta se bloquea y se avisa. Y aunque el atacante acertara la clave, le faltaría el segundo factor.',
-      code: code('intento 6: {o:cuenta bloqueada}', '{o:aviso enviado al propietario}'),
+      text: 'Al quinto fallo la cuenta se bloquea y se avisa. Y aunque el atacante acertara la clave, le faltaría el segundo factor.',
+      code: code('fallo 5 de 5: {o:cuenta bloqueada}', '{o:aviso enviado al propietario}'),
       actors: { u: { ...ATACANTE, badge: 'bloqueado' }, app: { ...PROTEGIDA, badge: 'cuenta bloqueada' } },
       packet: { from: 'app', to: 'u', label: 'demasiados intentos', tone: 'ok' }
     },
