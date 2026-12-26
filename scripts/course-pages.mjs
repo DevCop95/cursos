@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS } from '../js/content.js';
 import { courseLogo } from '../js/lib/course-logos.js';
 import { courseIcon } from '../js/lib/ranks.js';
+import { castFigure } from '../js/lib/course-cast.js';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SITE = 'https://cursos.dev101x.online';
@@ -150,8 +151,10 @@ function page(c, other) {
     <nav aria-label="Ruta" class="text-[11px] font-mono text-muted"><a href="/" class="hover:text-accent">Cursos</a> / <span class="text-ink2">${esc(c.title)}</span></nav>
 
     <main class="flex flex-col gap-5">
-      <section class="ny-fila bg-surface rounded-3xl border border-line p-5 sm:p-8 flex flex-col gap-4">
-        <div class="flex items-center gap-2.5 flex-wrap font-mono text-[11px] font-medium">
+      <section class="relative bg-surface rounded-3xl border border-line p-5 sm:p-8 flex flex-col gap-4">
+        <div class="pj-fila">
+        <div class="min-w-0 flex-1 flex flex-col gap-4">
+        <div class="pj-fichas flex items-center gap-2.5 flex-wrap font-mono text-[11px] font-medium">
           <span class="w-9 h-9 rounded-lg bg-term inline-flex items-center justify-center shrink-0" aria-hidden="true">
             ${logo ? `<img src="/${esc(logo)}" alt="" width="22" height="22" class="object-contain" />` : `<span class="material-symbols-outlined text-white text-[20px]">${esc(courseIcon(c.id))}</span>`}
           </span>
@@ -160,7 +163,10 @@ function page(c, other) {
         </div>
         <h1 class="text-[30px] sm:text-[42px] leading-[1.08] font-bold tracking-[-0.04em] text-balance break-words">${esc(c.title)}</h1>
         <p class="text-[15px] sm:text-base text-ink2 leading-relaxed max-w-2xl text-pretty">${esc(c.description)}</p>
-        <p class="ny-linea text-xs font-mono text-muted border-t border-line/70 pt-4 leading-relaxed"><span class="ny ny-cohete ny-esquina" aria-hidden="true"></span>${esc(String(c.duration).toLowerCase())} · ${lessons} lecciones · ${c.labs} laboratorios · en español</p>
+        </div>
+        ${castFigure(c.id, 'cabecera')}
+        </div>
+        <p class="text-xs font-mono text-muted border-t border-line/70 pt-4 leading-relaxed">${esc(String(c.duration).toLowerCase())} · ${lessons} lecciones · ${c.labs} laboratorios · en español</p>
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 pt-1">${cta}</div>
       </section>
 
@@ -199,9 +205,10 @@ ${c.related ? `<section class="bg-surface rounded-2xl border border-line p-5 fle
         <a href="${esc(c.related.href)}" class="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-line bg-surface hover:border-accent/60 hover:text-accent text-sm font-semibold transition-colors shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>Ver los videos</a>
       </section>
 
-      ` : ''}      <section class="bg-surface rounded-2xl border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      ` : ''}      <section class="ny-fila bg-surface rounded-2xl border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p class="text-[13px] text-ink2">También te puede interesar: <a href="/${esc(other.slug)}/" class="font-semibold text-accent hover:underline">${esc(other.title)}</a> <span class="text-muted">(${other.free ? 'gratis' : 'premium'})</span></p>
-        <a href="/" class="text-[13px] font-semibold text-ink hover:text-accent shrink-0">Ver la ruta de cursos →</a>
+        <span class="ny ny-cohete ny-ruta" aria-hidden="true"></span>
+        <a href="/" class="self-start sm:self-auto text-[13px] font-semibold text-ink hover:text-accent shrink-0">Ver la ruta de cursos →</a>
       </section>
     </main>
 

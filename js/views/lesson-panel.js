@@ -3,7 +3,7 @@
  * el siguiente paso, las pestañas de fichas por lección y la tarjeta del video. Solo generan HTML; los textos del
  * curso son datos y se escapan aquí.
  */
-import { esc } from '../lib/html.js?v=dev101x-v126';
+import { esc } from '../lib/html.js?v=dev101x-v127';
 
 const TAB_ACTIVE = 'font-bold bg-accent text-white';
 const TAB_IDLE = 'font-semibold bg-white hover:bg-bg2 text-ink border border-line/70';

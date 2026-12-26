@@ -1423,16 +1423,12 @@ html.nye .ny-flota { float: right; margin: -6px 0 0 10px; }
 /* Perfil: de pie sobre la tarjeta oscura. */
 html.nye .ny-asoma { --hueco: 16px; align-self: flex-end; margin: -14px 18px calc(-1 * var(--hueco) - var(--lado) * var(--pie)) 0; }
 @media (min-width: 640px) { html.nye .ny-asoma { --lado: 88px; } }
-/* Aula: pequeña, en la fila de botones y de pie sobre la barra de progreso. */
-html.nye .ny-aula { --lado: 44px; --hueco: 7px; order: 9; margin: -10px 0 calc(-1 * var(--hueco) - var(--lado) * var(--pie)) auto; align-self: flex-end; }
-@media (min-width: 768px) and (max-width: 1023px) { html.nye .ny-aula { --lado: 48px; position: absolute; right: 18px; bottom: calc(100% - var(--lado) * var(--pie)); margin: 0; } } /* sobre la tarjeta: en la fila le quitaría sitio al título */
-@media (min-width: 1024px) { html.nye .ny-aula { --lado: 66px; order: 0; margin-top: -40px; margin-right: 8px; } }
-/* Páginas públicas (videos y cursos): arriba a la derecha en el móvil; en escritorio, apoyada. */
-html.nye .ny-esquina { --lado: 66px; position: absolute; top: 10px; right: 12px; }
+/* Páginas de los cursos: de pie en la última tarjeta, junto al enlace a la ruta (arriba ya está el personaje del curso). */
+html.nye .ny-ruta { --lado: 64px; position: absolute; right: 14px; bottom: calc(-1 * var(--lado) * var(--pie)); }
+@media (min-width: 640px) { html.nye .ny-ruta { --lado: 72px; --hueco: 20px; position: static; margin: -18px 0 calc(-1 * var(--hueco) - var(--lado) * var(--pie)) auto; align-self: flex-end; } }
+/* Videos: arriba a la derecha en el móvil; en escritorio, apoyada. */
 html.nye .ny-videos { --lado: 68px; --hueco: 16px; position: absolute; top: -14px; right: 0; }
 @media (min-width: 1024px) {
-  html.nye .ny-linea { position: relative; }
-  html.nye .ny-esquina { --lado: 104px; top: auto; right: 8px; bottom: calc(100% - var(--lado) * var(--pie)); }
   html.nye .ny-videos { --lado: 128px; top: auto; right: 24px; bottom: calc(-1 * var(--hueco) - var(--lado) * var(--pie)); }
 }
 /* Portada: el servidor asoma por encima del banner y el reloj se apoya en la consola (solo escritorio). */
@@ -1448,9 +1444,61 @@ html.nye .ny-consola { display: none; }
   html.nye .ny-escena .ny { --lado: 128px; margin-top: -26px; }
   html.nye .ny-consola { --lado: 78px; display: block; position: absolute; right: 22px; bottom: calc(100% - var(--lado) * var(--pie)); }
 }
-@media (max-width: 389px) { html.nye .ny-aula { --lado: 40px; } html.nye .ny-esquina { --lado: 48px; top: 10px; right: -6px; } html.nye .ny-aula ~ button { padding-inline: 8px; } } /* que quepa junto a los tres botones */
 @media (max-width: 379px) { html.nye .ny-de-pie, html.nye .ny-flota, html.nye .ny-videos { --lado: 62px; } }
-@media (max-width: 359px) { html.nye .ny-aula { display: none; } }
 @media (max-width: 339px) { html.nye .ny:not(.ny-escena .ny) { display: none; } } /* sin sitio: solo el banner */
 @media (prefers-reduced-motion: reduce) { html.nye .ny::before { animation: none; } }
 @media print { html.nye .ny { display: none; } }
+/* ---- Personajes de los cursos (js/lib/course-cast.js) y Devia en la ventana de mensajes ----
+   Láminas de 6 x 4 poses recortadas a 7 x 12 (la de busto es cuadrada). Se mueven 2 s, descansan 7 y lo repiten tres
+   veces, con el mismo deslizamiento que las figuras de fin de año. --pie: hueco bajo los pies, para apoyarlos en la línea. */
+.pj {
+  --alto: 240px;
+  --pie: 0.073;
+  display: block;
+  flex: none;
+  height: var(--alto);
+  width: calc(var(--alto) * 7 / 12);
+  overflow: hidden;
+  pointer-events: none;
+}
+.pj::before {
+  content: '';
+  display: block;
+  width: 600%;
+  height: 400%;
+  background: var(--figura) 0 0 / 100% 100% no-repeat;
+  animation: ny-mueve 9s step-end 1s 3 both;
+}
+.pj-cero { --figura: url('../assets/elenco/cero.webp?v=1'); }
+.pj-mai { --figura: url('../assets/elenco/mai.webp?v=1'); }
+.pj-nico { --figura: url('../assets/elenco/nico.webp?v=1'); }
+.pj-pescador { --figura: url('../assets/elenco/pescador.webp?v=1'); }
+.pj-lucho { --pie: 0.069; --figura: url('../assets/elenco/lucho.webp?v=1'); }
+.pj-regina { --figura: url('../assets/elenco/regina.webp?v=1'); }
+.pj-tono { --figura: url('../assets/elenco/tono.webp?v=1'); }
+.pj-pardo { --pie: 0.069; --figura: url('../assets/elenco/pardo.webp?v=1'); }
+.pj-devia { --pie: 0.066; --figura: url('../assets/elenco/devia.webp?v=1'); }
+.pj-vera { --figura: url('../assets/elenco/vera.webp?v=1'); }
+html.theme-dark .pj-cero { filter: brightness(1.4); } /* sudadera gris: que no se pierda sobre la tarjeta oscura */
+.pj-devia-busto { --pie: 0.031; --figura: url('../assets/elenco/devia-busto.webp?v=1'); }
+
+/* Página pública: en el móvil, arriba a la derecha, con el logo y las etiquetas en dos filas a su lado; desde 768 px, de
+   pie sobre la línea de los datos. */
+.pj-cabecera { --alto: 118px; position: absolute; top: 12px; right: 16px; }
+@media (max-width: 767px) {
+  .pj-fichas { min-height: 96px; padding-right: 76px; align-content: space-between; }
+  .pj-fichas > :first-child { margin-right: calc(100% - 36px); } /* el logo, solo en su fila */
+}
+@media (min-width: 768px) {
+  .pj-fila { display: flex; align-items: flex-end; gap: 28px; }
+  .pj-cabecera { --alto: 252px; position: static; margin: -12px 0 calc(-16px - var(--alto) * var(--pie)); }
+}
+/* Aula: pequeño, junto al título de la lección; en escritorio, de pie sobre la barra de progreso. */
+.pj-aula { --alto: 84px; margin: -4px 0 -6px -4px; }
+@media (min-width: 768px) { .pj-aula { --alto: 92px; margin: -26px 2px calc(-12px - var(--alto) * var(--pie)) 0; } }
+/* Ventana de mensajes: el busto apoyado en la línea. */
+.pj-ayuda { --alto: 116px; width: calc(var(--alto) * 0.68); margin-bottom: calc(-1 * var(--alto) * var(--pie)); }
+.pj-ayuda::before { width: calc(var(--alto) * 6); margin-left: calc(var(--alto) * -0.16); }
+@media (max-width: 339px) { .pj-aula, .pj-ayuda { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pj::before { animation: none; } }
+@media print { .pj { display: none; } }

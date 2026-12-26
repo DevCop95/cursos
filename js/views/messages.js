@@ -4,10 +4,10 @@
  *  - Admin: la misma conversación para cualquier alumno (panel de administración), con respuesta.
  * Los mensajes de revocación de un curso se destacan en rojo. Todo el texto se escapa con esc().
  */
-import { esc } from '../lib/html.js?v=dev101x-v126';
-import { appState } from '../state.js?v=dev101x-v126';
-import { openDialog, showToast } from '../ui.js?v=dev101x-v126';
-import { fetchMessages, sendMessage, adminSendMessage, markMessagesRead } from '../cloud.js?v=dev101x-v126';
+import { esc } from '../lib/html.js?v=dev101x-v127';
+import { appState } from '../state.js?v=dev101x-v127';
+import { openDialog, showToast } from '../ui.js?v=dev101x-v127';
+import { fetchMessages, sendMessage, adminSendMessage, markMessagesRead } from '../cloud.js?v=dev101x-v127';
 
 const MAX = 1000;
 
@@ -62,7 +62,10 @@ export async function openMessages() {
     kicker: 'CON EL ADMINISTRADOR',
     body: `
       <div class="flex flex-col gap-3">
-        <p class="text-xs text-ink2">Escribe tus sugerencias o dudas. El administrador te responderá aquí.</p>
+        <div class="flex items-end gap-3 border-b border-line">
+          <span class="pj pj-devia-busto pj-ayuda" aria-hidden="true"></span>
+          <p class="min-w-0 flex-1 self-center py-2 text-[13px] leading-relaxed text-ink2"><strong class="font-semibold text-ink">Soy Devia.</strong> Cuéntame tu duda o sugerencia. Si te atascaste, dime en qué lección y qué comando escribiste. Yo llevo el mensaje y el administrador te responde aquí.</p>
+        </div>
         <div id="msg-thread" class="flex flex-col gap-2 max-h-[45vh] overflow-y-auto pr-1"><p class="text-xs text-muted text-center py-6">Cargando…</p></div>
         ${composerHtml('send-message')}
       </div>`

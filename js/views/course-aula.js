@@ -3,18 +3,19 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v126';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v126';
-import { isCloudEnabled } from '../config.js?v=dev101x-v126';
-import * as cloud from '../cloud.js?v=dev101x-v126';
-import { appState } from '../state.js?v=dev101x-v126';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v126';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v126';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v126';
-import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v126';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v126';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v126';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v126';
+import { esc } from '../lib/html.js?v=dev101x-v127';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v127';
+import { isCloudEnabled } from '../config.js?v=dev101x-v127';
+import * as cloud from '../cloud.js?v=dev101x-v127';
+import { appState } from '../state.js?v=dev101x-v127';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v127';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v127';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v127';
+import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v127';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v127';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v127';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v127';
+import { castFigure } from '../lib/course-cast.js?v=dev101x-v127';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -149,17 +150,19 @@ function paintAula(container) {
 
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-4 sm:gap-5">
-      <section class="ny-fila bg-surface p-4 sm:p-5 rounded-2xl border border-line flex flex-col gap-3">
+      <section class="bg-surface p-4 sm:p-5 rounded-2xl border border-line flex flex-col gap-3">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 flex-1 flex items-end gap-3">
+            ${castFigure(S.id, 'aula')}
+            <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 font-mono text-[11px] flex-wrap text-muted">
               <span class="px-2 py-0.5 rounded-md bg-accent text-white font-bold">${esc(content.title)}</span>
               <span id="c-module">${esc(p.nextLesson ? p.nextLesson.module : 'Curso completado')}</span>
             </div>
             <button type="button" data-action="c-lesson" id="c-lesson-title" data-id="${esc(p.nextLesson ? p.nextLesson.id : '')}" class="block text-left text-[15px] sm:text-lg font-bold text-ink mt-1.5 leading-snug hover:text-accent transition-colors">${esc(p.nextLesson ? p.nextLesson.title : 'Curso completado')}</button>
+            </div>
           </div>
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
-            <span class="ny ny-reloj ny-aula" aria-hidden="true"></span>
             ${video ? `<button type="button" id="c-video-btn" data-action="c-video" data-start="0" class="${focus.videoSeen ? '' : 'hidden '}${TAB_BTN}"><span class="material-symbols-outlined text-[18px] text-rose-500" aria-hidden="true">smart_display</span><span>Video de la clase</span></button>` : ''}
             ${(content.resources || []).length ? `<button type="button" data-action="c-resources" class="${TAB_BTN}" title="Documentación, libros y práctica extra"><span class="material-symbols-outlined text-[18px] text-sky-600" aria-hidden="true">menu_book</span><span class="hidden sm:inline">Recursos</span></button>` : ''}
             <button type="button" data-action="c-cheat" class="${TAB_BTN}" title="Hoja de comandos imprimible"><span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">description</span><span class="hidden sm:inline">Hoja de comandos</span></button>
