@@ -5,8 +5,15 @@
 //  3. Fin de año (clase nye, y nye-ya desde el 1 de enero), del 26 de diciembre al 7 de enero, sobre la capa anterior:
 //     papelitos en vez de nieve y su banner en la portada (css/app.css, .ny-*). Para probar: ?fin=1 (antes de las
 //     doce), ?fin=2 (ya en enero) o ?fin=0 (apaga). Las figuras de cada pestaña no son de temporada: están siempre.
+//  4. En /explicado/, si se entra por el enlace de un video (#a02-…), la lista no se pinta para quitarla enseguida (con-ancla).
+//  5. En la app, justo después de la primera pintura pide las fuentes de los iconos y de la mono en negrita: si no, el
+//     navegador las descubre al pintar la portada y los iconos llegan los últimos. Antes de pintar estorbarían al CSS.
 (function () {
   var root = document.documentElement;
+  if (/^\/explicado\//.test(location.pathname) && /^#a\d\d-/.test(location.hash)) {
+    root.classList.add('con-ancla');
+    addEventListener('load', function () { root.classList.remove('con-ancla'); }); // si escena.js no llega, se ve la lista
+  }
   try {
     if (localStorage.getItem('dev101x_theme') === 'dark') root.classList.add('theme-dark');
   } catch (e) { /* sin almacenamiento: modo claro */ }
@@ -36,4 +43,12 @@
   if (xmas) root.classList.add('xmas');
   if (nye) root.classList.add('nye');
   if (nye && enero) root.classList.add('nye-ya');
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      if (!document.fonts || !document.getElementById('app-view')) return;
+      document.fonts.load('24px "Material Symbols Outlined"');
+      document.fonts.load('500 12px "DM Mono"');
+    });
+  });
 })();

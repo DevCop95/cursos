@@ -10,6 +10,7 @@
  */
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { withStartupChain } from './startup-chain.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -38,7 +39,7 @@ for (const file of [...jsFiles('js'), ...jsFiles('explicado')]) {
 
 // 2. Registro del service worker con la versión (la CDN también guarda sw.js).
 const main = read('js/main.js').replace(/register\('\.\/sw\.js(?:\?v=[^']*)?'/, `register('./sw.js?v=${next}'`);
-write('js/main.js', main);
+write('js/main.js', withStartupChain(main, next)); // y los módulos que se piden de una vez al entrar
 
 // 3. index.html y sw.js: versión y lista de precarga con las mismas URLs que usan los imports.
 // Sin <link rel="modulepreload">: se probó en la v97 y la primera visita pintaba más tarde (0,5 s → 1,25 s),

@@ -24,7 +24,7 @@ const courses = JSON.parse(read('scripts/course-pages.json')).courses.filter(c =
 const pages = [
   ['/', ['index.html', 'js/views/login.js', 'js/lib/public-courses.js', 'js/lib/roadmap.js'], 'weekly', '1.0'],
   ...courses.map(c => [`/${c.slug}/`, [`${c.slug}/index.html`], 'monthly', '0.9']),
-  ['/explicado/', ['explicado/index.html', ...['escena.js', 'icons.js'].map(f => `explicado/${f}`)], 'monthly', '0.8'],
+  ['/explicado/', ['explicado/index.html', ...['escena.js', 'datos.js'].map(f => `explicado/${f}`)], 'monthly', '0.8'],
   ['/privacidad/', ['privacidad/index.html'], 'yearly', '0.3'],
   ['/terminos/', ['terminos/index.html'], 'yearly', '0.3'],
   ['/cookies/', ['cookies/index.html'], 'yearly', '0.3']

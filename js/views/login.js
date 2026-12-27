@@ -4,15 +4,15 @@
  *    última cuenta, se ofrece "Continuar como …" con opción de usar otra o de olvidarla.
  *  - Modo local (sin Supabase): botón oficial de Google Identity Services.
  */
-import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v129';
-import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v129';
-import { countLink } from '../cloud.js?v=dev101x-v129';
-import { esc } from '../lib/html.js?v=dev101x-v129';
-import { inAppBrowser, browserUrl, androidIntent } from '../lib/networks.js?v=dev101x-v129';
-import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v129';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v129';
-import { roadmapHtml } from './roadmap.js?v=dev101x-v129';
-import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v129';
+import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v130';
+import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v130';
+import { countLink } from '../cloud.js?v=dev101x-v130';
+import { esc } from '../lib/html.js?v=dev101x-v130';
+import { inAppBrowser, browserUrl, androidIntent } from '../lib/networks.js?v=dev101x-v130';
+import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v130';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v130';
+import { roadmapHtml } from './roadmap.js?v=dev101x-v130';
+import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v130';
 
 const GOOGLE_LOGO = `
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -374,7 +374,7 @@ export function renderLogin(container, onSuccess) {
 
       <section class="landing-card w-full rounded-3xl overflow-hidden" aria-labelledby="oficina-titulo">
         <div class="oficina">
-          <video data-oficina muted loop playsinline disablepictureinpicture preload="none" width="1600" height="688" poster="assets/elenco/oficina.jpg?v=1" aria-label="El equipo de Dev101x en la oficina, en animación de plastilina: servidores, terminales, café y un virus bajo una campana de cristal"></video>
+          <video data-oficina muted loop playsinline disablepictureinpicture preload="none" width="1600" height="688" data-poster="assets/elenco/oficina.webp?v=1" aria-label="El equipo de Dev101x en la oficina, en animación de plastilina: servidores, terminales, café y un virus bajo una campana de cristal"></video>
           <button type="button" class="oficina-pausa hidden" data-oficina-pausa aria-label="Pausar la animación"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span></button>
         </div>
         <div class="px-5 py-4 sm:px-8 sm:py-5 flex flex-col gap-1">
@@ -450,7 +450,7 @@ export function renderLogin(container, onSuccess) {
   if (loginStatus) openLoginModal();
 }
 
-// La oficina: el video se pide y se mueve solo mientras se ve. Con "reducir movimiento" o ahorro de datos queda la foto
+// La oficina: el video se pide y se mueve solo mientras se ve; la foto, un poco antes. Con "reducir movimiento" o ahorro de datos queda la foto
 // hasta que se pulse el botón.
 function initOffice(container) {
   const video = container.querySelector('[data-oficina]');
@@ -471,7 +471,13 @@ function initOffice(container) {
   paint();
   btn.classList.remove('hidden');
   btn.addEventListener('click', () => { wanted = !wanted; paint(); if (wanted) play(); else video.pause(); });
-  if (!('IntersectionObserver' in window)) return;
+  const showPoster = () => { if (!video.poster) video.poster = video.dataset.poster; };
+  if (!('IntersectionObserver' in window)) { showPoster(); return; }
+  // La foto se pide al acercarse, para no quitarle red a lo primero que se ve.
+  const near = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) { showPoster(); near.disconnect(); }
+  }, { rootMargin: '700px 0px' });
+  near.observe(video);
   new IntersectionObserver(entries => {
     const seen = entries[entries.length - 1].isIntersecting;
     if (seen && wanted) play(); else if (!seen && !video.paused) video.pause();

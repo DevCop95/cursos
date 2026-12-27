@@ -1550,3 +1550,45 @@ html.theme-dark .pj-cero { filter: brightness(1.4); } /* sudadera gris: que no s
 @media (max-width: 339px) { .pj-aula, .pj-ayuda { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pj::before { animation: none; } }
 @media print { .pj { display: none; } }
+
+/* /explicado/ abierto por el enlace de un video: la lista espera a escena.js (js/theme-boot.js) */
+.con-ancla #hub { display: none; }
+
+/* ligeras:inicio */
+/* Las mismas láminas en AVIF, casi la mitad de peso. Lo escribe videos-src/clay/ligeras.py; el WebP de arriba queda para navegadores viejos. */
+@supports (background-image: image-set(url('a.avif') type('image/avif'), url('a.webp') type('image/webp'))) {
+  .mesa-cursos { --figura: image-set(url('../assets/elenco/mesa-cursos.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-cursos.webp?v=1') type('image/webp')); }
+  .mesa-catalogo { --figura: image-set(url('../assets/elenco/mesa-catalogo.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-catalogo.webp?v=1') type('image/webp')); }
+  .mesa-comunidad { --figura: image-set(url('../assets/elenco/mesa-comunidad.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-comunidad.webp?v=1') type('image/webp')); }
+  .mesa-perfil { --figura: image-set(url('../assets/elenco/mesa-perfil.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-perfil.webp?v=1') type('image/webp')); }
+  .mesa-admin { --figura: image-set(url('../assets/elenco/mesa-admin.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-admin.webp?v=1') type('image/webp')); }
+  .mesa-videos { --figura: image-set(url('../assets/elenco/mesa-videos.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-videos.webp?v=1') type('image/webp')); }
+  .mesa-consola { --figura: image-set(url('../assets/elenco/mesa-consola.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-consola.webp?v=1') type('image/webp')); }
+  .mesa-fiesta { --figura: image-set(url('../assets/elenco/mesa-fiesta.avif?v=1') type('image/avif'), url('../assets/elenco/mesa-fiesta.webp?v=1') type('image/webp')); }
+  .cosa-servidor { --figura: image-set(url('../assets/elenco/cosa-servidor.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-servidor.webp?v=1') type('image/webp')); }
+  .cosa-nube { --figura: image-set(url('../assets/elenco/cosa-nube.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-nube.webp?v=1') type('image/webp')); }
+  .cosa-camara { --figura: image-set(url('../assets/elenco/cosa-camara.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-camara.webp?v=1') type('image/webp')); }
+  .cosa-correo { --figura: image-set(url('../assets/elenco/cosa-correo.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-correo.webp?v=1') type('image/webp')); }
+  .cosa-pinguino { --figura: image-set(url('../assets/elenco/cosa-pinguino.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-pinguino.webp?v=1') type('image/webp')); }
+  .cosa-escudo { --figura: image-set(url('../assets/elenco/cosa-escudo.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-escudo.webp?v=1') type('image/webp')); }
+  .cosa-candado { --figura: image-set(url('../assets/elenco/cosa-candado.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-candado.webp?v=1') type('image/webp')); }
+  .cosa-router { --figura: image-set(url('../assets/elenco/cosa-router.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-router.webp?v=1') type('image/webp')); }
+  .cosa-cortafuegos { --figura: image-set(url('../assets/elenco/cosa-cortafuegos.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-cortafuegos.webp?v=1') type('image/webp')); }
+  .cosa-bot { --figura: image-set(url('../assets/elenco/cosa-bot.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-bot.webp?v=1') type('image/webp')); }
+  .cosa-virus { --figura: image-set(url('../assets/elenco/cosa-virus.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-virus.webp?v=1') type('image/webp')); }
+  .cosa-celular { --figura: image-set(url('../assets/elenco/cosa-celular.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-celular.webp?v=1') type('image/webp')); }
+  .cosa-trofeo { --figura: image-set(url('../assets/elenco/cosa-trofeo.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-trofeo.webp?v=1') type('image/webp')); }
+  .cosa-pato { --figura: image-set(url('../assets/elenco/cosa-pato.avif?v=1') type('image/avif'), url('../assets/elenco/cosa-pato.webp?v=1') type('image/webp')); }
+  .pj-cero { --figura: image-set(url('../assets/elenco/cero.avif?v=1') type('image/avif'), url('../assets/elenco/cero.webp?v=1') type('image/webp')); }
+  .pj-mai { --figura: image-set(url('../assets/elenco/mai.avif?v=1') type('image/avif'), url('../assets/elenco/mai.webp?v=1') type('image/webp')); }
+  .pj-nico { --figura: image-set(url('../assets/elenco/nico.avif?v=1') type('image/avif'), url('../assets/elenco/nico.webp?v=1') type('image/webp')); }
+  .pj-pescador { --figura: image-set(url('../assets/elenco/pescador.avif?v=1') type('image/avif'), url('../assets/elenco/pescador.webp?v=1') type('image/webp')); }
+  .pj-lucho { --figura: image-set(url('../assets/elenco/lucho.avif?v=1') type('image/avif'), url('../assets/elenco/lucho.webp?v=1') type('image/webp')); }
+  .pj-regina { --figura: image-set(url('../assets/elenco/regina.avif?v=1') type('image/avif'), url('../assets/elenco/regina.webp?v=1') type('image/webp')); }
+  .pj-tono { --figura: image-set(url('../assets/elenco/tono.avif?v=1') type('image/avif'), url('../assets/elenco/tono.webp?v=1') type('image/webp')); }
+  .pj-pardo { --figura: image-set(url('../assets/elenco/pardo.avif?v=1') type('image/avif'), url('../assets/elenco/pardo.webp?v=1') type('image/webp')); }
+  .pj-devia { --figura: image-set(url('../assets/elenco/devia.avif?v=1') type('image/avif'), url('../assets/elenco/devia.webp?v=1') type('image/webp')); }
+  .pj-vera { --figura: image-set(url('../assets/elenco/vera.avif?v=1') type('image/avif'), url('../assets/elenco/vera.webp?v=1') type('image/webp')); }
+  .pj-devia-busto { --figura: image-set(url('../assets/elenco/devia-busto.avif?v=1') type('image/avif'), url('../assets/elenco/devia-busto.webp?v=1') type('image/webp')); }
+}
+/* ligeras:fin */

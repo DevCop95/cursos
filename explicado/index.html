@@ -34,11 +34,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png" />
   <meta name="theme-color" content="#005c38" />
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/css/fonts.css?v=dev101x-v129" />
-  <link rel="stylesheet" href="/css/app.css?v=dev101x-v129" />
-  <link rel="stylesheet" href="/css/tailwind.css?v=dev101x-v129" />
-  <script src="/js/theme-boot.js?v=dev101x-v129"></script>
-  <script type="module" src="escena.js?v=dev101x-v129"></script>
+  <link rel="stylesheet" href="/css/fonts.css?v=dev101x-v130" />
+  <link rel="stylesheet" href="/css/app.css?v=dev101x-v130" />
+  <link rel="stylesheet" href="/css/tailwind.css?v=dev101x-v130" />
+  <script src="/js/theme-boot.js?v=dev101x-v130"></script>
+  <link rel="modulepreload" href="datos.js?v=dev101x-v130" />
+  <script type="module" src="escena.js?v=dev101x-v130"></script>
 </head>
 <body class="bg-bg font-sans text-ink antialiased min-h-screen">
   <div class="max-w-4xl mx-auto px-4 py-6 flex flex-col gap-4">
@@ -56,7 +57,138 @@
             <p class="text-[14px] text-ink2 leading-relaxed max-w-2xl">Diez vulnerabilidades, diez casos cortos en plastilina. Devia, nuestra detective, los investiga uno por uno: primero el ataque y después la defensa. Con subtítulos y voces generadas por computador. Es la lista de 2021, la misma del curso de Web Hacking.</p>
             <span class="mesa mesa-videos mesa-bajo" aria-hidden="true"></span>
           </div>
-          <ol id="lista" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></ol>
+          <ol id="lista" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <li>
+              <a href="#a01-control-acceso" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a01-control-acceso-tarjeta.webp?v=3" alt="" width="800" height="450" fetchpriority="high" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A01</span><span class="font-mono text-[11px] text-muted">0:41</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Control de acceso roto</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Cambiar un número en la dirección basta para leer la factura de otra persona.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a02-fallos-criptograficos" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a02-fallos-criptograficos-tarjeta.webp?v=3" alt="" width="800" height="450" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A02</span><span class="font-mono text-[11px] text-muted">0:36</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Fallos criptográficos</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Una clave que viaja sin cifrar la lee quien esté en la misma red.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a03-inyeccion" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a03-inyeccion-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A03</span><span class="font-mono text-[11px] text-muted">0:41</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Inyección</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Un formulario de acceso acaba entregando toda la tabla de usuarios.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a04-diseno-inseguro" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a04-diseno-inseguro-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A04</span><span class="font-mono text-[11px] text-muted">0:40</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Diseño inseguro</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">No hay un fallo de código: la tienda confía en el precio que manda el navegador.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a05-mala-configuracion" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a05-mala-configuracion-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A05</span><span class="font-mono text-[11px] text-muted">0:36</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Configuración de seguridad incorrecta</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Un servidor con la configuración de fábrica deja el panel de administración abierto.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a06-componentes-vulnerables" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a06-componentes-vulnerables-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A06</span><span class="font-mono text-[11px] text-muted">0:38</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Componentes vulnerables y desactualizados</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Una librería vieja con un fallo público abre la puerta sin descubrir nada nuevo.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a07-fallos-autenticacion" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a07-fallos-autenticacion-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A07</span><span class="font-mono text-[11px] text-muted">0:33</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Fallos de identificación y autenticación</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Un login sin límites cae ante una lista de contraseñas comunes.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a08-integridad-software-datos" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a08-integridad-software-datos-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A08</span><span class="font-mono text-[11px] text-muted">0:37</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Fallos en la integridad de software y datos</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Una actualización automática se instala sin comprobar que sea la original.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a09-registro-monitoreo" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a09-registro-monitoreo-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A09</span><span class="font-mono text-[11px] text-muted">0:40</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Fallos en el registro y la supervisión</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">Una intrusión que nadie ve puede durar meses.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#a10-ssrf" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
+                <span class="relative block bg-term" style="aspect-ratio:16/9">
+                  <img src="videos/a10-ssrf-tarjeta.webp?v=3" alt="" width="800" height="450" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                  <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true" focusable="false"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></svg></span></span>
+                </span>
+                <span class="flex flex-col gap-1.5 p-4">
+                  <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">A10</span><span class="font-mono text-[11px] text-muted">0:40</span></span>
+                  <span class="text-[15px] font-bold leading-snug">Falsificación de peticiones del lado del servidor (SSRF)</span>
+                  <span class="text-[13px] text-ink2 leading-relaxed">El atacante consigue que el servidor visite direcciones internas por él.</span>
+                </span>
+              </a>
+            </li>
+          </ol>
         </div>
       </section>
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { SCENES } from '../explicado/escenas/index.js';
 import { code } from '../explicado/escenas/ayuda.js';
 import { ICONS } from '../explicado/icons.js';
+import { VIDEOS } from '../explicado/datos.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const TONES = ['normal', 'danger', 'ok', 'idle'];
@@ -69,6 +70,17 @@ test('cada escena tiene su video MP4 y su portada, y pesan poco', () => {
     assert.ok(existsSync(new URL('../explicado/' + s.video.replace(/\.mp4$/, '.jpg'), import.meta.url)), 'falta la portada de ' + s.id);
     assert.ok(idx[s.id] >= 15 && idx[s.id] <= 60, 'duración fuera de rango en ' + s.id);
   }
+});
+
+test('la página trae las diez tarjetas y datos.js está al día (npm run pages)', () => {
+  const page = readFileSync(new URL('../explicado/index.html', import.meta.url), 'utf8');
+  const version = readFileSync(new URL('../explicado/escena.js', import.meta.url), 'utf8').match(/VERSION_VIDEOS = '([^']+)'/)[1];
+  assert.deepEqual([...page.matchAll(/<a href="#(a\d\d-[^"]+)"/g)].map(m => m[1]), SCENES.map(s => s.id));
+  for (const s of SCENES) {
+    assert.ok(page.includes(`videos/${s.id}-tarjeta.webp${version}`), 'portada con otra versión en ' + s.id);
+    assert.ok(statSync(new URL(`../explicado/videos/${s.id}-tarjeta.webp`, import.meta.url)).size < 40 * 1024, 'portada pesada en ' + s.id);
+  }
+  assert.equal(JSON.stringify(VIDEOS), JSON.stringify(SCENES.map(({ id, code, title, blurb, steps }) => ({ id, code, title, blurb, steps: steps.map(({ title, text, points }) => ({ title, text, points })) }))));
 });
 
 test('code(): convierte las marcas en segmentos', () => {

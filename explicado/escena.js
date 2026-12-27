@@ -1,38 +1,17 @@
-import { iconSvg } from './icono.js?v=dev101x-v129';
-import { SCENES } from './escenas/index.js?v=dev101x-v129';
+import { VIDEOS } from './datos.js?v=dev101x-v130';
 
 const $ = id => document.getElementById(id);
 const el = {
-  hub: $('hub'), lista: $('lista'), video: $('video'),
+  hub: $('hub'), video: $('video'),
   ruta: $('v-ruta'), codigo: $('v-codigo'), titulo: $('v-titulo'), resumen: $('v-resumen'),
   mp4: $('v-mp4'), fin: $('v-fin'), pasos: $('v-pasos')
 };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Se sube al cambiar los videos: conservan el nombre y la CDN y el navegador los guardan.
+// Se sube al cambiar los videos (y después, npm run pages): conservan el nombre y la CDN y el navegador los guardan.
 const VERSION_VIDEOS = '?v=3';
-const poster = s => s.video.replace(/\.mp4$/, '.jpg') + VERSION_VIDEOS;
-
-let durations = {};
-
-function renderHub() {
-  el.lista.innerHTML = SCENES.map(s => `
-    <li>
-      <a href="#${s.id}" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
-        <span class="relative block bg-term" style="aspect-ratio:16/9">
-          <img src="${esc(poster(s))}" alt="" width="1280" height="720" loading="lazy" decoding="async" class="w-full h-full object-cover" />
-          <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors">${iconSvg('play', 'w-6 h-6')}</span></span>
-        </span>
-        <span class="flex flex-col gap-1.5 p-4">
-          <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">${esc(s.code)}</span>${durations[s.id] ? `<span class="font-mono text-[11px] text-muted">${fmt(durations[s.id])}</span>` : ''}</span>
-          <span class="text-[15px] font-bold leading-snug">${esc(s.title)}</span>
-          <span class="text-[13px] text-ink2 leading-relaxed">${esc(s.blurb)}</span>
-        </span>
-      </a>
-    </li>`).join('');
-}
+const archivo = (s, ext) => `videos/${s.id}.${ext}${VERSION_VIDEOS}`;
 
 function showHub() {
   el.mp4.pause();
@@ -49,9 +28,9 @@ function showVideo(s) {
   el.codigo.textContent = `OWASP Top 10 2021 · ${s.code}`;
   el.titulo.textContent = s.title;
   el.resumen.textContent = s.blurb;
-  el.mp4.poster = poster(s);
-  el.mp4.src = s.video + VERSION_VIDEOS;
-  const next = SCENES[SCENES.indexOf(s) + 1];
+  el.mp4.poster = archivo(s, 'jpg');
+  el.mp4.src = archivo(s, 'mp4');
+  const next = VIDEOS[VIDEOS.indexOf(s) + 1];
   el.fin.innerHTML = `${next ? `<a href="#${next.id}" class="h-10 px-4 rounded-xl bg-accent hover:bg-accent2 text-white text-sm font-semibold inline-flex items-center transition-colors">Siguiente: ${esc(next.code)} ${esc(next.title)}</a>` : ''}
     <a href="#" class="h-10 px-3 inline-flex items-center text-sm font-semibold text-muted hover:text-accent transition-colors">Todos los videos</a>`;
   el.pasos.innerHTML = s.steps.map(p => `
@@ -64,15 +43,10 @@ function showVideo(s) {
 
 function route() {
   const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
-  const s = SCENES.find(x => x.id === id);
+  const s = VIDEOS.find(x => x.id === id);
   if (s) showVideo(s); else showHub();
 }
 
 window.addEventListener('hashchange', route);
-
-// Duración de cada video; si no llega, las tarjetas salen sin tiempo.
-fetch('videos/index.json' + VERSION_VIDEOS).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(d => {
-  durations = d;
-  renderHub();
-  route();
-});
+route();
+document.documentElement.classList.remove('con-ancla'); // la pone js/theme-boot.js al entrar por el enlace de un video

@@ -37,7 +37,14 @@ test('figuras: cada una tiene estilo e imagen, no sobra ninguna y pesan poco', (
   assert.deepEqual(styled(/\.mesa-([a-z]+) \{ (?:--prop: [\d.]+; )?--figura: url\('\.\.\/assets\/elenco\/mesa-\1\.webp\?v=\d+'\)/g), scenes);
   assert.deepEqual(styled(/\.cosa-([a-z]+) \{ --pie: [\d.]+; --figura: url\('\.\.\/assets\/elenco\/cosa-\1\.webp\?v=\d+'\)/g), things);
   const expected = [...people, ...scenes.map(n => `mesa-${n}`), ...things.map(n => `cosa-${n}`), ...new Set(Object.values(COURSE_CAST).map(n => `busto-${n}`))].map(n => `${n}.webp`);
-  assert.deepEqual(readdirSync(join(ROOT, 'assets/elenco')).sort(), [...expected, 'oficina.jpg', 'oficina.mp4'].sort());
+  // Las animadas (todo menos los bustos) llevan además su copia AVIF, con la misma versión que el WebP.
+  const light = [...people, ...scenes.map(n => `mesa-${n}`), ...things.map(n => `cosa-${n}`)];
+  assert.deepEqual(readdirSync(join(ROOT, 'assets/elenco')).sort(), [...expected, ...light.map(n => `${n}.avif`), 'oficina.webp', 'oficina.mp4'].sort());
+  for (const n of light) {
+    const v = css.match(new RegExp(`--figura: url\\('\\.\\./assets/elenco/${n}\\.webp\\?v=(\\d+)'\\)`))[1];
+    assert.ok(css.includes(`image-set(url('../assets/elenco/${n}.avif?v=${v}') type('image/avif'), url('../assets/elenco/${n}.webp?v=${v}') type('image/webp'))`), `${n}: falta su AVIF en css/app.css (videos-src/clay/ligeras.py)`);
+    assert.ok(statSync(join(ROOT, 'assets/elenco', `${n}.avif`)).size < statSync(join(ROOT, 'assets/elenco', `${n}.webp`)).size, `${n}: el AVIF no ahorra nada`);
+  }
   for (const f of expected) assert.ok(statSync(join(ROOT, 'assets/elenco', f)).size < 260 * 1024, `${f} pesa demasiado`);
   assert.ok(statSync(join(ROOT, 'assets/elenco/oficina.mp4')).size < 1024 * 1024, 'el video de la portada pesa menos de 1 MB');
 });
