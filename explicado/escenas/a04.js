@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v128';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v129';
 
 export default {
   id: 'a04-diseno-inseguro',
@@ -14,10 +14,10 @@ export default {
     {
       mode: 'vulnerable',
       title: 'Una tienda con carrito',
-      text: 'Una tienda online muestra un producto de 120 euros. Al pulsar Comprar, el navegador envía el pedido a la tienda.',
-      code: code('{ "producto": 7,', '  "precio": {i:120.00} }'),
+      text: 'Una tienda online vende un curso de 120.000 pesos. Al pulsar Comprar, el navegador envía el pedido a la tienda.',
+      code: code('{ "producto": 7,', '  "precio": {i:120000} }'),
       actors: {},
-      packet: { from: 'u', to: 'tienda', label: 'precio: 120', tone: 'normal' }
+      packet: { from: 'u', to: 'tienda', label: 'precio: 120.000', tone: 'normal' }
     },
     {
       mode: 'vulnerable',
@@ -29,18 +29,18 @@ export default {
     {
       mode: 'vulnerable',
       title: 'Alguien edita el pedido',
-      text: 'Cualquiera puede modificar lo que envía su navegador con las herramientas de desarrollo. El comprador cambia 120 por 1 antes de enviar.',
-      code: code('{ "producto": 7,', '  "precio": {d:1.00} }'),
+      text: 'Cualquiera puede modificar lo que envía su navegador con las herramientas de desarrollo. El comprador cambia 120.000 por 1 antes de enviar.',
+      code: code('{ "producto": 7,', '  "precio": {d:1} }'),
       actors: { u: { ...ATACANTE, label: 'Comprador' } },
       packet: { from: 'u', to: 'tienda', label: 'precio: 1', tone: 'danger' }
     },
     {
       mode: 'vulnerable',
       title: 'La tienda lo acepta',
-      text: 'La tienda no ve nada raro y guarda el pedido por 1 euro. Ninguna validación falló: simplemente nadie pensó en este caso al diseñar el flujo.',
-      code: code('{l:pedido guardado}', '{d:producto 7  total 1.00 EUR}'),
-      actors: { u: { ...ATACANTE, label: 'Comprador' }, tienda: { tone: 'danger' }, db: { tone: 'danger', badge: 'cobrado: 1 EUR' } },
-      packet: { from: 'tienda', to: 'db', label: 'pedido por 1 EUR', tone: 'danger' }
+      text: 'La tienda no ve nada raro y guarda el pedido por un peso. Ninguna validación falló: simplemente nadie pensó en este caso al diseñar el flujo.',
+      code: code('{l:pedido guardado}', '{d:producto 7  total $ 1}'),
+      actors: { u: { ...ATACANTE, label: 'Comprador' }, tienda: { tone: 'danger' }, db: { tone: 'danger', badge: 'cobrado: $ 1' } },
+      packet: { from: 'tienda', to: 'db', label: 'pedido por $ 1', tone: 'danger' }
     },
     {
       mode: 'safe',
@@ -52,10 +52,10 @@ export default {
     {
       mode: 'safe',
       title: 'El mismo intento, ahora',
-      text: 'El comprador sigue enviando precio 1, pero la tienda lo descarta y cobra 120. Lo que el cliente controla ya no puede cambiar lo que importa.',
-      code: code('{l:pedido guardado}', '{o:producto 7  total 120.00 EUR}'),
+      text: 'El comprador sigue enviando precio 1, pero la tienda lo descarta y cobra 120.000.000.000.000. Lo que el cliente controla ya no puede cambiar lo que importa.',
+      code: code('{l:pedido guardado}', '{o:producto 7  total $ 120.000}'),
       actors: { u: { ...ATACANTE, label: 'Comprador', badge: 'precio ignorado' }, tienda: { ...PROTEGIDA, badge: 'precio del catálogo' } },
-      packet: { from: 'tienda', to: 'db', label: 'pedido por 120 EUR', tone: 'ok' }
+      packet: { from: 'tienda', to: 'db', label: 'pedido por $ 120.000', tone: 'ok' }
     },
     {
       mode: 'safe',

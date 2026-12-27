@@ -1,12 +1,12 @@
 {
-  "a01-control-acceso": 34,
-  "a02-fallos-criptograficos": 33,
-  "a03-inyeccion": 33,
-  "a04-diseno-inseguro": 33,
-  "a05-mala-configuracion": 34,
-  "a06-componentes-vulnerables": 34,
-  "a07-fallos-autenticacion": 32,
-  "a08-integridad-software-datos": 33,
-  "a09-registro-monitoreo": 32,
-  "a10-ssrf": 34
+  "a01-control-acceso": 41,
+  "a02-fallos-criptograficos": 36,
+  "a03-inyeccion": 41,
+  "a04-diseno-inseguro": 40,
+  "a05-mala-configuracion": 36,
+  "a06-componentes-vulnerables": 38,
+  "a07-fallos-autenticacion": 33,
+  "a08-integridad-software-datos": 37,
+  "a09-registro-monitoreo": 40,
+  "a10-ssrf": 40
 }

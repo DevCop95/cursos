@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v128';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v129';
 
 const AT = "' OR '1'='1' --";
 
@@ -23,10 +23,10 @@ export default {
     {
       mode: 'vulnerable',
       title: 'Un acceso normal',
-      text: 'Ana escribe su nombre y su clave. Los valores caen entre las comillas y la consulta hace lo esperado: buscar a Ana. La base de datos devuelve una fila y Ana entra.',
-      code: code('SELECT * FROM usuarios', "  WHERE nombre = '{i:ana}'", "  AND clave = '{i:x9k2}'"),
-      actors: { u: { label: 'Ana' } },
-      packet: { from: 'u', to: 'app', label: 'ana', tone: 'normal' }
+      text: 'Mai escribe su nombre y su clave. Los valores caen entre las comillas y la consulta hace lo esperado: buscar a Mai. La base de datos devuelve una fila y Mai entra.',
+      code: code('SELECT * FROM usuarios', "  WHERE nombre = '{i:mai}'", "  AND clave = '{i:x9k2}'"),
+      actors: { u: { label: 'Mai' } },
+      packet: { from: 'u', to: 'app', label: 'mai', tone: 'normal' }
     },
     {
       mode: 'vulnerable',
@@ -48,7 +48,7 @@ export default {
       mode: 'vulnerable',
       title: 'La base de datos obedece',
       text: 'Para la base de datos la consulta es válida: la condición se cumple en todas las filas y devuelve la tabla entera. No sabe qué parte escribió el programador y cuál el atacante.',
-      code: code('{l:id  nombre   rol}', '{d:1   admin    administrador}', '{d:2   ana      alumna}', '{d:3   luis     alumno}'),
+      code: code('{l:id  nombre   rol}', '{d:1   admin    administrador}', '{d:2   mai      alumna}', '{d:3   luis     alumno}'),
       actors: { u: ATACANTE, db: { tone: 'danger', badge: 'devuelve todo' } },
       packet: { from: 'db', to: 'app', label: 'todas las filas', tone: 'danger' }
     },

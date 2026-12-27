@@ -1,17 +1,17 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { esc } from '../lib/html.js?v=dev101x-v128';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v128';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v128';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v128';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v128';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v128';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v128';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v128';
-import { isCloudEnabled } from '../config.js?v=dev101x-v128';
-import * as cloud from '../cloud.js?v=dev101x-v128';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v128';
+import { esc } from '../lib/html.js?v=dev101x-v129';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v129';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v129';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v129';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v129';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v129';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v129';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v129';
+import { isCloudEnabled } from '../config.js?v=dev101x-v129';
+import * as cloud from '../cloud.js?v=dev101x-v129';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v129';
 
 const LINE_CLASSES = {
   error: 'text-red-400',

@@ -3,19 +3,19 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v128';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v128';
-import { isCloudEnabled } from '../config.js?v=dev101x-v128';
-import * as cloud from '../cloud.js?v=dev101x-v128';
-import { appState } from '../state.js?v=dev101x-v128';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v128';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v128';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v128';
-import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v128';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v128';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v128';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v128';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v128';
+import { esc } from '../lib/html.js?v=dev101x-v129';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v129';
+import { isCloudEnabled } from '../config.js?v=dev101x-v129';
+import * as cloud from '../cloud.js?v=dev101x-v129';
+import { appState } from '../state.js?v=dev101x-v129';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v129';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v129';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v129';
+import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v129';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v129';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v129';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v129';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v129';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',

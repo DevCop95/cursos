@@ -1,8 +1,8 @@
 /**
  * Búsqueda rápida (Ctrl/Cmd + K) sobre páginas, comandos, lecciones y recursos.
  */
-import { esc, normalize } from './lib/html.js?v=dev101x-v128';
-import { COURSE, NMAP_RESOURCES, PENTESTING_COMMANDS } from './content.js?v=dev101x-v128';
+import { esc, normalize } from './lib/html.js?v=dev101x-v129';
+import { COURSE, NMAP_RESOURCES, PENTESTING_COMMANDS } from './content.js?v=dev101x-v129';
 
 const MAX_RESULTS = 12;
 

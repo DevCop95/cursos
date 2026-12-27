@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v128';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v129';
 
 export default {
   id: 'a01-control-acceso',
@@ -6,7 +6,7 @@ export default {
   title: 'Control de acceso roto',
   blurb: 'Cambiar un número en la dirección basta para leer la factura de otra persona.',
   actors: [
-    { id: 'u', icon: 'human', label: 'Ana' },
+    { id: 'u', icon: 'human', label: 'Mai' },
     { id: 'app', icon: 'server', label: 'Aplicación web' },
     { id: 'db', icon: 'files', label: 'Facturas' }
   ],
@@ -14,7 +14,7 @@ export default {
     {
       mode: 'vulnerable',
       title: 'Una página con facturas',
-      text: 'Ana consulta sus facturas en una web. La dirección de cada una lleva su número: la factura 5 está en /factura/5.',
+      text: 'Mai consulta sus facturas en una web. La dirección de cada una lleva su número: la factura 5 está en /factura/5.',
       code: code('GET /factura/{i:5}'),
       actors: {},
       packet: { from: 'u', to: 'app', label: 'GET /factura/5', tone: 'normal' }
@@ -22,10 +22,10 @@ export default {
     {
       mode: 'vulnerable',
       title: 'La aplicación la entrega',
-      text: 'La aplicación busca la factura 5 y se la enseña a Ana. Hasta aquí, todo normal.',
+      text: 'La aplicación busca la factura 5 y se la enseña a Mai. Hasta aquí, todo normal.',
       code: code('factura = buscar({i:5})', 'devolver factura'),
       actors: {},
-      packet: { from: 'app', to: 'u', label: 'factura 5 (de Ana)', tone: 'normal' }
+      packet: { from: 'app', to: 'u', label: 'factura 5 (de Mai)', tone: 'normal' }
     },
     {
       mode: 'vulnerable',
@@ -47,7 +47,7 @@ export default {
       mode: 'vulnerable',
       title: 'Entrega datos ajenos',
       text: 'La factura 6 es de otro cliente y la aplicación se la entrega. Esto se llama IDOR: referencia directa e insegura a un objeto. Probando números se puede recorrer toda la base.',
-      code: code('{l:factura 6}', '{d:cliente: Luis Pérez}', '{d:importe: 480,00 EUR}'),
+      code: code('{l:factura 6}', '{d:cliente: Luis Pérez}', '{d:importe: $ 480.000}'),
       actors: { u: { ...ATACANTE, label: 'Usuario curioso', badge: 've datos ajenos' }, db: { tone: 'danger' } },
       packet: { from: 'app', to: 'u', label: 'factura de Luis', tone: 'danger' }
     },

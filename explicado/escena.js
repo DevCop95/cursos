@@ -1,5 +1,5 @@
-import { iconSvg } from './icono.js?v=dev101x-v128';
-import { SCENES } from './escenas/index.js?v=dev101x-v128';
+import { iconSvg } from './icono.js?v=dev101x-v129';
+import { SCENES } from './escenas/index.js?v=dev101x-v129';
 
 const $ = id => document.getElementById(id);
 const el = {
@@ -12,7 +12,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Se sube al cambiar los videos: conservan el nombre y la CDN y el navegador los guardan.
-const VERSION_VIDEOS = '?v=2';
+const VERSION_VIDEOS = '?v=3';
 const poster = s => s.video.replace(/\.mp4$/, '.jpg') + VERSION_VIDEOS;
 
 let durations = {};
@@ -23,7 +23,7 @@ function renderHub() {
       <a href="#${s.id}" class="group h-full flex flex-col rounded-2xl border border-line bg-surface hover:border-accent/60 overflow-hidden transition-colors">
         <span class="relative block bg-term" style="aspect-ratio:16/9">
           <img src="${esc(poster(s))}" alt="" width="1280" height="720" loading="lazy" decoding="async" class="w-full h-full object-cover" />
-          <span class="absolute inset-0 flex items-center justify-center"><span class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors">${iconSvg('play', 'w-6 h-6')}</span></span>
+          <span class="absolute left-3 bottom-3"><span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-accent text-white shadow-md group-hover:bg-accent2 transition-colors">${iconSvg('play', 'w-6 h-6')}</span></span>
         </span>
         <span class="flex flex-col gap-1.5 p-4">
           <span class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-accent">${esc(s.code)}</span>${durations[s.id] ? `<span class="font-mono text-[11px] text-muted">${fmt(durations[s.id])}</span>` : ''}</span>
