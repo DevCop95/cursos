@@ -1,4 +1,4 @@
-import { VIDEOS } from './datos.js?v=dev101x-v130';
+import { VIDEOS } from './datos.js?v=dev101x-v131';
 
 const $ = id => document.getElementById(id);
 const el = {

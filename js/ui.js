@@ -1,7 +1,7 @@
 /**
  * Utilidades de interfaz compartidas: toasts, modales y avatar.
  */
-import { safeUrl } from './lib/html.js?v=dev101x-v130';
+import { safeUrl } from './lib/html.js?v=dev101x-v131';
 
 // figure (opcional): 'trofeo' o cualquier objeto .cosa-* de css/app.css, o la ruta del busto de un personaje; se pone de pie
 // sobre el aviso. Si llegan varios avisos seguidos, solo el último la lleva.

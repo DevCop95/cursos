@@ -196,9 +196,16 @@
     }, { passive: true });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startEngine);
-  } else {
+  // El lienzo y su imagen se preparan con el primer movimiento, no al abrir: hasta entonces el fondo es liso igualmente
+  // (css/app.css, .agua) y así no le quita tiempo a la primera pintura.
+  const EVENTS = ['mousemove', 'touchstart'];
+  function wake() {
+    const wrapper = document.getElementById('water-bg-wrapper');
+    if (!wrapper || wrapper.classList.contains('hidden')) return; // con la sesión iniciada no se ve
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    EVENTS.forEach(function (e) { window.removeEventListener(e, wake); });
     startEngine();
+    wrapper.classList.add('agua');
   }
+  EVENTS.forEach(function (e) { window.addEventListener(e, wake, { passive: true }); });
 })();

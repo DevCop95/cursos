@@ -337,7 +337,6 @@ a, button {
   inset: 0;
   width: 100%;
   height: 100%;
-  background-image: url('../assets/mimo-bg.webp');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -352,6 +351,18 @@ a, button {
   height: 100%;
   display: block;
   pointer-events: none;
+  background-color: #f3f0ea; /* el mismo papel que pinta js/water-reveal.js al arrancar */
+}
+/* Desde el primer movimiento del ratón o del dedo */
+.agua #water-bg-image { background-image: url('../assets/mimo-bg.webp'); }
+.agua #waterMaskCanvas { background-color: transparent; }
+
+/* La ruta y el móvil van debajo de la oficina: se calculan al acercarse. El alto es el medido, para que la barra no salte. */
+.portada-corte ~ section { content-visibility: auto; contain-intrinsic-size: auto 907px; }
+.portada-corte + section { contain-intrinsic-size: auto 1844px; }
+@media (min-width: 768px) {
+  .portada-corte ~ section { contain-intrinsic-size: auto 551px; }
+  .portada-corte + section { contain-intrinsic-size: auto 1080px; }
 }
 
 /* Tarjeta Editorial de Login */

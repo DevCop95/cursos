@@ -1,4 +1,4 @@
-import { code, PROTEGIDA } from './ayuda.js?v=dev101x-v130';
+import { code, PROTEGIDA } from './ayuda.js?v=dev101x-v131';
 
 export default {
   id: 'a02-fallos-criptograficos',

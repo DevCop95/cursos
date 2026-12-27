@@ -4,15 +4,15 @@
  *    última cuenta, se ofrece "Continuar como …" con opción de usar otra o de olvidarla.
  *  - Modo local (sin Supabase): botón oficial de Google Identity Services.
  */
-import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v130';
-import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v130';
-import { countLink } from '../cloud.js?v=dev101x-v130';
-import { esc } from '../lib/html.js?v=dev101x-v130';
-import { inAppBrowser, browserUrl, androidIntent } from '../lib/networks.js?v=dev101x-v130';
-import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v130';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v130';
-import { roadmapHtml } from './roadmap.js?v=dev101x-v130';
-import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v130';
+import { CONFIG, isCloudEnabled } from '../config.js?v=dev101x-v131';
+import { prepareNonce, signInWithGoogleCredential, startGoogleLogin, getLastAccount, forgetLastAccount, preloadCloud } from '../auth.js?v=dev101x-v131';
+import { countLink } from '../cloud.js?v=dev101x-v131';
+import { esc } from '../lib/html.js?v=dev101x-v131';
+import { inAppBrowser, browserUrl, androidIntent } from '../lib/networks.js?v=dev101x-v131';
+import { avatarFor, showToast, openModal } from '../ui.js?v=dev101x-v131';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v131';
+import { roadmapHtml } from './roadmap.js?v=dev101x-v131';
+import { isDark, toggleDark, syncThemeButtons } from '../lib/theme.js?v=dev101x-v131';
 
 const GOOGLE_LOGO = `
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -372,7 +372,7 @@ export function renderLogin(container, onSuccess) {
         ${demoTermHtml(season)}
       </section>
 
-      <section class="landing-card w-full rounded-3xl overflow-hidden" aria-labelledby="oficina-titulo">
+      <section class="landing-card portada-corte w-full rounded-3xl overflow-hidden" aria-labelledby="oficina-titulo">
         <div class="oficina">
           <video data-oficina muted loop playsinline disablepictureinpicture preload="none" width="1600" height="688" data-poster="assets/elenco/oficina.webp?v=1" aria-label="El equipo de Dev101x en la oficina, en animación de plastilina: servidores, terminales, café y un virus bajo una campana de cristal"></video>
           <button type="button" class="oficina-pausa hidden" data-oficina-pausa aria-label="Pausar la animación"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span></button>
@@ -404,7 +404,7 @@ export function renderLogin(container, onSuccess) {
         </div>
         <button type="button" class="phone-frame justify-self-center" data-phone-next aria-label="Ver la siguiente pantalla">
           <span class="phone-screen">
-            ${PHONE_SCREENS.map((s, i) => `<img src="${s.img}" alt="${esc(s.alt)}" width="488" height="1055" ${i === 0 ? '' : 'loading="lazy" '}decoding="async" class="phone-shot${i === 0 ? ' is-active' : ''}" data-phone-shot="${i}" />`).join('')}
+            ${PHONE_SCREENS.map((s, i) => `<img src="${s.img}" srcset="${s.img.replace('.webp', '-320.webp')} 320w, ${s.img} 488w" sizes="232px" alt="${esc(s.alt)}" width="488" height="1055" ${i === 0 ? '' : 'loading="lazy" '}decoding="async" class="phone-shot${i === 0 ? ' is-active' : ''}" data-phone-shot="${i}" />`).join('')}
           </span>
         </button>
       </section>
@@ -588,20 +588,21 @@ const DEMO_SCENES = [
   ] }
 ];
 
+// Sin emojis en estas escenas: el primero que aparece obliga a Windows a abrir una fuente de 13 MB y frena la portada.
 // Escena de temporada (truco o trato): salidas inventadas, en la voz del propio producto. Solo en octubre.
 // Máximo 7 líneas: la consola de muestra mide 200 px y en escritorio la octava queda cortada.
-const HALLOWEEN_SCENE = { id: 'halloween', pick: 'Halloween', title: '🎃 Especial Halloween', prompt: '$', steps: [
+const HALLOWEEN_SCENE = { id: 'halloween', pick: 'Halloween', title: 'Especial Halloween', prompt: '$', steps: [
   { cmd: 'nmap -p- mansion-embrujada.local' },
   { out: 'PORT      STATE SERVICE', tone: 'muted' },
   { out: '1031/tcp  open  truco-o-trato' },
   { cmd: 'curl -s mansion-embrujada.local/puerta' },
   { out: '{"estado":"abierta","sustos":13}', tone: 'info' },
-  { out: 'Boo! 👻 puerto embrujado', tone: 'muted' },
+  { out: 'Boo! puerto embrujado', tone: 'muted' },
   { out: '✓ Truco o trato: aprende a defenderte', tone: 'ok' }
 ] };
 
 // Escena de Navidad (del 2 de noviembre al 7 de enero). Mismo límite de 7 líneas; el puerto 1225 es el 25 de diciembre.
-const XMAS_SCENE = { id: 'navidad', pick: 'Navidad', title: '🎄 Especial Navidad', prompt: '$', steps: [
+const XMAS_SCENE = { id: 'navidad', pick: 'Navidad', title: 'Especial Navidad', prompt: '$', steps: [
   { cmd: 'nmap -p- arbol.navidad.local' },
   { out: 'PORT      STATE SERVICE', tone: 'muted' },
   { out: '1225/tcp  open  regalos' },
@@ -612,7 +613,7 @@ const XMAS_SCENE = { id: 'navidad', pick: 'Navidad', title: '🎄 Especial Navid
 ] };
 
 // Fin de año: una tarea de cron para las 00:00 del 1 de enero (los campos «0 0 1 1 *» son esos).
-const newYearScene = () => ({ id: 'fin', pick: 'Fin de año', title: '🎆 Fin de año', prompt: '$', steps: [
+const newYearScene = () => ({ id: 'fin', pick: 'Fin de año', title: 'Fin de año', prompt: '$', steps: [
   { cmd: "date '+%d/%m %H:%M'" },
   { out: yaEsEnero() ? '01/01 00:00' : '31/12 23:59', tone: 'info' },
   { cmd: 'crontab -l' },

@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v130';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v131';
 
 const AT = "' OR '1'='1' --";
 
