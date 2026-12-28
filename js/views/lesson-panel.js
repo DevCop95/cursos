@@ -3,7 +3,7 @@
  * el siguiente paso, las pestañas de fichas por lección y la tarjeta del video. Solo generan HTML; los textos del
  * curso son datos y se escapan aquí.
  */
-import { esc } from '../lib/html.js?v=dev101x-v132';
+import { esc } from '../lib/html.js?v=dev101x-v133';
 
 const TAB_ACTIVE = 'font-bold bg-accent text-white';
 const TAB_IDLE = 'font-semibold bg-white hover:bg-bg2 text-ink border border-line/70';
@@ -63,9 +63,9 @@ export function stepBoxHtml({ title, index, total, text, hint = false, button, i
 }
 
 /** Tarjeta del video. lesson: la lección a la que pertenece esa parte, o null si es el video entero. */
-export function videoCardHtml({ id, action, start = 0, badge = '', lesson = null, author, title }) {
+export function videoCardHtml({ id, action, start = 0, badge = '', lesson = null, author, title, clipLesson = '' }) {
   return `
-    <button type="button" data-action="${action}" data-start="${Number(start) || 0}" class="group w-full bg-surface rounded-2xl border border-line hover:border-accent/60 overflow-hidden text-left transition-colors">
+    <button type="button" data-action="${action}" data-start="${Number(start) || 0}"${clipLesson ? ` data-clip="${esc(clipLesson)}"` : ''} class="group w-full bg-surface rounded-2xl border border-line hover:border-accent/60 overflow-hidden text-left transition-colors">
       <span class="relative block w-full aspect-video bg-term">
         <img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <span class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors">

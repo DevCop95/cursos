@@ -5,8 +5,8 @@
  * La lección de cada ficha (content.explanations) sale de los comandos que piden los pasos. Una ficha de concepto,
  * que no corresponde a un comando, lleva sus lecciones escritas en el contenido: { lessons: ['id', …] }.
  */
-import { computeCourseProgress, isCheckStep } from './course-engine.js?v=dev101x-v132';
-import { splitOutsideQuotes } from './text-tools.js?v=dev101x-v132';
+import { computeCourseProgress, isCheckStep } from './course-engine.js?v=dev101x-v133';
+import { splitOutsideQuotes } from './text-tools.js?v=dev101x-v133';
 
 const unique = list => [...new Set(list)];
 const clean = cmd => String(cmd || '').trim().replace(/\s+/g, ' ').replace(/^(?:\$ |sudo )/i, '').toLowerCase();
@@ -80,10 +80,24 @@ export function courseFocus(content, steps = {}) {
   };
 }
 
-// El video sale en las lecciones que tienen su parte. Si ninguna la tiene, es un video general y está siempre.
+// Un vídeo independiente se guarda aparte para que las versiones anteriores del aula
+// nunca interpreten su minuto como un capítulo de la grabación del curso.
+export function lessonClip(lesson) {
+  const clip = lesson?.clip;
+  if (!clip || typeof clip.id !== 'string' || !/^[\w-]{11}$/.test(clip.id)) return null;
+  if (!Number.isSafeInteger(clip.start) || clip.start < 0) return null;
+  if (![clip.label, clip.author, clip.duration].every(s => typeof s === 'string' && s.trim())) return null;
+  if (!/^(?:\d+:[0-5]\d|\d{1,2}):[0-5]\d$/.test(clip.duration)) return null;
+  const seconds = clip.duration.split(':').reduce((s, n) => s * 60 + Number(n), 0);
+  return clip.start < seconds ? clip : null;
+}
+
+// El botón general sigue dependiendo exclusivamente de los capítulos del curso.
 function videoFocus(content, lessons, lesson, at) {
-  if (!content.video) return { video: null, videoSeen: false };
+  const clip = lessonClip(lesson);
+  if (!content.video) return { video: clip, videoSeen: false };
   const first = lessons.findIndex(l => l.video);
+  if (clip) return { video: clip, videoSeen: first <= at };
   if (first < 0 || !lesson) return { video: { start: 0 }, videoSeen: true };
   return { video: lesson.video || null, videoSeen: first <= at };
 }

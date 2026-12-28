@@ -3,19 +3,19 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v132';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v132';
-import { isCloudEnabled } from '../config.js?v=dev101x-v132';
-import * as cloud from '../cloud.js?v=dev101x-v132';
-import { appState } from '../state.js?v=dev101x-v132';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v132';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v132';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v132';
-import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v132';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber, extraChapterHtml, fmtTime } from './lesson-panel.js?v=dev101x-v132';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v132';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v132';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v132';
+import { esc } from '../lib/html.js?v=dev101x-v133';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v133';
+import { isCloudEnabled } from '../config.js?v=dev101x-v133';
+import * as cloud from '../cloud.js?v=dev101x-v133';
+import { appState } from '../state.js?v=dev101x-v133';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v133';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v133';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v133';
+import { courseFocus, cardToOpen, terminalPlaceholder, lessonClip } from '../lib/course-focus.js?v=dev101x-v133';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber, extraChapterHtml, fmtTime } from './lesson-panel.js?v=dev101x-v133';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v133';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v133';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v133';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -39,7 +39,7 @@ let S = null; // { id, content, steps, lines, state, expl, mode }
 let saveTimer = null;
 let pendingSave = null;
 
-const safeVideoId = id => (/^[\w-]{11}$/.test(String(id || '')) ? id : null);
+const safeVideoId = id => (typeof id === 'string' && /^[\w-]{11}$/.test(id) ? id : null);
 
 // ---------------------------------------------------------------------------
 // Carga y render principal
@@ -459,16 +459,18 @@ function openCardFor(cmd) {
 
 // El video de la lección, en el minuto que toca; en las lecciones que no tienen, nada (queda el botón de arriba).
 function lessonVideoHtml() {
-  const id = safeVideoId(S.content.video && S.content.video.id);
   const { lesson, video } = focusNow();
+  const clip = lessonClip(lesson);
+  const source = clip || S.content.video;
+  const id = safeVideoId(source?.id);
   if (!id || !video) return '';
-  const { author, title, duration } = S.content.video;
+  const { author, title, duration } = source;
   const start = Number(video.start) || 0;
   const card = videoCardHtml({
     id, action: 'c-video', start, author, lesson: video.label ? lesson : null, title: video.label || title,
-    badge: start ? `desde ${fmtTime(start)}` : duration || ''
+    clipLesson: clip ? lesson.id : '', badge: start ? `desde ${fmtTime(start)}` : duration || ''
   }).trim();
-  const extra = extraChapterHtml(video, S.content.video.chapters);
+  const extra = clip ? '' : extraChapterHtml(video, source.chapters);
   return extra ? `<div class="flex flex-col gap-2">${card}${extra}</div>` : card;
 }
 
@@ -853,7 +855,9 @@ export function openCourseLesson(id) {
   if (!lesson) return;
   const done = p.lessonsDone.includes(id);
   const quiz = S.content.quizzes && S.content.quizzes[id];
-  const video = safeVideoId(S.content.video && S.content.video.id);
+  const clip = lessonClip(lesson);
+  const part = clip || lesson.video;
+  const video = safeVideoId((clip || S.content.video)?.id);
   const commands = (lesson.afterAll ? p.lessons.flatMap(l => l.requires) : lesson.requires).filter(s => !isCheckStep(s));
   const uniqueCommands = [...new Set(commands)];
 
@@ -886,19 +890,19 @@ export function openCourseLesson(id) {
             <div><p class="text-[11px] font-mono font-bold text-accent mb-0.5">OBJETIVO</p><p class="text-[13px] text-emerald-950 leading-relaxed">${esc(lesson.objective)}</p></div>
           </div>` : ''}
         ${lesson.summary ? `<p class="text-[13px] leading-relaxed text-ink2">${esc(lesson.summary)}</p>` : ''}
-        ${video && lesson.video ? `
+        ${video && part ? `
           <div class="flex flex-col gap-2">
-          <button type="button" data-action="c-video" data-start="${Number(lesson.video.start) || 0}" class="flex items-center gap-3 p-2.5 rounded-xl border border-line hover:border-accent/60 bg-white text-left transition-colors">
+          <button type="button" data-action="c-video" data-start="${Number(part.start) || 0}"${clip ? ` data-clip="${esc(lesson.id)}"` : ''} class="flex items-center gap-3 p-2.5 rounded-xl border border-line hover:border-accent/60 bg-white text-left transition-colors">
             <span class="relative w-24 aspect-video rounded-lg overflow-hidden bg-term shrink-0">
               <img src="https://i.ytimg.com/vi/${video}/mqdefault.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
               <span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="material-symbols-outlined text-white text-2xl" aria-hidden="true">play_circle</span></span>
             </span>
             <span class="min-w-0">
-              <span class="block text-[11px] font-mono text-muted">Ver en el video · ${fmtTime(Number(lesson.video.start) || 0)}</span>
-              <span class="block text-[13px] font-bold text-ink truncate">${esc(lesson.video.label)}</span>
+              <span class="block text-[11px] font-mono text-muted">${clip ? esc(clip.author) : 'Ver en el video'} · ${fmtTime(Number(part.start) || 0)}</span>
+              <span class="block text-[13px] font-bold text-ink break-words">${esc(part.label)}</span>
             </span>
           </button>
-          ${extraChapterHtml(lesson.video, S.content.video.chapters)}
+          ${clip ? '' : extraChapterHtml(part, S.content.video.chapters)}
           </div>` : ''}
         ${lesson.afterAll && Array.isArray(S.content.final) ? section('Reto final', `
           <p class="text-xs text-ink2">Usa la terminal para encontrar las respuestas. Tienes 3 intentos cada 10 minutos por pregunta.</p>
@@ -945,8 +949,12 @@ export async function submitCourseQuiz(form) {
   }
 }
 
-function videoSrc(start, autoplay) {
-  return `https://www.youtube-nocookie.com/embed/${safeVideoId(S.content.video.id)}?rel=0&start=${Number(start) || 0}${autoplay ? '&autoplay=1' : ''}`;
+function videoSrc(id, start) {
+  return `https://www.youtube-nocookie.com/embed/${safeVideoId(id)}?rel=0&start=${Number(start) || 0}&autoplay=1`;
+}
+
+function watchUrl(id, start) {
+  return `https://www.youtube.com/watch?v=${safeVideoId(id)}&t=${Number(start) || 0}s`;
 }
 
 function chaptersHtml(active) {
@@ -956,23 +964,28 @@ function chaptersHtml(active) {
     </button>`).join('');
 }
 
-export function openCourseVideo(start = 0) {
-  if (!S || !safeVideoId(S.content.video && S.content.video.id)) return;
-  const v = S.content.video;
+export function openCourseVideo(start = 0, clipLesson) {
+  if (!S) return;
+  const v = clipLesson
+    ? lessonClip(S.content.syllabus.flatMap(m => m.lessons).find(l => l.id === clipLesson))
+    : S.content.video;
+  if (!safeVideoId(v?.id)) return;
+  if (clipLesson) start = v.start;
+  const title = clipLesson ? v.label : v.title;
   openDialog({
-    title: v.title,
-    kicker: `VIDEO DE LA CLASE · ${v.author} · ${v.duration}`,
+    title,
+    kicker: `VIDEO DE LA ${clipLesson ? 'LECCIÓN' : 'CLASE'} · ${v.author} · ${v.duration}`,
     size: 'lg',
     body: `
       <div class="flex flex-col gap-4">
         <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-term border border-term-line">
-          <iframe id="c-video" class="absolute inset-0 w-full h-full" src="${videoSrc(start, true)}" title="${esc(v.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <iframe id="c-video" class="absolute inset-0 w-full h-full" src="${videoSrc(v.id, start)}" title="${esc(title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
-        <div>
+        ${!clipLesson && v.chapters?.length ? `<div>
           <h3 class="text-[11px] font-mono font-bold text-muted uppercase tracking-wide mb-1.5">Capítulos</h3>
           <div id="c-chapters" class="grid grid-cols-1 sm:grid-cols-2 gap-0.5">${chaptersHtml(Number(start) || 0)}</div>
-        </div>
-        <p class="text-[11px] text-muted">Video de <strong class="text-ink2">${esc(v.author)}</strong> en YouTube.</p>
+        </div>` : ''}
+        <p class="text-[11px] text-muted">Video de <strong class="text-ink2">${esc(v.author)}</strong> · <a id="c-youtube" class="text-accent underline" href="${esc(watchUrl(v.id, start))}" target="_blank" rel="noopener noreferrer">Abrir en YouTube</a></p>
       </div>`
   });
 }
@@ -980,9 +993,12 @@ export function openCourseVideo(start = 0) {
 export function seekCourseVideo(start) {
   const frame = document.getElementById('c-video');
   if (!frame) return openCourseVideo(start);
-  frame.src = videoSrc(start, true);
   const list = document.getElementById('c-chapters');
-  if (list) list.innerHTML = chaptersHtml(Number(start) || 0);
+  if (!list || !safeVideoId(S?.content.video?.id)) return;
+  frame.src = videoSrc(S.content.video.id, start);
+  list.innerHTML = chaptersHtml(Number(start) || 0);
+  const link = document.getElementById('c-youtube');
+  if (link) link.href = watchUrl(S.content.video.id, start);
 }
 
 export function openCourseCheatSheet() {
