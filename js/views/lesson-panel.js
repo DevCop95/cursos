@@ -3,13 +3,34 @@
  * el siguiente paso, las pestañas de fichas por lección y la tarjeta del video. Solo generan HTML; los textos del
  * curso son datos y se escapan aquí.
  */
-import { esc } from '../lib/html.js?v=dev101x-v131';
+import { esc } from '../lib/html.js?v=dev101x-v132';
 
 const TAB_ACTIVE = 'font-bold bg-accent text-white';
 const TAB_IDLE = 'font-semibold bg-white hover:bg-bg2 text-ink border border-line/70';
 
 /** "2.1 Leer los permisos" → "2.1" */
 export const lessonNumber = lesson => (String((lesson && lesson.title) || '').match(/^\d+(?:\.\d+)*/) || [''])[0];
+
+export function fmtTime(sec) {
+  const hours = Math.floor(sec / 3600);
+  const minutes = Math.floor(sec % 3600 / 60);
+  const pad = n => String(n).padStart(2, '0');
+  return `${hours ? hours + ':' + pad(minutes) : minutes}:${pad(sec % 60)}`;
+}
+
+// El segundo tema puede estar antes del primero. Nunca enviar al inicio por un minuto ausente.
+export function extraChapterHtml(video, chapters) {
+  const extra = video?.also;
+  if (!Number.isSafeInteger(extra?.start) || extra.start < 0 || extra.start === video.start) return '';
+  const chapter = chapters?.find(c => c.start === extra.start);
+  if (!chapter) return '';
+  return `
+    <button type="button" data-action="c-video" data-start="${extra.start}" class="flex w-full items-center gap-2.5 rounded-xl border border-line bg-white p-3 text-left hover:border-accent/60">
+      <span class="material-symbols-outlined text-accent text-lg shrink-0" aria-hidden="true">play_circle</span>
+      <span class="min-w-0 flex-1 break-words text-xs font-bold text-ink">${esc(extra.label || chapter.label)}</span>
+      <span class="shrink-0 font-mono text-xs text-accent">${fmtTime(extra.start)}</span>
+    </button>`;
+}
 
 /**
  * Pestañas de las fichas: las de la lección, las ya vistas y, solo si el alumno la abrió, una de más adelante.

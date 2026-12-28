@@ -3,19 +3,19 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v131';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v131';
-import { isCloudEnabled } from '../config.js?v=dev101x-v131';
-import * as cloud from '../cloud.js?v=dev101x-v131';
-import { appState } from '../state.js?v=dev101x-v131';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v131';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v131';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v131';
-import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v131';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v131';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v131';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v131';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v131';
+import { esc } from '../lib/html.js?v=dev101x-v132';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v132';
+import { isCloudEnabled } from '../config.js?v=dev101x-v132';
+import * as cloud from '../cloud.js?v=dev101x-v132';
+import { appState } from '../state.js?v=dev101x-v132';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v132';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v132';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v132';
+import { courseFocus, cardToOpen, terminalPlaceholder } from '../lib/course-focus.js?v=dev101x-v132';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber, extraChapterHtml, fmtTime } from './lesson-panel.js?v=dev101x-v132';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v132';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v132';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v132';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -40,7 +40,6 @@ let saveTimer = null;
 let pendingSave = null;
 
 const safeVideoId = id => (/^[\w-]{11}$/.test(String(id || '')) ? id : null);
-const fmtTime = sec => `${Math.floor(sec / 3600) ? Math.floor(sec / 3600) + ':' : ''}${String(Math.floor(sec % 3600 / 60)).padStart(Math.floor(sec / 3600) ? 2 : 1, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
 // ---------------------------------------------------------------------------
 // Carga y render principal
@@ -465,10 +464,12 @@ function lessonVideoHtml() {
   if (!id || !video) return '';
   const { author, title, duration } = S.content.video;
   const start = Number(video.start) || 0;
-  return videoCardHtml({
+  const card = videoCardHtml({
     id, action: 'c-video', start, author, lesson: video.label ? lesson : null, title: video.label || title,
     badge: start ? `desde ${fmtTime(start)}` : duration || ''
   }).trim();
+  const extra = extraChapterHtml(video, S.content.video.chapters);
+  return extra ? `<div class="flex flex-col gap-2">${card}${extra}</div>` : card;
 }
 
 // Primera lección del curso inicial: el comando a la vista (sin pistas), para que nadie se quede en blanco.
@@ -886,6 +887,7 @@ export function openCourseLesson(id) {
           </div>` : ''}
         ${lesson.summary ? `<p class="text-[13px] leading-relaxed text-ink2">${esc(lesson.summary)}</p>` : ''}
         ${video && lesson.video ? `
+          <div class="flex flex-col gap-2">
           <button type="button" data-action="c-video" data-start="${Number(lesson.video.start) || 0}" class="flex items-center gap-3 p-2.5 rounded-xl border border-line hover:border-accent/60 bg-white text-left transition-colors">
             <span class="relative w-24 aspect-video rounded-lg overflow-hidden bg-term shrink-0">
               <img src="https://i.ytimg.com/vi/${video}/mqdefault.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
@@ -895,7 +897,9 @@ export function openCourseLesson(id) {
               <span class="block text-[11px] font-mono text-muted">Ver en el video · ${fmtTime(Number(lesson.video.start) || 0)}</span>
               <span class="block text-[13px] font-bold text-ink truncate">${esc(lesson.video.label)}</span>
             </span>
-          </button>` : ''}
+          </button>
+          ${extraChapterHtml(lesson.video, S.content.video.chapters)}
+          </div>` : ''}
         ${lesson.afterAll && Array.isArray(S.content.final) ? section('Reto final', `
           <p class="text-xs text-ink2">Usa la terminal para encontrar las respuestas. Tienes 3 intentos cada 10 minutos por pregunta.</p>
           ${S.content.final.map(f => flagHtml(f, Boolean(S.steps[f.step]))).join('')}`) : ''}

@@ -3,14 +3,14 @@
  * A quien no ha hecho nada en ningún curso le propone la primera lección del curso inicial («Empieza aquí»).
  * Se muestra arriba de Mis cursos y del perfil; no aparece si no hay curso, ya no tiene acceso o lo terminó.
  */
-import { esc } from '../lib/html.js?v=dev101x-v131';
-import { appState } from '../state.js?v=dev101x-v131';
-import { COURSE } from '../content.js?v=dev101x-v131';
-import { isFirstRun, START_COURSE } from '../lib/onboarding.js?v=dev101x-v131';
-import { currentProgress, currentSteps } from '../progress.js?v=dev101x-v131';
-import { fetchCourseContent, fetchCourseProgress } from '../cloud.js?v=dev101x-v131';
-import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v131';
-import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v131';
+import { esc } from '../lib/html.js?v=dev101x-v132';
+import { appState } from '../state.js?v=dev101x-v132';
+import { COURSE } from '../content.js?v=dev101x-v132';
+import { isFirstRun, START_COURSE } from '../lib/onboarding.js?v=dev101x-v132';
+import { currentProgress, currentSteps } from '../progress.js?v=dev101x-v132';
+import { fetchCourseContent, fetchCourseProgress } from '../cloud.js?v=dev101x-v132';
+import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v132';
+import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v132';
 
 const lastCourseKey = () => {
   const s = appState.session || {};

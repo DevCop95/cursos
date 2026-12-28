@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v131';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v132';
 
 export default {
   id: 'a05-mala-configuracion',
