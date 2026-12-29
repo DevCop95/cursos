@@ -3,19 +3,20 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { esc } from '../lib/html.js?v=dev101x-v133';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v133';
-import { isCloudEnabled } from '../config.js?v=dev101x-v133';
-import * as cloud from '../cloud.js?v=dev101x-v133';
-import { appState } from '../state.js?v=dev101x-v133';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v133';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v133';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v133';
-import { courseFocus, cardToOpen, terminalPlaceholder, lessonClip } from '../lib/course-focus.js?v=dev101x-v133';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber, extraChapterHtml, fmtTime } from './lesson-panel.js?v=dev101x-v133';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v133';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v133';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v133';
+import { mountVideo } from './video-player.js?v=dev101x-v134';
+import { esc } from '../lib/html.js?v=dev101x-v134';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v134';
+import { isCloudEnabled } from '../config.js?v=dev101x-v134';
+import * as cloud from '../cloud.js?v=dev101x-v134';
+import { appState } from '../state.js?v=dev101x-v134';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v134';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v134';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v134';
+import { courseFocus, cardToOpen, terminalPlaceholder, lessonClip } from '../lib/course-focus.js?v=dev101x-v134';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber, extraChapterHtml, fmtTime } from './lesson-panel.js?v=dev101x-v134';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v134';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v134';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v134';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -949,14 +950,6 @@ export async function submitCourseQuiz(form) {
   }
 }
 
-function videoSrc(id, start) {
-  return `https://www.youtube-nocookie.com/embed/${safeVideoId(id)}?rel=0&start=${Number(start) || 0}&autoplay=1`;
-}
-
-function watchUrl(id, start) {
-  return `https://www.youtube.com/watch?v=${safeVideoId(id)}&t=${Number(start) || 0}s`;
-}
-
 function chaptersHtml(active) {
   return (S.content.video.chapters || []).map(c => `
     <button type="button" data-action="c-seek" data-start="${Number(c.start) || 0}" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors ${Number(c.start) === active ? 'bg-emerald-100/80 text-accent font-bold' : 'hover:bg-bg text-ink2'}">
@@ -978,27 +971,22 @@ export function openCourseVideo(start = 0, clipLesson) {
     size: 'lg',
     body: `
       <div class="flex flex-col gap-4">
-        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-term border border-term-line">
-          <iframe id="c-video" class="absolute inset-0 w-full h-full" src="${videoSrc(v.id, start)}" title="${esc(title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
+        <div id="lesson-player" class="flex flex-col gap-3"></div>
         ${!clipLesson && v.chapters?.length ? `<div>
           <h3 class="text-[11px] font-mono font-bold text-muted uppercase tracking-wide mb-1.5">Capítulos</h3>
           <div id="c-chapters" class="grid grid-cols-1 sm:grid-cols-2 gap-0.5">${chaptersHtml(Number(start) || 0)}</div>
         </div>` : ''}
-        <p class="text-[11px] text-muted">Video de <strong class="text-ink2">${esc(v.author)}</strong> · <a id="c-youtube" class="text-accent underline" href="${esc(watchUrl(v.id, start))}" target="_blank" rel="noopener noreferrer">Abrir en YouTube</a></p>
       </div>`
   });
+  mountVideo(v.id, title, start, 'c-video');
 }
 
 export function seekCourseVideo(start) {
-  const frame = document.getElementById('c-video');
-  if (!frame) return openCourseVideo(start);
+  if (!document.getElementById('lesson-player')) return openCourseVideo(start);
   const list = document.getElementById('c-chapters');
   if (!list || !safeVideoId(S?.content.video?.id)) return;
-  frame.src = videoSrc(S.content.video.id, start);
+  mountVideo(S.content.video.id, S.content.video.title, start, 'c-video');
   list.innerHTML = chaptersHtml(Number(start) || 0);
-  const link = document.getElementById('c-youtube');
-  if (link) link.href = watchUrl(S.content.video.id, start);
 }
 
 export function openCourseCheatSheet() {

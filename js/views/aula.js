@@ -1,17 +1,18 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { esc } from '../lib/html.js?v=dev101x-v133';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v133';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v133';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v133';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v133';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v133';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v133';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v133';
-import { isCloudEnabled } from '../config.js?v=dev101x-v133';
-import * as cloud from '../cloud.js?v=dev101x-v133';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v133';
+import { mountVideo } from './video-player.js?v=dev101x-v134';
+import { esc } from '../lib/html.js?v=dev101x-v134';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v134';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v134';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v134';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v134';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v134';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v134';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v134';
+import { isCloudEnabled } from '../config.js?v=dev101x-v134';
+import * as cloud from '../cloud.js?v=dev101x-v134';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v134';
 
 const LINE_CLASSES = {
   error: 'text-red-400',
@@ -456,10 +457,6 @@ function fmtTime(sec) {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 
-function videoSrc(start, autoplay) {
-  return `https://www.youtube-nocookie.com/embed/${COURSE_VIDEO.id}?rel=0&start=${start}${autoplay ? '&autoplay=1' : ''}`;
-}
-
 function chapterButtonsHtml(active) {
   return COURSE_VIDEO.chapters.map(c => `
     <button type="button" data-action="video-seek" data-start="${c.start}" aria-pressed="${c.start === active}"
@@ -476,11 +473,7 @@ export function openVideo(start = 0) {
     size: 'lg',
     body: `
       <div class="flex flex-col gap-4">
-        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-term border border-term-line">
-          <iframe id="course-video" class="absolute inset-0 w-full h-full" src="${videoSrc(start, true)}"
-            title="${esc(COURSE_VIDEO.title)}" referrerpolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
+        <div id="lesson-player" class="flex flex-col gap-3"></div>
         <div>
           <h3 class="text-[11px] font-mono font-bold text-muted uppercase tracking-wide mb-1.5">Capítulos</h3>
           <div id="video-chapters" class="grid grid-cols-1 sm:grid-cols-2 gap-0.5">${chapterButtonsHtml(start)}</div>
@@ -488,12 +481,12 @@ export function openVideo(start = 0) {
         <p class="text-[11px] text-muted">Video de <strong class="text-ink2">${esc(COURSE_VIDEO.author)}</strong> en YouTube. Se graba en Kali Linux, pero los comandos de Nmap son los mismos en la consola de Windows.</p>
       </div>`
   });
+  mountVideo(COURSE_VIDEO.id, COURSE_VIDEO.title, start, 'course-video');
 }
 
 export function seekVideo(start) {
-  const frame = document.getElementById('course-video');
-  if (!frame) return openVideo(start);
-  frame.src = videoSrc(start, true);
+  if (!document.getElementById('lesson-player')) return openVideo(start);
+  mountVideo(COURSE_VIDEO.id, COURSE_VIDEO.title, start, 'course-video');
   const list = document.getElementById('video-chapters');
   if (list) list.innerHTML = chapterButtonsHtml(start);
 }

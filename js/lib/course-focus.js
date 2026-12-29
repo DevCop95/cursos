@@ -5,8 +5,8 @@
  * La lección de cada ficha (content.explanations) sale de los comandos que piden los pasos. Una ficha de concepto,
  * que no corresponde a un comando, lleva sus lecciones escritas en el contenido: { lessons: ['id', …] }.
  */
-import { computeCourseProgress, isCheckStep } from './course-engine.js?v=dev101x-v133';
-import { splitOutsideQuotes } from './text-tools.js?v=dev101x-v133';
+import { computeCourseProgress, isCheckStep } from './course-engine.js?v=dev101x-v134';
+import { splitOutsideQuotes } from './text-tools.js?v=dev101x-v134';
 
 const unique = list => [...new Set(list)];
 const clean = cmd => String(cmd || '').trim().replace(/\s+/g, ' ').replace(/^(?:\$ |sudo )/i, '').toLowerCase();
