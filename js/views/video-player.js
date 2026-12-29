@@ -1,5 +1,5 @@
-import { esc } from '../lib/html.js?v=dev101x-v134';
-import { fmtTime } from './lesson-panel.js?v=dev101x-v134';
+import { esc } from '../lib/html.js?v=dev101x-v135';
+import { fmtTime } from './lesson-panel.js?v=dev101x-v135';
 
 const HOST = 'https://www.youtube-nocookie.com';
 
@@ -40,12 +40,15 @@ export function mountVideo(id, title, start, frameId) {
     <p class="text-sm text-ink2" role="status" hidden></p>
     <div class="flex flex-wrap items-center gap-2">
       <a id="c-youtube" class="inline-flex items-center justify-center min-h-10 px-3 py-2 rounded-lg bg-accent hover:bg-accent2 text-white text-xs font-semibold" href="${esc(links.watch)}" target="_blank" rel="noopener noreferrer">Abrir en YouTube · ${stamp}</a>
-      <button type="button" class="min-h-10 px-3 py-2 rounded-lg border border-line text-xs text-ink font-semibold hover:bg-bg" hidden></button>
+      <button type="button" data-retry class="min-h-10 px-3 py-2 rounded-lg border border-line text-xs text-ink font-semibold hover:bg-bg" hidden></button>
+      <button type="button" data-begin class="min-h-10 px-3 py-2 rounded-lg border border-line text-xs text-ink font-semibold hover:bg-bg" hidden>Ver desde 0:00</button>
     </div>`;
   const screen = box.querySelector('[data-screen]');
   const status = box.querySelector('[role=status]');
-  const retry = box.querySelector('button');
-  const direct = box.querySelector('a');
+  const retry = box.querySelector('[data-retry]');
+  const fromStart = box.querySelector('[data-begin]');
+  retry.onclick = () => load(links.second).focus();
+  fromStart.onclick = () => load(0).focus();
 
   function load(second) {
     const frame = document.createElement('iframe');
@@ -56,21 +59,21 @@ export function mountVideo(id, title, start, frameId) {
     frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     frame.allowFullscreen = true;
     frame.src = videoLinks(id, second, location.origin).embed;
-    status.hidden = retry.hidden = true;
+    status.hidden = retry.hidden = fromStart.hidden = true;
     screen.hidden = false;
     const beginning = second === 0 && links.second > 0;
-    retry.textContent = second ? 'Ver en el aula desde 0:00' : 'Reintentar en el aula';
-    retry.onclick = () => { load(0); screen.firstElementChild.focus(); };
 
     function message(text) {
       status.textContent = text;
       status.hidden = false;
     }
-    function offerHelp() {
-      message('Si el vídeo no arranca, puedes abrirlo en YouTube en ' + stamp + '.');
+    function offerHelp(text) {
+      message(text);
+      retry.textContent = links.second ? 'Reintentar en ' + stamp : 'Reintentar en el aula';
       retry.hidden = false;
+      fromStart.hidden = !links.second;
     }
-    const timer = setTimeout(offerHelp, 12000);
+    const timer = setTimeout(() => offerHelp('Si el vídeo no arranca, puedes reintentarlo aquí o abrirlo en YouTube.'), 12000);
     const observer = new MutationObserver(() => { if (!frame.isConnected) stop(); });
     observer.observe(document.getElementById('app-dialog-body'), { childList: true, subtree: true });
     function stop() {
@@ -93,22 +96,27 @@ export function mountVideo(id, title, start, frameId) {
         const focused = document.activeElement === frame;
         screen.hidden = true;
         frame.remove();
-        message('YouTube no ha podido reproducir este vídeo en el aula. El enlace abre el vídeo en ' + stamp + '.');
-        retry.hidden = false;
-        if (focused) direct.focus();
+        offerHelp('YouTube no ha podido reproducir el vídeo. Puedes reintentarlo en el aula o abrirlo en YouTube.');
+        if (focused) retry.focus();
       } else if (signal === 'blocked') {
         clearTimeout(timer);
+        retry.hidden = fromStart.hidden = true;
         message('Pulsa el botón de reproducción del vídeo para empezar.');
       } else if (signal === 'started') {
         clearTimeout(timer);
-        retry.hidden = status.hidden = true;
-        if (beginning) message('Estás viendo el vídeo desde el inicio. La lección empieza en ' + stamp + '.');
+        fromStart.hidden = status.hidden = true;
+        retry.hidden = !beginning;
+        if (beginning) {
+          retry.textContent = 'Ir a ' + stamp;
+          message('Estás viendo el vídeo desde el inicio. La lección empieza en ' + stamp + '.');
+        }
       }
     }
     // Solo se escuchan los avisos del reproductor abierto. Al cambiar de capítulo se crea otro iframe.
     window.addEventListener('message', receive);
     frame.addEventListener('load', () => send({ event: 'listening', id: 1 }));
     screen.replaceChildren(frame);
+    return frame;
   }
 
   load(links.second);

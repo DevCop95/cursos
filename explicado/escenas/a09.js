@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v134';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v135';
 
 export default {
   id: 'a09-registro-monitoreo',
