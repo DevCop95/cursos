@@ -144,37 +144,73 @@ export const LESSON_STUDY = {
   "p1-1": {
     "why": "La ausencia de una respuesta concreta no basta para concluir que el equipo está apagado.",
     "example": "En el caso del aula distingue las respuestas recibidas de los tiempos de espera.",
-    "mistake": "Una pérdida de mensajes admite varias explicaciones."
+    "mistake": "Una pérdida de mensajes admite varias explicaciones.",
+    "choices": {
+      "a": "Un equipo encendido también puede guardar silencio. La ausencia de respuesta no demuestra que esté apagado.",
+      "b": "Una política de red puede limitar la respuesta a ciertos mensajes sin interrumpir otros servicios.",
+      "c": "Una prueba sin respuesta no demuestra que toda la red haya dejado de existir.",
+      "d": "Reiniciar es una acción, no una conclusión que puedas deducir de esta observación."
+    }
   },
   "p1-2": {
     "why": "La tabla local contiene conexiones, direcciones, puertos y referencias a procesos. Cada fila describe un estado.",
     "example": "Distingue la dirección local de la remota y el PID del programa.",
-    "mistake": "Los números de puerto y de proceso representan cosas distintas."
+    "mistake": "Los números de puerto y de proceso representan cosas distintas.",
+    "choices": {
+      "a": "Los saltos describen el camino entre equipos. La tabla local describe conexiones del propio equipo.",
+      "b": "Una dirección local puede ser privada y diferir de la que se ve desde Internet.",
+      "c": "Cada fila relaciona una conexión o una escucha con el proceso local correspondiente.",
+      "d": "Una cuenta del dominio identifica a un usuario. El PID de la tabla identifica un proceso."
+    }
   },
   "p1-3": {
     "why": "La identidad de una cuenta y los privilegios disponibles en su sesión son conceptos distintos.",
     "example": "Observa el nombre y el estado de cada privilegio en la sesión simulada.",
-    "mistake": "Una capacidad enumerada no tiene por qué estar activa."
+    "mistake": "Una capacidad enumerada no tiene por qué estar activa.",
+    "choices": {
+      "a": "Los privilegios describen las operaciones permitidas a la sesión actual.",
+      "b": "Una consulta de identidad no modifica las credenciales de la cuenta.",
+      "c": "Los puertos son datos de red. Los privilegios pertenecen a una sesión de usuario.",
+      "d": "Consultar los permisos no concede otros nuevos. Piensa en la diferencia entre leer y modificar."
+    }
   },
   "p2-1": {
     "why": "La falta de evidencia concluyente no equivale a un rechazo explícito.",
     "example": "Distingue una observación confirmada de un estado incierto.",
-    "mistake": "No describas como demostrado lo que la observación deja sin resolver."
+    "mistake": "No describas como demostrado lo que la observación deja sin resolver.",
+    "choices": {
+      "a": "Para afirmar que está abierto hace falta una observación concluyente. Un resultado incierto no demuestra disponibilidad.",
+      "b": "Una respuesta de rechazo es distinta de no poder determinar el estado.",
+      "c": "Una política de filtrado puede impedir que se determine el estado real.",
+      "d": "La visibilidad de un servicio y la existencia de un fallo de seguridad son cuestiones diferentes."
+    }
   },
   "p2-2": {
     "why": "Comprobar disponibilidad y describir las aplicaciones de un equipo responden a preguntas distintas.",
     "example": "Separa las observaciones sobre conectividad de las relativas al software.",
-    "mistake": "Revisa qué se intenta averiguar antes de interpretar los resultados."
+    "mistake": "Revisa qué se intenta averiguar antes de interpretar los resultados.",
+    "choices": {
+      "a": "La versión de una aplicación describe software. La pregunta se refiere a una comprobación de conectividad.",
+      "b": "La comprobación de disponibilidad y la disponibilidad real son conceptos diferentes.",
+      "c": "La plataforma de un equipo es independiente de que responda a una prueba de conectividad.",
+      "d": "El conjunto de puertos y la comprobación inicial de disponibilidad son aspectos distintos."
+    }
   },
   "p2-3": {
     "why": "El sistema operativo pertenece al equipo. La versión de una aplicación pertenece al servicio.",
     "example": "En un inventario separa la plataforma del software que se ejecuta en ella.",
-    "mistake": "Un mismo programa puede funcionar en varios sistemas operativos."
+    "mistake": "Un mismo programa puede funcionar en varios sistemas operativos.",
+    "choices": {
+      "a": "La versión de una aplicación puede ser la misma en dos sistemas operativos distintos.",
+      "b": "La respuesta a una prueba de conectividad no identifica la plataforma instalada.",
+      "c": "La plataforma del equipo y las versiones de los programas pertenecen a niveles diferentes del inventario.",
+      "d": "Saber que un equipo está disponible no identifica su sistema operativo ni su edición."
+    }
   },
   "p3-1": {
     "choices": {
       "a": "Content-Type describe el formato de la respuesta, por ejemplo text/html. El formato no identifica al programa que la envió.",
-      "b": "Cada cabecera tiene una función distinta. Revisa los datos que proporciona el servidor.",
+      "b": "Una cabecera que identifica el software puede omitirse o personalizarse.",
       "c": "Date indica cuándo se generó la respuesta. La fecha no identifica al programa que la produjo.",
       "d": "Accept describe los formatos que prefiere recibir el cliente. La pregunta se refiere a la aplicación que responde."
     },
@@ -185,17 +221,35 @@ export const LESSON_STUDY = {
   "p3-2": {
     "why": "La exposición de recursos compartidos requiere revisar el acceso y los permisos. El volumen de tráfico es otra cuestión.",
     "example": "Diferencia recursos compartidos y permisos en el informe del ejercicio.",
-    "mistake": "La disponibilidad de un servicio no confirma por sí sola un fallo de seguridad."
+    "mistake": "La disponibilidad de un servicio no confirma por sí sola un fallo de seguridad.",
+    "choices": {
+      "a": "El riesgo depende de quién puede acceder a los recursos compartidos y con qué permisos.",
+      "b": "La lentitud es una cuestión de rendimiento. Aquí se evalúa quién puede acceder a recursos compartidos.",
+      "c": "El volumen de datos no indica qué personas tienen permiso para leer los archivos.",
+      "d": "Un servicio habitual también necesita controles de acceso. Que sea común no garantiza una configuración segura."
+    }
   },
   "p3-3": {
     "why": "El escritorio remoto y los archivos compartidos tienen finalidades distintas. Los valores predeterminados pueden variar con la configuración.",
     "example": "Separa el nombre de la función de la aplicación que la ofrece.",
-    "mistake": "Evita deducir el estado de seguridad a partir de un número aislado."
+    "mistake": "Evita deducir el estado de seguridad a partir de un número aislado.",
+    "choices": {
+      "a": "El valor elegido se suele asociar a SSH. Una sesión de terminal y un escritorio gráfico son servicios distintos.",
+      "b": "Esta cifra se asocia con la compartición de archivos mediante SMB, una función distinta del escritorio remoto.",
+      "c": "El valor convencional de un servicio puede cambiarse en la configuración del equipo.",
+      "d": "Ese número se utiliza a menudo para aplicaciones web. Una página web y una sesión de escritorio remoto no son equivalentes."
+    }
   },
   "p4-1": {
     "why": "La disponibilidad general y el éxito de una conexión concreta son comprobaciones distintas.",
     "example": "Distingue el resultado de la conexión del nombre del equipo.",
-    "mistake": "Un nombre resuelto no confirma por sí solo que la conexión haya tenido éxito."
+    "mistake": "Un nombre resuelto no confirma por sí solo que la conexión haya tenido éxito.",
+    "choices": {
+      "a": "Una respuesta a ping indica conectividad de un tipo concreto. No confirma por sí sola que una conexión TCP se haya establecido.",
+      "b": "RemoteAddress identifica la dirección del otro equipo, independientemente de si la conexión tuvo éxito.",
+      "c": "InterfaceAlias identifica la interfaz de red local utilizada. El nombre de la interfaz no informa del resultado.",
+      "d": "Un resultado booleano se refiere a la comprobación concreta que nombra el campo."
+    }
   }
 };
 

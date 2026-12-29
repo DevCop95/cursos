@@ -1,19 +1,19 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { mountVideo } from './video-player.js?v=dev101x-v136';
-import { esc } from '../lib/html.js?v=dev101x-v136';
-import { glossaryHtml, practiceHelp, recapHtml, wrongFeedback } from '../lib/study.js?v=dev101x-v136';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v136';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v136';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, LESSON_STUDY, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v136';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v136';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v136';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v136';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v136';
-import { isCloudEnabled } from '../config.js?v=dev101x-v136';
-import * as cloud from '../cloud.js?v=dev101x-v136';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v136';
+import { mountVideo } from './video-player.js?v=dev101x-v137';
+import { esc } from '../lib/html.js?v=dev101x-v137';
+import { glossaryHtml, practiceHelp, recapHtml, wrongFeedback } from '../lib/study.js?v=dev101x-v137';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v137';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v137';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, LESSON_STUDY, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v137';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v137';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v137';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v137';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v137';
+import { isCloudEnabled } from '../config.js?v=dev101x-v137';
+import * as cloud from '../cloud.js?v=dev101x-v137';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v137';
 
 const LINE_CLASSES = {
   error: 'text-red-400',

@@ -33,6 +33,17 @@ test('repaso sin formularios ni texto sin escapar y solo al final del módulo', 
 
 test('todas las lecciones ordinarias del aula pública tienen ayuda y cada módulo tiene un repaso', () => {
   assert.deepEqual(Object.keys(LESSON_STUDY).sort(), Object.keys(QUIZZES).sort());
+  for (const [id, quiz] of Object.entries(QUIZZES)) {
+    const aid = LESSON_STUDY[id];
+    const keys = quiz.options.map(([value]) => value);
+    assert.deepEqual(Object.keys(aid.choices).sort(), keys.slice().sort(), id);
+    const messages = keys.map(key => wrongFeedback(1, aid, key));
+    assert.equal(new Set(messages).size, keys.length, id);
+    for (const key of keys) {
+      assert.ok(aid.choices[key]?.trim(), id);
+      assert.ok(wrongFeedback(0, aid, key).includes(aid.choices[key]), id);
+    }
+  }
   for (const m of COURSE.syllabus) {
     const cards = m.lessons.map(l => recapHtml(COURSE.syllabus, l.id, LESSON_STUDY, QUIZZES));
     assert.equal(cards.filter(Boolean).length, 1);

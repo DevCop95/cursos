@@ -1,4 +1,4 @@
-import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v136';
+import { code, ATACANTE, PROTEGIDA } from './ayuda.js?v=dev101x-v137';
 
 export default {
   id: 'a01-control-acceso',
