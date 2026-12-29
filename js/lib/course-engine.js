@@ -9,7 +9,7 @@
  *    (tuberías, otras opciones, rutas relativas…) y, si no puede, explica por qué.
  *  - computeCourseProgress(): misma regla que private.rebuild_course_progress() en Supabase.
  */
-import { runLine, explain } from './lab-shell.js?v=dev101x-v137';
+import { runLine, explain } from './lab-shell.js?v=dev101x-v138';
 
 export const isCheckStep = step => /^(q|f)-/.test(step);
 
