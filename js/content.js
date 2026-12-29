@@ -139,7 +139,67 @@ export const LESSON_DETAILS = {
   }
 };
 
-// Pregunta de comprobación de cada lección. La respuesta correcta NO está aquí: la valida el servidor.
+// Apoyo para el aula y repasos de conceptos, sin claves de corrección.
+export const LESSON_STUDY = {
+  "p1-1": {
+    "why": "La ausencia de una respuesta concreta no basta para concluir que el equipo está apagado.",
+    "example": "En el caso del aula distingue las respuestas recibidas de los tiempos de espera.",
+    "mistake": "Una pérdida de mensajes admite varias explicaciones."
+  },
+  "p1-2": {
+    "why": "La tabla local contiene conexiones, direcciones, puertos y referencias a procesos. Cada fila describe un estado.",
+    "example": "Distingue la dirección local de la remota y el PID del programa.",
+    "mistake": "Los números de puerto y de proceso representan cosas distintas."
+  },
+  "p1-3": {
+    "why": "La identidad de una cuenta y los privilegios disponibles en su sesión son conceptos distintos.",
+    "example": "Observa el nombre y el estado de cada privilegio en la sesión simulada.",
+    "mistake": "Una capacidad enumerada no tiene por qué estar activa."
+  },
+  "p2-1": {
+    "why": "La falta de evidencia concluyente no equivale a un rechazo explícito.",
+    "example": "Distingue una observación confirmada de un estado incierto.",
+    "mistake": "No describas como demostrado lo que la observación deja sin resolver."
+  },
+  "p2-2": {
+    "why": "Comprobar disponibilidad y describir las aplicaciones de un equipo responden a preguntas distintas.",
+    "example": "Separa las observaciones sobre conectividad de las relativas al software.",
+    "mistake": "Revisa qué se intenta averiguar antes de interpretar los resultados."
+  },
+  "p2-3": {
+    "why": "El sistema operativo pertenece al equipo. La versión de una aplicación pertenece al servicio.",
+    "example": "En un inventario separa la plataforma del software que se ejecuta en ella.",
+    "mistake": "Un mismo programa puede funcionar en varios sistemas operativos."
+  },
+  "p3-1": {
+    "choices": {
+      "a": "Content-Type describe el formato de la respuesta, por ejemplo text/html. El formato no identifica al programa que la envió.",
+      "b": "Cada cabecera tiene una función distinta. Revisa los datos que proporciona el servidor.",
+      "c": "Date indica cuándo se generó la respuesta. La fecha no identifica al programa que la produjo.",
+      "d": "Accept describe los formatos que prefiere recibir el cliente. La pregunta se refiere a la aplicación que responde."
+    },
+    "why": "Una cabecera puede describir el tipo de contenido, la fecha o el programa que responde. Son propiedades independientes.",
+    "example": "En una respuesta HTTP, texto HTML describe el formato del documento y no la aplicación que lo produjo.",
+    "mistake": "No confundas los formatos que acepta el cliente con los datos del servidor."
+  },
+  "p3-2": {
+    "why": "La exposición de recursos compartidos requiere revisar el acceso y los permisos. El volumen de tráfico es otra cuestión.",
+    "example": "Diferencia recursos compartidos y permisos en el informe del ejercicio.",
+    "mistake": "La disponibilidad de un servicio no confirma por sí sola un fallo de seguridad."
+  },
+  "p3-3": {
+    "why": "El escritorio remoto y los archivos compartidos tienen finalidades distintas. Los valores predeterminados pueden variar con la configuración.",
+    "example": "Separa el nombre de la función de la aplicación que la ofrece.",
+    "mistake": "Evita deducir el estado de seguridad a partir de un número aislado."
+  },
+  "p4-1": {
+    "why": "La disponibilidad general y el éxito de una conexión concreta son comprobaciones distintas.",
+    "example": "Distingue el resultado de la conexión del nombre del equipo.",
+    "mistake": "Un nombre resuelto no confirma por sí solo que la conexión haya tenido éxito."
+  }
+};
+
+// Preguntas de cada lección. La respuesta correcta la valida el servidor.
 export const QUIZZES = {
   'p1-1': { step: 'q-p1-1', question: 'Haces ping al objetivo y no responde. ¿Qué puedes concluir?', options: [
     ['a', 'Que el equipo está apagado.'],

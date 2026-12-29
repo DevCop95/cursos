@@ -3,20 +3,21 @@
  * El contenido solo llega si el servidor concede acceso (RLS). Todo el texto del curso es dato:
  * se escapa siempre con esc(). El progreso y las respuestas los valida el servidor.
  */
-import { mountVideo } from './video-player.js?v=dev101x-v135';
-import { esc } from '../lib/html.js?v=dev101x-v135';
-import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v135';
-import { isCloudEnabled } from '../config.js?v=dev101x-v135';
-import * as cloud from '../cloud.js?v=dev101x-v135';
-import { appState } from '../state.js?v=dev101x-v135';
-import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v135';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v135';
-import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v135';
-import { courseFocus, cardToOpen, terminalPlaceholder, lessonClip } from '../lib/course-focus.js?v=dev101x-v135';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber, extraChapterHtml, fmtTime } from './lesson-panel.js?v=dev101x-v135';
-import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v135';
-import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v135';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v135';
+import { mountVideo } from './video-player.js?v=dev101x-v136';
+import { esc } from '../lib/html.js?v=dev101x-v136';
+import { showToast, openDialog, closeModal } from '../ui.js?v=dev101x-v136';
+import { isCloudEnabled } from '../config.js?v=dev101x-v136';
+import * as cloud from '../cloud.js?v=dev101x-v136';
+import { appState } from '../state.js?v=dev101x-v136';
+import { guidedCommand } from '../lib/onboarding.js?v=dev101x-v136';
+import { glossaryHtml, practiceHelp, recapHtml, wrongFeedback } from '../lib/study.js?v=dev101x-v136';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v136';
+import { runCourseCommand, computeCourseProgress, pendingCourseSteps, isCheckStep, initialCourseState, promptFor, realCourseSteps, realCourseValues } from '../lib/course-engine.js?v=dev101x-v136';
+import { courseFocus, cardToOpen, terminalPlaceholder, lessonClip } from '../lib/course-focus.js?v=dev101x-v136';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber, extraChapterHtml, fmtTime } from './lesson-panel.js?v=dev101x-v136';
+import { openNetLab, refreshNetLabTasks, drawTopology, currentNet, resetNetLab } from './net-lab.js?v=dev101x-v136';
+import { createNetwork, importNetState } from '../lib/netsim.js?v=dev101x-v136';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v136';
 
 const LINE_CLASSES = {
   error: 'text-red-400', cmd: 'text-emerald-400 font-bold', info: 'text-sky-300', slate: 'text-slate-400',
@@ -320,6 +321,7 @@ export function openCourseNetLab(device, prefill) {
     select: device || (p.nextLesson && firstDeviceOf(p.nextLesson)) || undefined,
     prefill,
     tasks: netTasks,
+    errorTip: () => S?.id === id ? S.content.study?.[focusNow().lesson?.id]?.mistake : '',
     extra: netExtra,
     onExtra: lessonId => { if (lessonId) openCourseLesson(lessonId); },
     onEvent: onNetEvent,
@@ -496,12 +498,13 @@ function nextStepHtml() {
   const { lesson, step, index, total } = focusNow();
   if (step && !isCheckStep(step)) {
     const info = S.content.steps[step] || {};
-    return stepBoxHtml({ title: 'Siguiente paso', index, total, text: info.concept || '', hint: true, button: 'Pista', icon: 'lightbulb', attrs: { action: 'c-hint', step } });
+    const extra = S.content.study?.[lesson.id]?.guide?.[step];
+    return stepBoxHtml({ title: 'Siguiente paso', index, total, text: [info.concept, extra].filter(Boolean).join(' '), hint: true, button: 'Pista', icon: 'lightbulb', attrs: { action: 'c-hint', step } });
   }
   const open = { icon: 'quiz', index, total, attrs: { action: 'c-lesson', id: lesson.id } };
   return lesson.afterAll
     ? stepBoxHtml({ ...open, title: 'Resuelve el reto final', text: 'Usa el laboratorio para encontrar las respuestas.', button: 'Abrir el reto' })
-    : stepBoxHtml({ ...open, title: 'Responde la pregunta de la lección', text: 'Con la pregunta se completa la lección.', button: 'Responder' });
+    : stepBoxHtml({ ...open, title: 'Responde la pregunta de la lección', text: 'Ya hiciste la práctica. Pulsa «Responder» para completar la lección.', button: 'Responder' });
 }
 
 // Pone al día todo lo que depende de por dónde va el alumno. Con openCard, abre también la ficha que toca.
@@ -641,6 +644,8 @@ export function runCourseCmd(raw) {
     return;
   }
   const r = runCourseCommand(S.content.terminal, cmd, S.state, terminalOptions());
+  const tip = S.content.study?.[focusNow().lesson?.id]?.mistake;
+  if (tip && r.lines.some(l => l.type === 'error')) r.lines.push({ type: 'hint', text: tip });
   if (r.clear) { S.lines = []; renderScreen(); scheduleSave(); return; }
   S.state = r.state;
   S.lines.push({ text: prompt + cmd, type: 'cmd' }, ...r.lines);
@@ -718,6 +723,8 @@ function onLinuxMessage(e) {
     root: /^[0-9a-f]{40}$/.test(String(st.root || '')) ? st.root : ''
   };
   openCardFor(state.cmd);
+  const tip = S.content.study?.[focusNow().lesson?.id]?.mistake;
+  if (state.rc > 0 && tip) showToast(tip, 'info');
   recordFreshSteps(realCourseSteps(S.content.terminal.real, state, S.steps));
   realCourseValues(S.content.terminal.realValues, state).forEach(({ key: k, value }) => {
     const id = `${S.id}:${k}`;
@@ -828,7 +835,7 @@ function quizHtml(quiz, done) {
         <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-line hover:border-accent/60 bg-white cursor-pointer text-[13px] has-[:checked]:border-accent has-[:checked]:bg-emerald-50/60">
           <input type="radio" name="answer" value="${esc(value)}" required class="accent-accent mt-0.5" /><span>${esc(label)}</span>
         </label>`).join('')}
-      <div class="flex items-center gap-3 pt-1">
+      <div class="flex flex-col items-start gap-2 pt-1">
         <button type="submit" class="h-9 px-4 rounded-xl bg-accent hover:bg-accent2 text-white text-xs font-semibold">Comprobar</button>
         <p data-quiz-result class="text-xs" role="status"></p>
       </div>
@@ -891,6 +898,7 @@ export function openCourseLesson(id) {
             <div><p class="text-[11px] font-mono font-bold text-accent mb-0.5">OBJETIVO</p><p class="text-[13px] text-emerald-950 leading-relaxed">${esc(lesson.objective)}</p></div>
           </div>` : ''}
         ${lesson.summary ? `<p class="text-[13px] leading-relaxed text-ink2">${esc(lesson.summary)}</p>` : ''}
+        ${glossaryHtml(lesson, quiz)}
         ${video && part ? `
           <div class="flex flex-col gap-2">
           <button type="button" data-action="c-video" data-start="${Number(part.start) || 0}"${clip ? ` data-clip="${esc(lesson.id)}"` : ''} class="flex items-center gap-3 p-2.5 rounded-xl border border-line hover:border-accent/60 bg-white text-left transition-colors">
@@ -911,7 +919,9 @@ export function openCourseLesson(id) {
         ${uniqueCommands.length ? (lesson.afterAll
           ? `<details class="rounded-xl border border-line bg-white/60"><summary class="list-none cursor-pointer p-3 text-[11px] font-mono font-bold text-muted uppercase tracking-wide select-none">Repaso: todos los comandos</summary><ul class="flex flex-col gap-2.5 px-3 pb-3">${practice}</ul></details>`
           : section('Práctica en la terminal', `<ul class="flex flex-col gap-2.5">${practice}</ul>`)) : ''}
+        ${practiceHelp(S.content.study?.[id])}
         ${quiz ? section('Comprueba lo aprendido', quizHtml(quiz, Boolean(S.steps[quiz.step]))) : ''}
+        ${recapHtml(S.content.syllabus, id, S.content.study, S.content.quizzes)}
         ${section('Mis notas', `
           <textarea data-note="${esc(id)}" maxlength="4000" rows="3" placeholder="Apuntes personales de esta lección (solo los ves tú)…" class="w-full p-3 rounded-xl border border-line bg-white text-[13px] outline-none focus:border-accent resize-y"></textarea>
           <p data-note-status class="text-[11px] text-muted font-mono h-4"></p>`)}
@@ -926,6 +936,7 @@ export async function submitCourseQuiz(form) {
   const step = form.dataset.step;
   const input = form.querySelector('[name="answer"]:checked') || form.querySelector('input[name="answer"][type="text"]');
   const answer = input ? input.value.trim() : '';
+  const aid = S.content.study?.[form.closest('[data-c-lesson]')?.dataset.cLesson];
   const out = form.querySelector('[data-quiz-result]');
   if (!answer) return;
   const button = form.querySelector('button[type="submit"]');
@@ -934,7 +945,7 @@ export async function submitCourseQuiz(form) {
     const res = await cloud.answerCourseQuiz(S.id, step, answer);
     if (!res || !res.correct) {
       const left = res && typeof res.remaining === 'number' ? res.remaining : null;
-      if (out) showWrongAnswer(out, left === 0 ? 'Incorrecto. Sin intentos: repasa la lección y vuelve en unos minutos.' : `Incorrecto. Te quedan ${left ?? 'algunos'} intentos.`);
+      if (out) showWrongAnswer(out, wrongFeedback(left, aid, answer, input.type === 'text'));
       return;
     }
     const before = computeCourseProgress(S.content, S.steps).lessonsDone.length;

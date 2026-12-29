@@ -53,10 +53,10 @@ export function castCheer() {
 
 /** Respuesta equivocada: el aviso con el pato de goma al lado (al que se le explica el problema en voz alta). */
 export function showWrongAnswer(out, message) {
-  out.className = 'text-xs text-rose-700 flex items-center gap-1.5';
+  out.className = 'text-[13px] leading-relaxed text-ink flex items-start gap-2 rounded-xl bg-bg p-3 break-words';
   out.textContent = message;
   const duck = document.createElement('span');
-  duck.className = 'cosa cosa-pato cosa-mini';
+  duck.className = 'cosa cosa-pato cosa-mini shrink-0';
   duck.setAttribute('aria-hidden', 'true');
   out.prepend(duck);
 }

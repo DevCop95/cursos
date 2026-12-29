@@ -1,18 +1,19 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { mountVideo } from './video-player.js?v=dev101x-v135';
-import { esc } from '../lib/html.js?v=dev101x-v135';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v135';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v135';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v135';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v135';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v135';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v135';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v135';
-import { isCloudEnabled } from '../config.js?v=dev101x-v135';
-import * as cloud from '../cloud.js?v=dev101x-v135';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v135';
+import { mountVideo } from './video-player.js?v=dev101x-v136';
+import { esc } from '../lib/html.js?v=dev101x-v136';
+import { glossaryHtml, practiceHelp, recapHtml, wrongFeedback } from '../lib/study.js?v=dev101x-v136';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v136';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v136';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, LESSON_STUDY, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v136';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v136';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v136';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v136';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v136';
+import { isCloudEnabled } from '../config.js?v=dev101x-v136';
+import * as cloud from '../cloud.js?v=dev101x-v136';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v136';
 
 const LINE_CLASSES = {
   error: 'text-red-400',
@@ -130,6 +131,10 @@ export function executeCommand(raw) {
   const out = [{ text: PROMPT + cmd, type: 'cmd' }];
   if (result.showProgress) out.push(...progressLines());
   else out.push(...result.lines);
+  if (out.some(line => line.type === 'error')) {
+    const tip = LESSON_STUDY[lessonFocus(currentSteps()).lesson?.id]?.mistake;
+    if (tip) out.push({ type: 'hint', text: tip });
+  }
 
   if (result.steps.length) {
     const rec = recordSteps(result.steps);
@@ -506,7 +511,7 @@ function quizHtml(quiz, done) {
           <input type="radio" name="answer" value="${esc(value)}" required class="accent-accent mt-0.5" />
           <span>${esc(label)}</span>
         </label>`).join('')}
-      <div class="flex items-center gap-3 pt-1">
+      <div class="flex flex-col items-start gap-2 pt-1">
         <button type="submit" class="h-9 px-4 rounded-xl bg-accent hover:bg-accent2 text-white text-xs font-semibold">Comprobar</button>
         <p data-quiz-result class="text-xs" role="status"></p>
       </div>
@@ -572,6 +577,7 @@ export function openLesson(id) {
             <div><p class="text-[11px] font-mono font-bold text-accent mb-0.5">OBJETIVO</p><p class="text-[13px] text-emerald-950 leading-relaxed">${esc(detail.objective)}</p></div>
           </div>` : ''}
         ${detail.summary ? `<p class="text-[13px] leading-relaxed text-ink2">${esc(detail.summary)}</p>` : ''}
+        ${glossaryHtml({ ...lesson, ...detail }, quiz)}
         ${detail.video ? `
           <button type="button" data-action="open-video" data-start="${detail.video.start}" class="flex items-center gap-3 p-2.5 rounded-xl border border-line hover:border-accent/60 bg-white text-left transition-colors">
             <span class="relative w-24 aspect-video rounded-lg overflow-hidden bg-term shrink-0">
@@ -592,7 +598,9 @@ export function openLesson(id) {
               <ul class="flex flex-col gap-2.5 px-3 pb-3">${practice}</ul>
             </details>`
           : section('Práctica en la consola', `<ul class="flex flex-col gap-2.5">${practice}</ul>`)}
+        ${practiceHelp(LESSON_STUDY[id])}
         ${quiz ? section('Comprueba lo aprendido', quizHtml(quiz, Boolean(steps[quiz.step]))) : ''}
+        ${recapHtml(COURSE.syllabus, id, LESSON_STUDY, QUIZZES)}
         ${isCloudEnabled() ? section('Mis notas', `
           <textarea data-note="${esc(id)}" maxlength="4000" rows="3" placeholder="Apuntes personales de esta lección (solo los ves tú)…" class="w-full p-3 rounded-xl border border-line bg-white text-[13px] outline-none focus:border-accent resize-y"></textarea>
           <p data-note-status class="text-[11px] text-muted font-mono h-4"></p>`) : ''}
@@ -616,7 +624,8 @@ export async function submitQuiz(form) {
     const res = await cloud.answerQuiz(step, answer);
     if (!res || !res.correct) {
       const left = res && typeof res.remaining === 'number' ? res.remaining : null;
-      if (out) showWrongAnswer(out, left === 0 ? 'Incorrecto. Sin intentos: repasa la lección y vuelve en unos minutos.' : `Incorrecto. Te quedan ${left ?? 'algunos'} intentos.`);
+      const aid = LESSON_STUDY[form.closest('[data-lesson]')?.dataset.lesson];
+      if (out) showWrongAnswer(out, wrongFeedback(left, aid, answer, input.type === 'text'));
       return;
     }
     const rec = applyServerSteps(res.steps);
