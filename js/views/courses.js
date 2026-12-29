@@ -1,21 +1,21 @@
 /**
  * Vistas: Mis Cursos y Catálogo.
  */
-import { esc } from '../lib/html.js?v=dev101x-v138';
-import { courseBust } from '../lib/course-cast.js?v=dev101x-v138';
-import { appState } from '../state.js?v=dev101x-v138';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v138';
-import { TOTAL_LESSONS } from '../lab.js?v=dev101x-v138';
-import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v138';
-import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v138';
-import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v138';
-import { openDialog, showToast } from '../ui.js?v=dev101x-v138';
-import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v138';
-import { paintResume } from './resume.js?v=dev101x-v138';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v138';
-import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v138';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v138';
-import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v138';
+import { esc } from '../lib/html.js?v=dev101x-v139';
+import { courseBust } from '../lib/course-cast.js?v=dev101x-v139';
+import { appState } from '../state.js?v=dev101x-v139';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LAB_STEPS, NMAP_RESOURCES } from '../content.js?v=dev101x-v139';
+import { TOTAL_LESSONS, savedStepsLabel } from '../lab.js?v=dev101x-v139';
+import { currentProgress, fetchStreak } from '../progress.js?v=dev101x-v139';
+import { fetchCourses, fetchCourseProgress, fetchCourseContent, requestCourseAccess, fetchAccessRequests } from '../cloud.js?v=dev101x-v139';
+import { computeCourseProgress } from '../lib/course-engine.js?v=dev101x-v139';
+import { openDialog, showToast } from '../ui.js?v=dev101x-v139';
+import { UPCOMING } from '../lib/upcoming.js?v=dev101x-v139';
+import { paintResume } from './resume.js?v=dev101x-v139';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v139';
+import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v139';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v139';
+import { roadmapHtml, repaintRoadmap } from './roadmap.js?v=dev101x-v139';
 
 // Enlace a los videos gratuitos de OWASP Top 10 (página pública /explicado/): así también se llega desde dentro de la app.
 const owaspStrip = `
@@ -155,7 +155,7 @@ export function renderMisCursos(container) {
   const firstName = String(user.name || '').split(' ')[0] || 'estudiante';
   const enrolled = COURSES.filter(c => appState.enabledCourses.includes(c.id));
   const p = currentProgress();
-  const cta = p.complete ? 'Repasar' : p.percent > 0 ? 'Continuar' : 'Empezar';
+  const cta = p.complete ? 'Repasar' : p.started ? 'Continuar' : 'Empezar';
   // Cursos de pago habilitados: se pintan ya, con lo último que se vio o con su hueco (sin saltos al llegar).
   const premiumIds = appState.enabledCourses.filter(id => !COURSES.some(l => l.id === id));
   const cached = (readViewCache('mis-cursos', user) || []).filter(d => d && premiumIds.includes(d.id));
@@ -176,7 +176,8 @@ export function renderMisCursos(container) {
       <div class="p-4 flex flex-col gap-3 flex-1">
         <div class="flex flex-col gap-1">
           <h3 class="text-[15px] font-bold text-ink leading-snug line-clamp-2">${esc(c.title)}</h3>
-          <p class="text-xs text-muted truncate h-4 leading-4">${p.complete ? '✓ Curso completado' : `Siguiente: ${esc(p.nextLesson.title)}`}</p>
+          <p class="text-xs text-muted truncate h-4 leading-4">${p.complete ? '✓ Curso completado' : p.started && !p.percent
+            ? `${savedStepsLabel(p)} · Sigue en la ${esc(p.nextLesson.title.split(' ')[0])}` : `Siguiente: ${esc(p.nextLesson.title)}`}</p>
         </div>
         <div class="h-5 flex items-center gap-3 text-[11px] font-mono text-muted">
           <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">menu_book</span>${p.lessonsDone.length}/${TOTAL_LESSONS}</span>
@@ -432,7 +433,7 @@ export function renderExplorar(container) {
     return list;
   });
   const nmap = currentProgress();
-  const progress = { 'pentesting-101': { percent: nmap.percent, complete: nmap.complete } };
+  const progress = { 'pentesting-101': { percent: nmap.percent, complete: nmap.complete, started: nmap.started } };
   Promise.all([courses.catch(() => []), fetchCourseProgress().catch(() => [])]).then(([list, rows]) => {
     if (container.querySelector('#catalog-grid') !== catalogGrid) return;
     (rows || []).forEach(r => { progress[r.course_id] = { percent: Number(r.progress_percentage) || 0, complete: Boolean(r.completed_at) }; });

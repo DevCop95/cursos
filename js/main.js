@@ -2,46 +2,46 @@
  * Dev101x — Punto de entrada: enrutado, cabecera/navegación y delegación de eventos.
  * No hay manejadores inline (onclick=…): todos los controles usan data-action.
  */
-import { START_COURSE } from './lib/onboarding.js?v=dev101x-v138';
-import { appState, isSessionValid } from './state.js?v=dev101x-v138';
-import { resolveRoute } from './router.js?v=dev101x-v138';
-import { isAdmin, logout, revalidateSession, takeOAuthRedirect, completeOAuthRedirect, startGoogleLogin, authFlow, takeNewCourseAccess, checkNewCourseAccess } from './auth.js?v=dev101x-v138';
-import { showToast, closeModal, avatarFor, openDialog } from './ui.js?v=dev101x-v138';
-import { initSearch, openSearch, closeSearch } from './search.js?v=dev101x-v138';
-import { renderLogin, setLoginStatus, loginWithGoogle, forgetAccount, setVisitNetwork } from './views/login.js?v=dev101x-v138';
-import { renderMisCursos, renderExplorar, openCourseDetail, openDbCourseDetail, requestAccess } from './views/courses.js?v=dev101x-v138';
-import { renderPerfil, openAccountDetails, openNameDialog, submitName } from './views/perfil.js?v=dev101x-v138';
-import { createHistory } from './lib/cmd-history.js?v=dev101x-v138';
-import { COURSE } from './content.js?v=dev101x-v138';
-import { fetchCourses, emailUnsubscribe, countLink } from './cloud.js?v=dev101x-v138';
-import { readNetwork, withoutNetwork } from './lib/networks.js?v=dev101x-v138';
-import { rememberLastCourse } from './views/resume.js?v=dev101x-v138';
-import { openMessages, submitMessage, submitAdminReply, updateCounter, refreshUnreadMessages } from './views/messages.js?v=dev101x-v138';
-import { startPresence } from './progress.js?v=dev101x-v138';
-import { scheduleRankCheck } from './views/rank-notice.js?v=dev101x-v138';
-import { showLoader, hideLoader } from './views/loader.js?v=dev101x-v138';
-import { checkConsent, closeConsent, showCookieNotice, hideCookieNotice } from './views/consent.js?v=dev101x-v138';
-import { toggleDark, syncThemeButtons } from './lib/theme.js?v=dev101x-v138';
+import { START_COURSE } from './lib/onboarding.js?v=dev101x-v139';
+import { appState, isSessionValid } from './state.js?v=dev101x-v139';
+import { resolveRoute } from './router.js?v=dev101x-v139';
+import { isAdmin, logout, revalidateSession, takeOAuthRedirect, completeOAuthRedirect, startGoogleLogin, authFlow, takeNewCourseAccess, checkNewCourseAccess } from './auth.js?v=dev101x-v139';
+import { showToast, closeModal, avatarFor, openDialog } from './ui.js?v=dev101x-v139';
+import { initSearch, openSearch, closeSearch } from './search.js?v=dev101x-v139';
+import { renderLogin, setLoginStatus, loginWithGoogle, forgetAccount, setVisitNetwork } from './views/login.js?v=dev101x-v139';
+import { renderMisCursos, renderExplorar, openCourseDetail, openDbCourseDetail, requestAccess } from './views/courses.js?v=dev101x-v139';
+import { renderPerfil, openAccountDetails, openNameDialog, submitName } from './views/perfil.js?v=dev101x-v139';
+import { createHistory } from './lib/cmd-history.js?v=dev101x-v139';
+import { COURSE } from './content.js?v=dev101x-v139';
+import { fetchCourses, emailUnsubscribe, countLink } from './cloud.js?v=dev101x-v139';
+import { readNetwork, withoutNetwork } from './lib/networks.js?v=dev101x-v139';
+import { rememberLastCourse } from './views/resume.js?v=dev101x-v139';
+import { openMessages, submitMessage, submitAdminReply, updateCounter, refreshUnreadMessages } from './views/messages.js?v=dev101x-v139';
+import { startPresence } from './progress.js?v=dev101x-v139';
+import { scheduleRankCheck } from './views/rank-notice.js?v=dev101x-v139';
+import { showLoader, hideLoader } from './views/loader.js?v=dev101x-v139';
+import { checkConsent, closeConsent, showCookieNotice, hideCookieNotice } from './views/consent.js?v=dev101x-v139';
+import { toggleDark, syncThemeButtons } from './lib/theme.js?v=dev101x-v139';
 // arranque:inicio (lo escribe npm run release; el porqué, en scripts/startup-chain.mjs)
-import './config.js?v=dev101x-v138';
-import './lab.js?v=dev101x-v138';
-import './lib/activity.js?v=dev101x-v138';
-import './lib/badges.js?v=dev101x-v138';
-import './lib/course-cast.js?v=dev101x-v138';
-import './lib/course-engine.js?v=dev101x-v138';
-import './lib/course-logos.js?v=dev101x-v138';
-import './lib/display-name.js?v=dev101x-v138';
-import './lib/html.js?v=dev101x-v138';
-import './lib/jwt.js?v=dev101x-v138';
-import './lib/lab-shell.js?v=dev101x-v138';
-import './lib/public-courses.js?v=dev101x-v138';
-import './lib/ranks.js?v=dev101x-v138';
-import './lib/roadmap.js?v=dev101x-v138';
-import './lib/suggest.js?v=dev101x-v138';
-import './lib/text-tools.js?v=dev101x-v138';
-import './lib/upcoming.js?v=dev101x-v138';
-import './lib/view-cache.js?v=dev101x-v138';
-import './views/roadmap.js?v=dev101x-v138';
+import './config.js?v=dev101x-v139';
+import './lab.js?v=dev101x-v139';
+import './lib/activity.js?v=dev101x-v139';
+import './lib/badges.js?v=dev101x-v139';
+import './lib/course-cast.js?v=dev101x-v139';
+import './lib/course-engine.js?v=dev101x-v139';
+import './lib/course-logos.js?v=dev101x-v139';
+import './lib/display-name.js?v=dev101x-v139';
+import './lib/html.js?v=dev101x-v139';
+import './lib/jwt.js?v=dev101x-v139';
+import './lib/lab-shell.js?v=dev101x-v139';
+import './lib/public-courses.js?v=dev101x-v139';
+import './lib/ranks.js?v=dev101x-v139';
+import './lib/roadmap.js?v=dev101x-v139';
+import './lib/suggest.js?v=dev101x-v139';
+import './lib/text-tools.js?v=dev101x-v139';
+import './lib/upcoming.js?v=dev101x-v139';
+import './lib/view-cache.js?v=dev101x-v139';
+import './views/roadmap.js?v=dev101x-v139';
 // arranque:fin
 
 const $ = id => document.getElementById(id);
@@ -52,10 +52,10 @@ function lazy(load) {
   let p = null;
   return () => (p = p || load().catch(err => { p = null; throw err; }));
 }
-const aulaView = lazy(() => import('./views/aula.js?v=dev101x-v138'));
-const courseView = lazy(() => import('./views/course-aula.js?v=dev101x-v138'));
-const adminView = lazy(() => import('./views/admin.js?v=dev101x-v138'));
-const comunidadView = lazy(() => import('./views/comunidad.js?v=dev101x-v138'));
+const aulaView = lazy(() => import('./views/aula.js?v=dev101x-v139'));
+const courseView = lazy(() => import('./views/course-aula.js?v=dev101x-v139'));
+const adminView = lazy(() => import('./views/admin.js?v=dev101x-v139'));
+const comunidadView = lazy(() => import('./views/comunidad.js?v=dev101x-v139'));
 // Ejecuta fn(módulo) cuando está listo (dentro del aula ya lo está).
 const withView = (view, fn) => view().then(fn, () => showToast('No se pudo cargar esta sección. Revisa tu conexión y recarga.', 'error'));
 function prefetchViews() {
@@ -294,6 +294,12 @@ const ACTIONS = {
   'admin-more': () => withView(adminView, m => m.showMoreUsers()),
   'admin-threads-all': () => withView(adminView, m => m.openAllThreads()),
   'close-modal': el => closeModal(el.dataset.target),
+  'resume-nmap': () => {
+    closeModal('app-dialog');
+    const next = $('next-step');
+    next?.querySelector('button')?.focus({ preventScroll: true });
+    next?.scrollIntoView({ block: 'center' });
+  },
   'toggle-panel': el => {
     const panel = $(el.dataset.target);
     if (!panel) return;
@@ -304,6 +310,7 @@ const ACTIONS = {
   },
   'select-cmd': el => withView(aulaView, m => m.selectExplanation(el.dataset.key, el.dataset.run === '1')),
   'run-cmd': el => {
+    const guided = el.closest('#next-step');
     // Desde una ficha de lección: cerrar la ventana y llevar la vista a la terminal.
     if (el.closest('#app-dialog')) {
       closeModal('app-dialog');
@@ -311,6 +318,10 @@ const ACTIONS = {
       if (screen) screen.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     withView(aulaView, m => m.executeCommand(el.dataset.cmd));
+    if (guided) {
+      $('terminal-screen')?.scrollIntoView({ block: 'center' });
+      $('next-step')?.querySelector('button')?.focus({ preventScroll: true });
+    }
   },
   'copy-cmd': el => copyText(el.dataset.cmd),
   'copy-link': el => copyText(el.dataset.url, 'Enlace copiado'),
@@ -474,7 +485,15 @@ if (oauthRedirect) {
 }
 
 // Revalida la sesión contra el servidor (modo nube) sin bloquear el primer render.
-revalidateSession()
+revalidateSession(() => {
+  // Si el servidor respondió tarde, conservar el texto que ya esté escribiendo el alumno.
+  if ($('terminal-input')) {
+    withView(aulaView, m => m.refreshLesson(true));
+    return;
+  }
+  const { route } = resolveRoute(window.location.hash, { authenticated: isSessionValid(), admin: isAdmin() });
+  if (['mis-cursos', 'explorar-cursos', 'perfil'].includes(route)) render();
+})
   .then(changed => { if (changed) render(); checkConsent({ onDecline: doLogout }); announceNewAccess(takeNewCourseAccess()); refreshUnreadMessages({ notify: true }); scheduleRankCheck(1500); })
   .catch(err => console.warn('No se pudo revalidar la sesión:', err))
   .finally(startPresence);
@@ -483,7 +502,7 @@ revalidateSession()
 window.addEventListener('pageshow', e => { if (e.persisted) authFlow.busy = false; });
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=dev101x-v138').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=dev101x-v139').catch(() => {}));
   // Cuando se activa una versión nueva del service worker hay que recargar una vez para no mezclar archivos de
   // dos despliegues (solo si ya había uno antes: la primera visita no recarga). No se hace de golpe: se espera a
   // que la pestaña quede en segundo plano (no se ve) o al siguiente cambio de página (con la pantalla de carga).

@@ -1,19 +1,19 @@
 /**
  * Vista: Aula interactiva (terminal simulada, ficha técnica del comando, recursos de Nmap y temario).
  */
-import { mountVideo } from './video-player.js?v=dev101x-v138';
-import { esc } from '../lib/html.js?v=dev101x-v138';
-import { glossaryHtml, practiceHelp, recapHtml, wrongFeedback } from '../lib/study.js?v=dev101x-v138';
-import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v138';
-import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v138';
-import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, LESSON_STUDY, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v138';
-import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES } from '../lab.js?v=dev101x-v138';
-import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v138';
-import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v138';
-import { showToast, openDialog } from '../ui.js?v=dev101x-v138';
-import { isCloudEnabled } from '../config.js?v=dev101x-v138';
-import * as cloud from '../cloud.js?v=dev101x-v138';
-import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v138';
+import { mountVideo } from './video-player.js?v=dev101x-v139';
+import { esc } from '../lib/html.js?v=dev101x-v139';
+import { glossaryHtml, practiceHelp, recapHtml, wrongFeedback } from '../lib/study.js?v=dev101x-v139';
+import { castFigure, castCheer, bustSrc, showWrongAnswer } from '../lib/course-cast.js?v=dev101x-v139';
+import { appState, saveState, initialTerminal } from '../state.js?v=dev101x-v139';
+import { COURSE, COURSE_OBJECTIVES, COURSE_VIDEO, LESSON_DETAILS, LESSON_STUDY, STEP_HINTS, STEP_CONCEPTS, QUIZZES, FINAL_CHALLENGE, LAB_TARGET, LAB_HOST_IP, NMAP_RESOURCES, PENTESTING_COMMANDS, LAB_STEPS } from '../content.js?v=dev101x-v139';
+import { runCommand, isLessonDone, pendingHints, pendingChecks, isCommandStep, lessonFocus, lessonOfCommand, COMMAND_ORDER, MAX_TERMINAL_LINES, savedStepsLabel } from '../lab.js?v=dev101x-v139';
+import { cardTabsHtml, stepBoxHtml, videoCardHtml, lessonNumber } from './lesson-panel.js?v=dev101x-v139';
+import { recordSteps, applyServerSteps, currentProgress, currentSteps } from '../progress.js?v=dev101x-v139';
+import { showToast, openDialog } from '../ui.js?v=dev101x-v139';
+import { isCloudEnabled } from '../config.js?v=dev101x-v139';
+import * as cloud from '../cloud.js?v=dev101x-v139';
+import { scheduleRankCheck } from './rank-notice.js?v=dev101x-v139';
 
 const LINE_CLASSES = {
   error: 'text-red-400',
@@ -68,6 +68,7 @@ function progressLines() {
     lines.push({ text: '¡Has completado todo el curso!', type: 'cmd' });
     return lines;
   }
+  if (p.partial.length) lines.push({ text: `${savedStepsLabel(p)} en lecciones pendientes. El porcentaje cuenta lecciones completas.`, type: 'info' });
   lines.push({ text: `Siguiente lección: ${p.nextLesson.title}`, type: 'info' });
   pendingHints(currentSteps()).forEach(h => lines.push({ text: `  → ${h.command}`, type: 'hint' }));
   if (pendingChecks(currentSteps()).length) lines.push({ text: '  → Responde la pregunta en la ficha de la lección (pulsa su título).', type: 'hint' });
@@ -139,6 +140,9 @@ export function executeCommand(raw) {
   if (result.steps.length) {
     const rec = recordSteps(result.steps);
     if (rec.changed) {
+      if (result.steps.includes('ipconfig') && rec.progress.nextLesson?.id === 'p1-1') {
+        out.push({ text: '[LAB] ✓ Paso guardado. Arriba tienes el siguiente paso.', type: 'hint' });
+      }
       rec.newLessons.forEach(id => {
         const lesson = COURSE.syllabus.flatMap(m => m.lessons).find(l => l.id === id);
         out.push({ text: `[LAB] ✓ Lección completada: ${lesson.title}`, type: 'hint' });
@@ -347,6 +351,7 @@ function syllabusHtml() {
         </div>
         ${m.lessons.map(l => {
           const done = isLessonDone(l, steps);
+          const saved = l.requires.filter(s => steps[s]).length;
           const active = l === nextLesson;
           const icon = done ? 'check_circle' : active ? 'play_circle' : 'radio_button_unchecked';
           const hasVideo = LESSON_DETAILS[l.id] && LESSON_DETAILS[l.id].video;
@@ -355,6 +360,7 @@ function syllabusHtml() {
               class="w-full flex items-center gap-2 py-2 px-2 rounded-lg text-left transition-colors ${active ? 'bg-emerald-100/70 text-accent' : 'hover:bg-bg'}">
               <span class="material-symbols-outlined text-[16px] shrink-0 ${done || active ? 'text-accent' : 'text-[#b6b2a9]'}" aria-hidden="true">${icon}</span>
               <span class="flex-1 min-w-0 truncate font-sans text-[12px] ${active ? 'font-bold' : 'text-ink2'}">${esc(l.title)}</span>
+              ${!done && saved ? `<span class="text-[11px] font-mono text-accent" aria-label="${saved} de ${l.requires.length} pasos guardados">${saved}/${l.requires.length}</span>` : ''}
               ${hasVideo ? '<span class="material-symbols-outlined text-[14px] text-rose-500 shrink-0" title="Incluye video" aria-label="Incluye video">smart_display</span>' : ''}
               <span class="text-[10px] shrink-0 font-mono text-muted">${esc(l.time)}</span>
             </button>`;
@@ -386,7 +392,21 @@ export function openHint(step) {
   });
 }
 
-// Lo siguiente que hay que hacer, uno a uno: cada comando de la lección y, al final, su pregunta.
+// Mostrar lo que ya cuenta sin atribuir un origen a los pasos hechos fuera de orden.
+function savedProgressHtml(p) {
+  if (!p.partial.length) return '';
+  const other = p.partial.filter(l => l.id !== p.nextLesson?.id);
+  const label = savedStepsLabel(p);
+  if (!other.length) return p.percent ? '' : `<p class="text-xs text-ink2">${label}. El porcentaje sube al completar la lección.</p>`;
+  return `<div class="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-950 leading-relaxed">
+    <details>
+    <summary class="cursor-pointer font-semibold">${label} · Ver lecciones</summary>
+    <ul class="mt-2 flex flex-col gap-1">${p.partial.map(l => `<li>Lección ${esc(lessonNumber(l))} · ${l.count} de ${l.total} pasos</li>`).join('')}</ul>
+    </details>
+    <p class="mt-1">Tus prácticas anteriores cuentan. El porcentaje sube al completar cada lección. Continúa en la ${esc(lessonNumber(p.nextLesson))} sin repetir los pasos marcados.</p>
+  </div>`;
+}
+
 function nextStepHtml() {
   const { lesson, step, index, total, activeKey } = lessonFocus(currentSteps());
   if (!lesson) {
@@ -395,12 +415,22 @@ function nextStepHtml() {
   const isCommand = Boolean(step) && isCommandStep(step);
   if (isCommand) {
     const title = `Usa ${PENTESTING_COMMANDS[activeKey].name.replace('.exe', '')} en la consola`;
+    if (step === 'ipconfig') {
+      return stepBoxHtml({ title, index, total,
+        text: 'Escribe ipconfig /all en la consola de abajo y pulsa Enter, o usa el botón. Busca «Dirección IPv4» en el resultado. Todo ocurre en el simulador.',
+        button: 'Probar en el aula', icon: 'play_arrow', attrs: { action: 'run-cmd', cmd: STEP_HINTS[step] } });
+    }
+    if (step === 'ping') {
+      return stepBoxHtml({ title, index, total,
+        text: 'Ya tienes la configuración del equipo. Ahora comprueba la conexión en el simulador. Si necesitas ayuda, abre la pista.',
+        hint: true, button: 'Pista', icon: 'lightbulb', attrs: { action: 'open-hint', step } });
+    }
     return stepBoxHtml({ title, index, total, text: STEP_CONCEPTS[step], hint: true, button: 'Pista', icon: 'lightbulb', attrs: { action: 'open-hint', step } });
   }
   const open = { icon: 'quiz', index, total, attrs: { action: 'open-lesson', id: lesson.id } };
   return lesson.afterAll
     ? stepBoxHtml({ ...open, title: 'Resuelve el reto final', text: `Usa la consola sobre ${LAB_TARGET} para encontrar las respuestas.`, button: 'Abrir el reto' })
-    : stepBoxHtml({ ...open, title: 'Responde la pregunta de la lección', text: 'Ya has hecho la práctica. Con la pregunta se completa la lección.', button: 'Responder' });
+    : stepBoxHtml({ ...open, title: 'Responde la pregunta de la lección', text: 'Tu práctica ya cuenta. Solo falta acertar la pregunta para completar esta lección.', button: 'Responder' });
 }
 
 // El video es solo de Nmap: aparece en las lecciones que lo usan, en el minuto que toca (y entero al acabar).
@@ -419,7 +449,7 @@ const inputPlaceholder = () => {
 };
 
 // Pone al día todo lo que depende de por dónde va el alumno. Con openCard, abre también la ficha que toca.
-function refreshLesson(openCard = false) {
+export function refreshLesson(openCard = false) {
   refreshSyllabus();
   refreshNextStep();
   const focus = lessonFocus(currentSteps());
@@ -442,6 +472,11 @@ function refreshNextStep() {
   const el = document.getElementById('next-step');
   if (el) el.innerHTML = nextStepHtml();
   const p = currentProgress();
+  const saved = document.getElementById('aula-saved');
+  if (saved) {
+    saved.innerHTML = savedProgressHtml(p);
+    saved.hidden = !saved.innerHTML;
+  }
   const title = document.getElementById('aula-lesson-title');
   if (title) {
     title.textContent = p.nextLesson ? p.nextLesson.title : 'Curso completado';
@@ -452,7 +487,10 @@ function refreshNextStep() {
   const pct = document.getElementById('aula-percent');
   if (pct) pct.textContent = `${p.percent}%`;
   const bar = document.getElementById('aula-percent-bar');
-  if (bar) bar.style.width = `${p.percent}%`;
+  if (bar) {
+    bar.style.width = `${p.percent}%`;
+    bar.parentElement.setAttribute('aria-valuenow', String(p.percent));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -539,6 +577,7 @@ export function openLesson(id) {
   const detail = LESSON_DETAILS[id] || {};
   const steps = currentSteps();
   const done = isLessonDone(lesson, steps);
+  const next = currentProgress().nextLesson;
   const commands = lesson.afterAll
     ? [...new Set(ALL_LESSONS.flatMap(l => l.requires).filter(isCommandStep))]
     : lesson.requires.filter(isCommandStep);
@@ -571,6 +610,7 @@ export function openLesson(id) {
     body: `
       <div class="flex flex-col gap-5" data-lesson="${esc(id)}">
         <span class="self-start px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${done ? 'bg-accent text-white' : 'bg-bg text-muted border border-line'}">${done ? '✓ COMPLETADA' : 'PENDIENTE'}</span>
+        ${done && next ? `<button type="button" data-action="resume-nmap" class="self-start rounded-xl bg-accent hover:bg-accent2 text-white text-xs font-semibold px-4 py-3">Continuar en la lección ${esc(lessonNumber(next))}</button>` : ''}
         ${detail.objective ? `
           <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex gap-2.5">
             <span class="material-symbols-outlined text-accent text-[18px] shrink-0" aria-hidden="true">flag</span>
@@ -796,6 +836,7 @@ export function renderAula(container, courseId) {
   appState.requestedCommandKey = null;
   appState.activeCommandKey = activeCmdKey;
   const p = currentProgress();
+  const saved = savedProgressHtml(p);
 
   container.innerHTML = `
     <div class="flex flex-col w-full py-4 sm:py-6 gap-4 sm:gap-5">
@@ -829,7 +870,8 @@ export function renderAula(container, courseId) {
           </div>
           <span id="aula-percent" class="font-mono text-[11px] font-bold text-accent tabular-nums">${p.percent}%</span>
         </div>
-        <div id="next-step">${nextStepHtml()}</div>
+        <div id="aula-saved" aria-live="polite" ${saved ? '' : 'hidden'}>${saved}</div>
+        <div id="next-step" aria-live="polite">${nextStepHtml()}</div>
         <p class="flex items-start gap-1.5 text-[11px] text-muted pt-2 border-t border-line/60">
           <span class="material-symbols-outlined text-[14px] text-amber-600 mt-px" aria-hidden="true">gavel</span>
           <span>Practica solo en este laboratorio o en sistemas propios o con autorización expresa. Escanear equipos ajenos sin permiso puede ser un delito.</span>

@@ -1,4 +1,4 @@
-import { esc } from './html.js?v=dev101x-v138';
+import { esc } from './html.js?v=dev101x-v139';
 
 // Conceptos comunes. Las ayudas específicas de cada curso se reciben con su contenido.
 const terms = {

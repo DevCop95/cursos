@@ -1,20 +1,20 @@
 /**
  * Vista: Perfil del alumno (resumen) + ventana con habilidades y datos de la cuenta.
  */
-import { esc } from '../lib/html.js?v=dev101x-v138';
-import { CONFIG } from '../config.js?v=dev101x-v138';
-import { appState, saveState } from '../state.js?v=dev101x-v138';
-import { currentProgress, currentSteps, fetchStreak } from '../progress.js?v=dev101x-v138';
-import { computeBadges } from '../lib/badges.js?v=dev101x-v138';
-import { avatarFor, openDialog, closeModal, showToast } from '../ui.js?v=dev101x-v138';
-import { checkDisplayName } from '../lib/display-name.js?v=dev101x-v138';
-import { isAdmin } from '../auth.js?v=dev101x-v138';
-import { fetchCourseProgress, fetchCourses, fetchAccessibleCourses, fetchUserStats, setDisplayName, fetchOwnProfile, setEmailOptIn } from '../cloud.js?v=dev101x-v138';
-import { rankView, courseIcon } from '../lib/ranks.js?v=dev101x-v138';
-import { COURSE } from '../content.js?v=dev101x-v138';
-import { paintResume } from './resume.js?v=dev101x-v138';
-import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v138';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v138'; // curso de Nmap: su progreso vive en progress.js
+import { esc } from '../lib/html.js?v=dev101x-v139';
+import { CONFIG } from '../config.js?v=dev101x-v139';
+import { appState, saveState, getProgressRecord } from '../state.js?v=dev101x-v139';
+import { currentProgress, currentSteps, fetchStreak } from '../progress.js?v=dev101x-v139';
+import { computeBadges } from '../lib/badges.js?v=dev101x-v139';
+import { avatarFor, openDialog, closeModal, showToast } from '../ui.js?v=dev101x-v139';
+import { checkDisplayName } from '../lib/display-name.js?v=dev101x-v139';
+import { isAdmin } from '../auth.js?v=dev101x-v139';
+import { fetchCourseProgress, fetchCourses, fetchAccessibleCourses, fetchUserStats, setDisplayName, fetchOwnProfile, setEmailOptIn } from '../cloud.js?v=dev101x-v139';
+import { rankView, courseIcon } from '../lib/ranks.js?v=dev101x-v139';
+import { COURSE } from '../content.js?v=dev101x-v139';
+import { paintResume } from './resume.js?v=dev101x-v139';
+import { readViewCache, writeViewCache } from '../lib/view-cache.js?v=dev101x-v139';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v139'; // curso de Nmap: su progreso vive en progress.js
 
 function formatDate(iso) {
   if (!iso) return '—';
@@ -110,7 +110,7 @@ function myCoursesHtml(items) {
         ${c.draft ? '<span class="px-1.5 py-px rounded bg-amber-100 text-amber-900 text-[9px] font-mono font-bold shrink-0">BORRADOR</span>' : ''}
       </span>
       <span class="flex-1 sm:flex-none sm:w-28 bg-bg h-1.5 rounded-full overflow-hidden" aria-hidden="true"><span class="block bg-accent h-full rounded-full" style="width: ${c.percent}%"></span></span>
-      <span class="w-14 text-right text-[11px] font-mono font-bold shrink-0 ${c.done ? 'text-accent' : c.percent ? 'text-ink2' : 'text-muted'}">${c.done ? '✓' : c.percent ? `${c.percent}%` : 'Empezar'}</span>
+      <span class="w-14 text-right text-[11px] font-mono font-bold shrink-0 ${c.done ? 'text-accent' : c.percent ? 'text-ink2' : 'text-muted'}">${c.done ? '✓' : c.percent ? `${c.percent}%` : c.started ? 'En curso' : 'Empezar'}</span>
     </a>`).join('');
 }
 
@@ -127,7 +127,7 @@ export function renderPerfil(container) {
     .filter(Boolean)
     .map(c => ({ id: c.id, title: c.title, percent: 0, done: false }));
   const initial = ((cached && Array.isArray(cached.items) && cached.items.length) ? cached.items : known)
-    .map(c => (c.id === COURSE.id ? { ...c, percent: p.percent, done: p.complete } : c));
+    .map(c => (c.id === COURSE.id ? { ...c, percent: p.percent, started: p.started, done: p.complete } : c));
   const cachedStats = cached && cached.stats;
   const cachedBadges = cachedStats && Array.isArray(cachedStats.badges) ? cachedStats.badges : [];
 
@@ -222,7 +222,7 @@ export function renderPerfil(container) {
     const list = document.getElementById('profile-courses-list');
     if (!list || !Array.isArray(ids)) return;
     const items = courses.filter(c => ids.includes(c.id)).map(c => {
-      if (c.id === COURSE.id) return { id: c.id, title: c.title, percent: p.percent, done: p.complete };
+      if (c.id === COURSE.id) return { id: c.id, title: c.title, percent: p.percent, started: p.started, done: p.complete };
       const r = (rows || []).find(x => x.course_id === c.id);
       return { id: c.id, title: c.title, percent: r ? Number(r.progress_percentage) || 0 : 0, done: Boolean(r && r.completed_at), draft: !c.published };
     });
@@ -325,7 +325,7 @@ export function openAccountDetails() {
             ${row('Identificador', studentId)}
             ${row('Proveedor', provider)}
             ${row('Sesión iniciada', formatDate(user.loginAt))}
-            ${p.complete ? row('Curso completado', formatDate((appState.progress[user.email] || {}).completedAt)) : ''}
+            ${p.complete ? row('Curso completado', formatDate(getProgressRecord(user.email).completedAt)) : ''}
           </dl>
         </section>
         ${user.mode === 'cloud' && CONFIG.emailReminders ? `

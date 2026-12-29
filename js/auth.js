@@ -5,13 +5,13 @@
  *  - Modo local: solo se comprueban los claims para mostrar el perfil; el rol es siempre
  *    'student' y no existe acceso de administración.
  */
-import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v138';
-import { checkGoogleClaims } from './lib/jwt.js?v=dev101x-v138';
-import { appState, saveState, resetState, clearSession, isSessionValid, getProgressRecord } from './state.js?v=dev101x-v138';
-import * as cloud from './cloud.js?v=dev101x-v138';
-import { pullProgressFromCloud } from './progress.js?v=dev101x-v138';
-import { isFirstRun } from './lib/onboarding.js?v=dev101x-v138';
-import { clearViewCaches } from './lib/view-cache.js?v=dev101x-v138';
+import { CONFIG, isCloudEnabled } from './config.js?v=dev101x-v139';
+import { checkGoogleClaims } from './lib/jwt.js?v=dev101x-v139';
+import { appState, saveState, resetState, clearSession, isSessionValid, getProgressRecord } from './state.js?v=dev101x-v139';
+import * as cloud from './cloud.js?v=dev101x-v139';
+import { pullProgressFromCloud } from './progress.js?v=dev101x-v139';
+import { isFirstRun } from './lib/onboarding.js?v=dev101x-v139';
+import { clearViewCaches } from './lib/view-cache.js?v=dev101x-v139';
 
 let pendingNonce = null;
 
@@ -244,7 +244,7 @@ export async function signInWithGoogleCredential(credential) {
  * siga teniendo una sesión para ese usuario y refresca rol y permisos desde la base de datos.
  * @returns {Promise<boolean>} true si algo cambió y hay que volver a pintar.
  */
-export async function revalidateSession() {
+export async function revalidateSession(onProgress) {
   if (!appState.session) return false;
   if (!isSessionValid()) {
     await logout();
@@ -270,8 +270,10 @@ export async function revalidateSession() {
   if (profile) appState.session.name = profile.display_name || appState.session.googleName || appState.session.name;
   appState.enabledCourses = await loadCourseAccess();
   saveState(appState);
-  await pullProgressFromCloud();
-  return before !== JSON.stringify([appState.session.role, appState.enabledCourses, appState.session.name]);
+  const progressChanged = await pullProgressFromCloud();
+  const changed = before !== JSON.stringify([appState.session?.role, appState.enabledCourses, appState.session?.name]);
+  if (!changed && progressChanged) onProgress?.();
+  return changed;
 }
 
 export async function logout({ remote = true } = {}) {

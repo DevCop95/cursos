@@ -3,11 +3,11 @@
  *  - modo 'app': cada curso es un botón que abre su ficha, y se marca lo que el alumno ya hizo.
  *  - modo 'public': cada curso es un enlace a su página pública y se muestran los requisitos tal cual.
  */
-import { esc } from '../lib/html.js?v=dev101x-v138';
-import { WEB_DEFENSE_ID, learningRoadmap, courseState, missingBefore, nextRecommended } from '../lib/roadmap.js?v=dev101x-v138';
-import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v138';
-import { courseLogo } from '../lib/course-logos.js?v=dev101x-v138';
-import { courseIcon } from '../lib/ranks.js?v=dev101x-v138';
+import { esc } from '../lib/html.js?v=dev101x-v139';
+import { WEB_DEFENSE_ID, learningRoadmap, courseState, missingBefore, nextRecommended } from '../lib/roadmap.js?v=dev101x-v139';
+import { PUBLIC_COURSES } from '../lib/public-courses.js?v=dev101x-v139';
+import { courseLogo } from '../lib/course-logos.js?v=dev101x-v139';
+import { courseIcon } from '../lib/ranks.js?v=dev101x-v139';
 
 const byId = new Map(PUBLIC_COURSES.map(c => [c.id, c]));
 
@@ -41,7 +41,7 @@ function stepHtml(id, n, ctx) {
     : String(n);
   const status = state === 'done'
     ? '<span class="text-accent">Completado</span>'
-    : state === 'doing' ? `<span class="text-accent">${Math.round(Number(prog.percent) || 0)} %</span>` : '';
+    : state === 'doing' ? `<span class="text-accent">${Number(prog.percent) > 0 ? Math.round(prog.percent) + ' %' : 'En curso'}</span>` : '';
   const inner = `
       <span class="w-6 h-6 rounded-full shrink-0 inline-flex items-center justify-center font-mono text-[11px] font-bold ${state === 'done' ? 'bg-accent text-white' : 'bg-bg2 text-ink2'}">${badge}</span>
       <span class="w-8 h-8 rounded-lg bg-term inline-flex items-center justify-center shrink-0">${logoHtml(id, c)}</span>

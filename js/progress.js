@@ -1,10 +1,10 @@
 /**
  * Registro del progreso del alumno: guarda en localStorage y, en modo nube, sincroniza con Supabase.
  */
-import { appState, saveState, getProgressRecord } from './state.js?v=dev101x-v138';
-import { computeProgress, mergeSteps, isCommandStep, applyProgressReset } from './lab.js?v=dev101x-v138';
-import * as cloud from './cloud.js?v=dev101x-v138';
-import { computeStreak } from './lib/activity.js?v=dev101x-v138';
+import { appState, saveState, getProgressRecord } from './state.js?v=dev101x-v139';
+import { computeProgress, mergeSteps, isCommandStep, applyProgressReset } from './lab.js?v=dev101x-v139';
+import * as cloud from './cloud.js?v=dev101x-v139';
+import { computeStreak } from './lib/activity.js?v=dev101x-v139';
 
 // Señal de presencia para el panel de admin: cada minuto mientras la pestaña está visible.
 const PRESENCE_INTERVAL_MS = 60 * 1000;
@@ -78,6 +78,7 @@ export function pushProgressToCloud() {
     try {
       // Si el admin reinició el progreso con esta pestaña abierta, no se vuelven a subir los pasos viejos.
       const remote = await cloud.fetchOwnProgress(userId);
+      if (cloudUserId() !== userId) return;
       applyReset(remote);
       // Solo comandos: las preguntas y el reto final los valida el servidor por separado.
       await cloud.recordSteps(Object.keys(getProgressRecord().steps).filter(isCommandStep));
@@ -103,6 +104,8 @@ export async function pullProgressFromCloud(prefetched) {
   const userId = cloudUserId();
   if (!userId) return;
   const remote = prefetched !== undefined ? prefetched : await cloud.fetchOwnProgress(userId).catch(() => null);
+  if (cloudUserId() !== userId) return;
+  const before = getProgressRecord().steps;
   applyReset(remote);
   const record = getProgressRecord();
   const remoteSteps = (remote && remote.steps) || {};
@@ -114,6 +117,7 @@ export async function pullProgressFromCloud(prefetched) {
   saveState(appState);
   const remoteIsBehind = Object.keys(merged).some(k => remoteSteps[k] !== merged[k]);
   if (remoteIsBehind) pushProgressToCloud();
+  return Object.keys(before).length !== Object.keys(merged).length || Object.keys(merged).some(k => !before[k]);
 }
 
 export function currentProgress() {

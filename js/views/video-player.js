@@ -1,5 +1,5 @@
-import { esc } from '../lib/html.js?v=dev101x-v138';
-import { fmtTime } from './lesson-panel.js?v=dev101x-v138';
+import { esc } from '../lib/html.js?v=dev101x-v139';
+import { fmtTime } from './lesson-panel.js?v=dev101x-v139';
 
 const HOST = 'https://www.youtube-nocookie.com';
 

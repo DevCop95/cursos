@@ -92,7 +92,7 @@ export const COURSE_VIDEO = {
 export const LESSON_DETAILS = {
   'p1-1': {
     objective: 'Conocer la configuración de red de tu equipo y comprobar si el objetivo responde.',
-    summary: 'ipconfig /all muestra la IP, la máscara, la puerta de enlace y los DNS de cada interfaz: es tu punto de partida. ping envía paquetes ICMP para medir si el objetivo es alcanzable y con qué latencia. Si no responde no significa que esté apagado: muchos firewalls bloquean ICMP.'
+    summary: 'Usa la consola simulada de esta página. No tienes que instalar nada ni abrir PowerShell en tu equipo. Escribe ipconfig /all y pulsa Enter. Busca «Dirección IPv4», que identifica al equipo del laboratorio en su red. La puerta de enlace es el equipo que permite salir de esa red. Después, la prueba de conexión con ping puede recibir una respuesta o agotar el tiempo de espera. El silencio por sí solo no demuestra que el equipo esté apagado. Para terminar la lección, responde la pregunta de esta ficha.'
   },
   'p1-2': {
     objective: 'Trazar la ruta hasta el objetivo y ver qué conexiones y puertos tiene abiertos tu propio equipo.',

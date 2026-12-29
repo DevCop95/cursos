@@ -3,7 +3,7 @@
  * Solo ordena y recomienda: nunca bloquea un curso. `hard` = sin esto el curso no se entiende (se avisa);
  * `soft` = ayuda, pero se puede saltar.
  */
-import { PUBLIC_COURSES } from './public-courses.js?v=dev101x-v138';
+import { PUBLIC_COURSES } from './public-courses.js?v=dev101x-v139';
 
 export const WEB_DEFENSE_ID = 'webdef-101';
 
@@ -65,7 +65,7 @@ export function roadmapCourseIds(map = ROADMAP) {
 export function courseState(id, progress = {}) {
   const p = progress[id];
   if (p && p.complete) return 'done';
-  if (p && Number(p.percent) > 0) return 'doing';
+  if (p && (p.started || Number(p.percent) > 0)) return 'doing';
   return 'new';
 }
 

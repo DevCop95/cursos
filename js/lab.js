@@ -3,8 +3,8 @@
  *  - runCommand(): simula la salida de la consola y detecta qué pasos del laboratorio se completan.
  *  - computeProgress(): deriva lecciones, labs, porcentaje y habilidades a partir de los pasos.
  */
-import { COURSE, LAB_STEPS, LAB_TARGET, LAB_HOST_IP, LESSON_DETAILS, SKILLS, STEP_HINTS } from './content.js?v=dev101x-v138';
-import { closest } from './lib/suggest.js?v=dev101x-v138';
+import { COURSE, LAB_STEPS, LAB_TARGET, LAB_HOST_IP, LESSON_DETAILS, SKILLS, STEP_HINTS } from './content.js?v=dev101x-v139';
+import { closest } from './lib/suggest.js?v=dev101x-v139';
 
 const TARGET_ALIASES = [LAB_TARGET, 'srv-target', 'srv-target.lab', 'srv-target.dev101x.internal', 'srv-target.dev101x.lab'];
 const OPEN_PORTS = [
@@ -612,7 +612,17 @@ export function computeProgress(steps = {}) {
     const level = pct === 100 ? 'Completado' : pct >= 50 ? 'En curso' : pct > 0 ? 'Iniciado' : 'Pendiente';
     return { name: s.name, pct, level };
   });
-  return { lessonsDone, labsDone, percent, nextLesson, currentModule, skills, complete: percent === 100 };
+  // El porcentaje oficial cuenta lecciones completas. Una práctica adelantada también es progreso.
+  const partial = ALL_LESSONS.filter(l => !lessonsDone.includes(l.id)).map(l => ({
+    id: l.id, title: l.title, count: l.requires.filter(s => steps[s]).length, total: l.requires.length
+  })).filter(l => l.count > 0);
+  const started = lessonsDone.length > 0 || partial.length > 0;
+  return { lessonsDone, labsDone, percent, nextLesson, currentModule, skills, partial, started, complete: percent === 100 };
+}
+
+export function savedStepsLabel(progress) {
+  const count = progress.partial.reduce((sum, l) => sum + l.count, 0);
+  return count === 1 ? '1 paso guardado' : count ? `${count} pasos guardados` : '';
 }
 
 // Comandos que faltan para la siguiente lección (las preguntas se responden en la ficha de la lección).
